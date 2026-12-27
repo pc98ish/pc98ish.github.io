@@ -15,3 +15,16 @@ tap({code:'Enter'});
 pc.runFrames(500);pc.drainAudio();
 const screen=pc.textScreen();assert.ok(screen.split(/\r?\n/).some(line=>line.trim()==='PC98ISH 12+34=(56)*7'),screen);
 console.log('Real FreeDOS receives native keyboard ASCII, BASIC symbols and Enter.');
+
+// A real FreeDOS line editor should follow the tap, including insertion at the target.
+const {cursorStep,visibleCursor}=await import('../site/cursor-tap.js');
+pc.typeText('ABCDEF');pc.runFrames(100);
+const row=pc.textScreen().split('\n').findIndex(line=>line.includes('ABCDEF'));
+assert.ok(row>=0,pc.textScreen());
+const initial=visibleCursor(pc.screen(),row,pc.textScreen().split('\n')[row]);
+assert.ok(initial>=4);
+const target={row,col:initial-4};let previous=null;
+for(let i=0;i<4;i++){const step=cursorStep(pc.screen(),pc.textScreen(),target,previous);assert.ok(step);pc.pressKey(core.DOM_CODE_MAP[step.key]);pc.runFrames(12);previous=step.expected}
+assert.equal(visibleCursor(pc.screen(),row,pc.textScreen().split('\n')[row]),target.col);
+pc.typeText('X');pc.runFrames(50);assert.ok(pc.textScreen().includes('ABXCDEF'),pc.textScreen());
+console.log('Real FreeDOS cursor follows a tap and inserts at the intended column.');

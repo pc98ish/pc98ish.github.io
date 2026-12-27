@@ -1,7 +1,7 @@
 import {makeFat12,CAPACITY,dosName} from './fat.js';
 import {openArchive} from './archive-core.js';
 import {chooseBootEntry,isDisk,isHard,diskName} from './disk-import.js';
-import {chooseCommand,flatNames} from './game-catalog.js?v=0.1.21';
+import {chooseCommand,flatNames} from './game-catalog.js?v=0.1.22';
 export async function parseFile(file,isBoot=false,gameId='',autoCommand=null){
  if(file.size>64*1024*1024)throw Error('64MB以下のファイルを選択してください');
  const bytes=new Uint8Array(await file.arrayBuffer()),filename=file.name;

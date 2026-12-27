@@ -1,15 +1,24 @@
 // All guest execution lives here; terminating this Worker never calls into a frozen guest.
 import {startupCommand} from './bundled.js';
-import {keyboardTap} from './text-keyboard.js?v=0.1.21';
-import {MouseButtons,SOUND_BOARDS} from './control-profile.js?v=0.1.21';
-const mouse=new MouseButtons();let lastMouse=0;
+import {keyboardTap} from './text-keyboard.js?v=0.1.22';
+import {MouseButtons,SOUND_BOARDS} from './control-profile.js?v=0.1.22';
+import {cursorStep} from './cursor-tap.js?v=0.1.22';
+const mouse=new MouseButtons();let lastMouse=0,cursorTarget=null;
+function advanceCursor(){
+ if(!cursorTarget||pc.pendingInput)return;
+ if(pc.frames<cursorTarget.after)return;
+ const step=cursorStep(pc.screen(),pc.textScreen(),cursorTarget,cursorTarget.expected);
+ if(!step||cursorTarget.remaining<=0){cursorTarget=null;return}
+ cursorTarget.expected=step.expected;cursorTarget.remaining--;cursorTarget.after=pc.frames+8;
+ pc.pressKey(core.DOM_CODE_MAP[step.key]);
+}
 function applyMouse(mask){if(pc&&mask!==lastMouse){lastMouse=mask;pc.mouseButtons(!!(mask&1),!!(mask&2))}}
 let pc,core,current,timer,last=0,debt=0,lastVersion=-1,visible=true,audioEnabled=false,screenReady=true,heartbeat=0;
 const held=new Map(),pending=new Map();
 const fallback={ArrowUp:0x3a,ArrowLeft:0x3b,ArrowRight:0x3c,ArrowDown:0x3d,Space:0x34,Enter:0x1c,Escape:0x00,KeyZ:0x29,KeyX:0x2a,KeyC:0x2b};
 const send=(type,extra={})=>postMessage({type,...extra});
 function scan(k){const mapped=current?.keys?.[k]??k;return core?.DOM_CODE_MAP[mapped]??fallback[mapped]}
-function releaseAll(){held.clear();pending.clear();pc?.releaseAllKeys();applyMouse(mouse.reset())}
+function releaseAll(){cursorTarget=null;held.clear();pending.clear();pc?.releaseAllKeys();applyMouse(mouse.reset())}
 function key(k,on){const code=scan(k);if(!pc||code===undefined)return;
  if(on){if(held.has(k))return;pending.delete(k);held.set(k,pc.frames);pc.keyDown(code)}
  else if(held.has(k)){const f=held.get(k);held.delete(k);if(pc.frames-f<3)pending.set(k,f+3);else pc.keyUp(code)}
@@ -23,7 +32,7 @@ function tick(){
   const n=Math.min(4,Math.floor(debt/17.7));
   if(n>0){debt-=n*17.7;
    for(const [k,f] of pending){if(pc.frames>=f&&!held.has(k)){pc.keyUp(scan(k));pending.delete(k)}}
-   applyMouse(mouse.output(pc.frames));pc.runFrames(n);applyMouse(mouse.output(pc.frames));
+   applyMouse(mouse.output(pc.frames));pc.runFrames(n);applyMouse(mouse.output(pc.frames));advanceCursor();
    if(screenReady&&pc.screenVersion!==lastVersion){const s=pc.screen(),rgba=s.rgba;lastVersion=s.version;screenReady=false;postMessage({type:'screen',width:s.width,height:s.height,rgba},[rgba.buffer])}
    const samples=pc.drainAudio();if(audioEnabled&&samples.length){postMessage({type:'audio',samples,sampleRate:pc.sampleRate},[samples.buffer])}
    if(current?.startup&&!current.startupDone&&pc.frames%30<n&&pc.frames>=(current.startupAfter||0)){
@@ -38,7 +47,7 @@ function tick(){
 }
 self.onmessage=async({data:m})=>{try{
  if(m.type==='init'){
-  current={...m.item,commandSent:false};core=await import('./engine/dist/index.js');
+  cursorTarget=null;current={...m.item,commandSent:false};core=await import('./engine/dist/index.js');
   pc=await core.PC98.create({config:{cpu:'i286',clockMultiple:4,soundBoard:SOUND_BOARDS.includes(m.soundBoard)?m.soundBoard:'86'}});
   audioEnabled=m.audioEnabled===true;
   if(current.archive){pc.insertDisk('fdd',0,m.boot.filename,m.boot.bytes);pc.insertDisk('fdd',1,current.filename,current.bytes)}
@@ -57,12 +66,17 @@ self.onmessage=async({data:m})=>{try{
   if(pc)applyMouse(mouse.set(Number(m.buttons)||0,pc.frames));
  }else if(m.type==='mouseTap'){
   if(pc)applyMouse(mouse.tap(m.button,pc.frames));
+ }else if(m.type==='cursorTap'){
+  if(pc&&['basic','freedos','elks'].includes(current?.id)&&Number.isInteger(m.row)&&m.row>=0&&m.row<25&&Number.isInteger(m.col)&&m.col>=0&&m.col<80){
+   cursorTarget={row:m.row,col:m.col,expected:null,remaining:80,after:pc.frames};
+  }
  }else if(m.type==='tap'){
+  cursorTarget=null;
   if(!pc||!core)return;
   const stroke=keyboardTap(m,core);if(stroke)pc.pressKey(stroke.code,{shift:stroke.shift,ctrl:stroke.ctrl});
- }else if(m.type==='key')key(m.key,m.on);
+ }else if(m.type==='key'){cursorTarget=null;key(m.key,m.on)}
  else if(m.type==='release')releaseAll();
- else if(m.type==='text')pc?.typeText(m.text);
+ else if(m.type==='text'){cursorTarget=null;pc?.typeText(m.text)}
  else if(m.type==='screenAck')screenReady=true;
  else if(m.type==='visible'){visible=m.visible;if(!visible)releaseAll()}
  else if(m.type==='audio')audioEnabled=m.enabled;

@@ -2,7 +2,9 @@
 
 Smartphone-friendly PC-98 freeware player. Independent project; not affiliated with NEC or Bio_100%.
 
-## Preview 0.1.21
+## Preview 0.1.22
+
+- Reserve at least 4 CSS pixels (about half a text column) at both edges of the fullscreen player. In BASIC, ELKS and FreeDOS text mode, a short screen tap can move the visible cursor within its current line; stop if the guest cursor cannot be identified or does not follow the arrow. Pinch and drag do not trigger cursor movement.
 
 - Direct digit and ASCII punctuation keys for BASIC and other text-mode programs, switchable with the existing PC-98 special/function keys. Pinch the guest display to zoom up to 4×, drag to pan, and tap 等倍 to reset. Screen mouse mode retains its original touch controls.
 
