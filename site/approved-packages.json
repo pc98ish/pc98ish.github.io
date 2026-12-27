@@ -13,19 +13,33 @@
       "audioRights": "SC.MAN requests BGM collaboration; existing PC98 gameplay is sound-effects only. https://www.nicozon.net/watch/sm5069876",
       "source": "https://tansubeya.x0.to/bio100/SC100.LZH"
     },
+    {
+      "id": "nyahax93",
+      "title": "NyaHaX'93",
+      "type": "archive",
+      "path": "approved/NX93_100.LZH",
+      "size": 0,
+      "sha256": "要計算",
+      "command": "NX93.EXE",
+      "permission": "NX93.DOC: unchanged archive redistribution permitted.",
+      "audioRights": "Music credited to fin, NEW and CLAUDE.",
+      "source": "User-supplied NX93_100.LZH"
+    },
 
     {
-  "id": "superdepth",
-  "title": "Super Depth",
-  "type": "archive",
-  "path": "approved/DEPTH100.LZH",
-  "size": 75268,
-  "sha256": "888cd5690e0157ec2337b73445b3f9eefb2b1872dd3cdde09a25f431dc8ae424",
-  "command": "DEPTH.EXE",
-  "permission": "DEPTH.DOC: unchanged noncommercial redistribution permitted.",
-  "audioRights": "Music copyright belongs to FIN and CLAUDE; rights described in DEPTHBGM.DOC.",
-  "source": "User-supplied DEPTH100.LZH"
-    },
+      "id": "nyahax93",
+      "title": "NyaHaX'93",
+      "type": "archive",
+      "path": "approved/NX93_110.LZH",
+      "size": 79143,
+      "sha256": "72207cab317377fba2f4fb9b1a11283a76cd144a79c3478bdc75695f3b324e87",
+      "command": "NX93.EXE",
+      "permission": "NX93.DOC: unchanged archive redistribution permitted.",
+      "audioRights": "Music credited to fin, NEW and CLAUDE.",
+      "source": "User-supplied NX93_110.LZH"
+   },
+
+    
     {
       "id": "twins",
       "title": "TWINS",
