@@ -2,23 +2,20 @@
 
 Smartphone-friendly PC-98 freeware player. Independent project; not affiliated with NEC or Bio_100%.
 
-## Preview 0.1.17
+## Preview 0.1.18
 
-- Automatically save reviewed, project-hosted games to My Library on first access. Existing records and saved disk contents are not overwritten; deleting an auto-installed game opts that title out of future automatic installs. Original archives remain byte-for-byte unchanged. The first two automatic installs are PC98ish’s original games; historical archives require supplied files and recorded redistribution/audio permissions. Offline cache includes the app, engine and FreeDOS.
-
-- Show three immediately playable built-in games just below My Library, fix the original Star Chase game on the emulated 286 CPU, and add five publisher-distribution links for historical freeware (separate user download).
+- A single playable catalog: each title has only a Play button. Existing local copies/saves, reviewed hosted packages, and boot-confirmed built-ins are merged by ID. Unavailable historical candidates and diagnostics are hidden. Bio_100% titles come first, followed by other games, utilities and OS/programming tools. A first Play automatically prepares the file and boots the guest; background preparation shares the same in-flight operation. Existing records and saved disks are never replaced. Original reviewed archives remain byte-for-byte unchanged. The first two automatic packages are PC98ish’s original games; historical archives require supplied files and recorded redistribution/audio permissions.
+- The sole additional catalog action is the local file picker at the bottom; single-file imports start automatically, and multi-file imports are merged into the same list. The archive browser remains available at `?archive=1`, but no debug, DOS-registration, or archive controls are displayed on the game list. Failed automatic downloads can be retried by pressing Play again.
 
 - Native phone IME for committed ASCII input, with cursor, game, Enter, F1–F10 and other PC-98 special keys retained in text mode. Screen height follows the visible viewport.
-
-- A single direct file-registration button above My games; install controls remain in the help section.
 
 - Migrate legacy default-muted settings once, preserving deliberate mute choices after migration. Settings have a fixed, always-accessible close button and an independently scrolling body.
 
 - Game audio defaults ON, with Web Audio initialized from the launch gesture and retry on the next touch if the browser blocks autoplay. Quick audio control, volume, 26K/86 FM sound-board selection (restart required), an optional short key vibration, and a host audio test. Original boot-sector games include short non-musical speaker effects.
 - Per-software control profiles: choose portrait/landscape independently of gamepad, QWERTY, mouse/touchpad or screen-only mode. Local preferences persist by program ID; optional screen mouse support, click-on-tap and sensitivity. A short mouse press is held for at least three guest frames; the guest may require its own mouse driver.
 - Text-entry mode for BASIC, FreeDOS, ELKS and known utilities: portrait-first with the native smartphone keyboard (ASCII/JIS mapping, BASIC symbols, Ctrl, function and navigation keys). The explicit portrait/landscape button changes orientation independently from the input layout and requests orientation lock while fullscreen; unsupported browsers remain usable in their current orientation without sensor-triggered mode changes. Games retain their landscape controls.
-- Games first: Bio_100% and related titles precede DOS utilities and OS tools. Seven utility entries include FD, FILMTN, VX, FTRAN, LHMTN, WD and AISOKU. Utility binaries are user-import only. Optional F1–F10 and editing keys do not change the primary game controls.
-- Catalog of 19 historical PC-98 games (metadata and distribution/rights information only). Recognizes known archive names; selects a known or sole executable, and opens one imported game immediately. Multiple files are registered in a batch.
+- Games first: Bio_100% and related titles precede DOS utilities and OS tools. Seven known utility IDs include FD, FILMTN, VX, FTRAN, LHMTN, WD and AISOKU. Utility titles appear once a local or reviewed package is available. Optional F1–F10 and editing keys do not change the primary game controls.
+- Catalog of 19 historical PC-98 games (metadata and distribution/rights information only). Recognizes known archive names; selects a known or sole executable, and opens one imported game immediately. Multiple files are imported in a batch into the same catalog.
 - Installable PWA with Android Chrome file share target; the service worker hands files to the app via local IndexedDB without sending them to a server. Desktop drag-and-drop and the file picker remain available. Android sharing still needs device testing.
 - Standalone LZH/LHA/ZIP archive reader: browse paths and sizes, preview Shift-JIS/UTF-8 text or hex, save individual extracted files or a ZIP. Archives stay on-device and are decoded in a separate Worker (64 MB total, up to 512 files).
 - Lower down arrow, unchanged landscape up/left/right positions, and reordered right-side keys with larger Enter and Space at the bottom.
@@ -26,10 +23,9 @@ Smartphone-friendly PC-98 freeware player. Independent project; not affiliated w
 - Two original, bootable PC-98 test games (Star Chase and Number Dash) built from assembly source with GNU binutils.
 - Original responsive interface with a local library and game candidates (no protected assets or game files bundled).
 - Touch arrows, Space, Z/X/C, Enter, Esc; multi-touch, keyboard, optional tilt control with neutral calibration/hysteresis.
-- Import user-owned disk images, and flat DOS 8.3 LZH/ZIP archives (including a single enclosing folder) converted to a **data-only** PC-98 FAT12 floppy image. Archives automatically use the bundled minimal FreeDOS(98) boot floppy (GPL, corresponding source downloads included). Manual 2HD import remains an optional fallback. The running guest never needs a network request.
+- Import user-owned disk images, and flat DOS 8.3 LZH/ZIP archives (including a single enclosing folder) converted to a **data-only** PC-98 FAT12 floppy image. Archives automatically use the bundled minimal FreeDOS(98) boot floppy (GPL, corresponding source downloads included). Previously registered custom DOS boot disks remain usable; new launches otherwise use the bundled disk. The running guest never needs a network request.
 - User files are stored in browser IndexedDB, not uploaded. Explicit **Save disk** in player settings stores the current imported virtual disk, including guest writes, for the next launch. It does not save CPU state, the boot disk, or other mounted disks; force quit never waits for saving.
 - Names of historical games are catalog metadata only. One-tap downloads from hosted files and actual game artwork require verified permissions; no binaries, game audio or screenshots are fetched or distributed.
-- The visible input-test screen is a generic control demonstration, not a game.
 
 ## Engine and publication
 

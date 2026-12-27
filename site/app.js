@@ -1,29 +1,19 @@
-import {validateAutoManifest,fetchAutoFile,installAutoQueue} from './auto-library.js?v=0.1.17';
-import {parseFile} from './import-file.js?v=0.1.17';
+import {validateAutoManifest,fetchAutoFile} from './auto-library.js?v=0.1.18';
+import {parseFile} from './import-file.js?v=0.1.18';
 import {makeFat12} from './fat.js';
 import {lateral,direction} from './input.js';
 import {bundled} from './bundled.js';
 import {TWO_HD} from './disk-import.js';
 const $=id=>document.getElementById(id);
 const status=(s,play=false)=>$(play?'play-status':'global-status').textContent=s;
-import {allCatalog,names,recognize,isUtility} from './game-catalog.js?v=0.1.17';
+import {names,recognize,isUtility} from './game-catalog.js?v=0.1.18';
 import {takeSharedFiles,validateFiles} from './share-inbox.js';
-import {nativeText} from './text-keyboard.js?v=0.1.17';
-import {defaultProfile,normalizeProfile,mouseDelta} from './control-profile.js?v=0.1.17';
-for(const g of allCatalog){
- const a=document.createElement('article');a.className='card';a.id=g.id;
- const h=document.createElement('h2');h.textContent=g.title;
- const p=document.createElement('p');p.textContent=g.description;
- const b=document.createElement('button');b.dataset.import=g.id;b.textContent=g.utility?'登録して起動':'登録して遊ぶ';
- a.append(h,p,b);
- for(const [url,label,kind] of [[g.url,g.label||'配布ページ ↗',g.label?'info':'download'],[g.info,'作品情報・配布条件 ↗','info']]){
-  if(!url)continue;const link=document.createElement('a');link.href=url;link.textContent=label;link.target='_blank';link.rel='noopener noreferrer';link.className='source';link.dataset.kind=kind;a.append(link);
- }
- $(g.utility?'utility-catalog':g.id==='train'||g.id==='blocken'?'other-games':'game-catalog').append(a);
-}
+import {nativeText} from './text-keyboard.js?v=0.1.18';
+import {defaultProfile,normalizeProfile,mouseDelta} from './control-profile.js?v=0.1.18';
+import {playableCatalog} from './catalog-view.js?v=0.1.18';
 const canvas=$('screen'),ctx=canvas.getContext('2d',{alpha:false});
-let worker=null,playing=false,demo=false,current=null,importName='',boot=null,db=null,raf=0,epoch=0,ready=false,download=null,watchdog=0;
-let pendingGame=null,setupGame='',fileBusy=false,bootBusy=false,builtinBoot=null,saveTimer=0;
+let worker=null,playing=false,demo=false,current=null,boot=null,db=null,raf=0,epoch=0,ready=false,download=null,watchdog=0;
+let fileBusy=false,builtinBoot=null,saveTimer=0;
 let textMode=false,nativeComposing=false,nativeCtrl=false;
 let profileId='demo',profile=defaultProfile('demo');const profiles=new Map();
 const mousePointers=new Map(),mouseHeld=new Map();
@@ -306,7 +296,7 @@ function setFunctionKeys(enabled){releaseAll();$('function-keys').hidden=!enable
 $('function-toggle').onclick=()=>{setFunctionKeys($('function-keys').hidden);showSettings(false)};
 function startWorker(item){
  stopWorker();releaseAll();current=item;ready=false;$('save-disk').hidden=!items.has(item.id);status('起動中…',true);
- const w=new Worker(new URL('./player-worker.js?v=0.1.17',import.meta.url),{type:'module'});worker=w;
+ const w=new Worker(new URL('./player-worker.js?v=0.1.18',import.meta.url),{type:'module'});worker=w;
  let lastMessage=performance.now();
  const check=()=>{if(worker!==w)return;if(performance.now()-lastMessage>12000&&!document.hidden){status('応答がありません。再起動または強制終了できます。',true)}watchdog=setTimeout(check,4000)};
  watchdog=setTimeout(check,4000);
@@ -354,125 +344,113 @@ $('text-reset').onclick=()=>{$('reset').click()};
 async function getDB(){if(db)return db;db=await new Promise((res,rej)=>{let q=indexedDB.open('pc98ish-v1',1);q.onupgradeneeded=()=>q.result.createObjectStore('files',{keyPath:'id'});q.onsuccess=()=>res(q.result);q.onerror=()=>rej(q.error)});return db}
 async function dbOp(mode,method,...arg){const d=await getDB();return new Promise((res,rej)=>{const t=d.transaction('files',mode),q=t.objectStore('files')[method](...arg);t.oncomplete=()=>res(q.result);t.onerror=()=>rej(t.error);t.onabort=()=>rej(t.error)})}
 const items=new Map();
-let autoEntries=[],autoRunning=false;
-const autoAttempted=new Set(),autoSkipped=new Set();
-try{for(const id of JSON.parse(localStorage.getItem('pc98ish-auto-skipped')||'[]'))autoSkipped.add(id)}catch{}
-function skipAuto(id){
- autoSkipped.add(id);try{localStorage.setItem('pc98ish-auto-skipped',JSON.stringify([...autoSkipped]))}catch{}
-}
+let autoEntries=[],bootResults,autoRunning=false;
+const autoAttempted=new Set(),autoPending=new Map();
 async function addAuto(item){
  const d=await getDB();
- const added=await new Promise((resolve,reject)=>{
-  const t=d.transaction('files','readwrite'),store=t.objectStore('files'),q=store.get(item.id);let added=false;
-  q.onsuccess=()=>{if(!q.result&&!autoSkipped.has(item.id)&&!items.has(item.id)){store.add(item);added=true}};
-  t.oncomplete=()=>resolve(added);t.onerror=()=>reject(t.error);t.onabort=()=>reject(t.error);
+ const stored=await new Promise((resolve,reject)=>{
+  const t=d.transaction('files','readwrite'),store=t.objectStore('files'),q=store.get(item.id);let result;
+  q.onsuccess=()=>{result=q.result||items.get(item.id)||item;if(!q.result&&!items.has(item.id))store.add(item)};
+  t.oncomplete=()=>resolve(result);t.onerror=()=>reject(t.error);t.onabort=()=>reject(t.error);
  });
- if(added&&!items.has(item.id))items.set(item.id,item);
- return added;
+ if(!items.has(item.id))items.set(item.id,stored);
+ return items.get(item.id);
+}
+// The background installer and Play button share an in-flight promise for each title.
+async function ensureAutoItem(entry){
+ if(items.has(entry.id))return items.get(entry.id);
+ if(autoPending.has(entry.id))return autoPending.get(entry.id);
+ const task=(async()=>{
+  const bytes=await fetchAutoFile(entry);
+  if(items.has(entry.id))return items.get(entry.id);
+  const file=new File([bytes],entry.path.split('/').pop());
+  const parsed=await parseFile(file,false,entry.id,entry.type==='archive'?entry.command:null);
+  if(entry.type==='archive'&&!parsed.archive)throw Error('書庫内にDOS実行ファイルがありません');
+  const item={...parsed,id:entry.id,title:entry.title,autoInstalled:true,sourceHash:entry.sha256,...(entry.type==='archive'?{originalArchive:bytes,originalName:file.name}:{})};
+  return addAuto(item);
+ })();
+ autoPending.set(entry.id,task);
+ try{return await task}finally{autoPending.delete(entry.id)}
 }
 async function runAutoLibrary(){
- if(autoRunning||!autoEntries.length||playing||fileBusy||launching||bootBusy)return;
- autoRunning=true;let added=0,failed=0;
- const progress=$('auto-progress');
+ if(autoRunning||playing||fileBusy||launching)return;
+ autoRunning=true;
  try{
-  await installAutoQueue(autoEntries,{
-   has:id=>items.has(id),skipped:id=>autoSkipped.has(id),attempted:autoAttempted,
-   canContinue:()=>!playing&&!fileBusy&&!launching&&!bootBusy,
-   read:entry=>{progress.hidden=false;progress.textContent='自動登録中: '+entry.title;return fetchAutoFile(entry)},
-   prepare:async(entry,bytes)=>{
-    const file=new File([bytes],entry.path.split('/').pop());
-    const parsed=await parseFile(file,false,entry.id,entry.type==='archive'?entry.command:null);
-    if(entry.type==='archive'&&!parsed.archive)throw Error('書庫内にDOS実行ファイルがありません');
-    return entry.type==='archive'?{...parsed,originalArchive:bytes,originalName:file.name}:parsed;
-   },
-   add:addAuto,
-   onResult:(_entry,state)=>{if(state==='added')added++;if(state==='failed')failed++}
-  });
-  if(added)await refresh();
-  if(failed){progress.hidden=false;progress.textContent='一部の自動登録に失敗しました。次回の起動時に再試行します。'}
-  else progress.hidden=true;
- }finally{autoRunning=false}
+  for(const entry of autoEntries){
+   if(playing||fileBusy||launching)break;
+   if(items.has(entry.id)||autoAttempted.has(entry.id))continue;
+   autoAttempted.add(entry.id);
+   try{await ensureAutoItem(entry)}catch{/* Play can retry a failed background download. */}
+  }
+ }finally{autoRunning=false;renderCatalog()}
 }
-async function initAutoLibrary(){
- try{const reply=await fetch('./auto-library.json?v=0.1.17');if(!reply.ok)return;
-  autoEntries=validateAutoManifest(await reply.json());await runAutoLibrary();
- }catch{/* Manual registration remains available even if manifest is unavailable. */}
+function renderCatalog(){
+ const records=playableCatalog(items,autoEntries,bootResults);
+ for(const group of ['bio','games','utility','os']){
+  const list=$('catalog-'+group);list.replaceChildren();
+  const rows=records.filter(r=>r.group===group);
+  $('group-'+group).hidden=!rows.length;
+  for(const row of rows){
+   const card=document.createElement('article');card.className='card';card.id=row.id;
+   const title=document.createElement('h3');title.textContent=row.title;card.append(title);
+   if(row.description){const p=document.createElement('p');p.textContent=row.description;card.append(p)}
+   const button=document.createElement('button');button.className='primary play-button';button.textContent='遊ぶ';button.setAttribute('aria-label',row.title+'を遊ぶ');button.onclick=()=>playCatalogTitle(row);card.append(button);list.append(card);
+  }
+ }
 }
-async function save(item){items.set(item.id,item);try{await dbOp('readwrite','put',item)}catch(e){status('端末への永続保存に失敗しました。このタブ内では利用できます。')}}
+function playCatalogTitle(row){
+ if(playing||launching||fileBusy)return;
+ const item=items.get(row.id);if(item)return launch(item);
+ const entry=autoEntries.find(e=>e.id===row.id);
+ if(entry)return launch({id:entry.id,title:entry.title},entry);
+ if(bundled[row.id])return loadBundled(row.id);
+}
+async function save(item){
+ // Even a re-import of a known archive must not replace a saved disk.
+ if(items.has(item.id))return items.get(item.id);
+ try{return await addAuto(item)}catch{items.set(item.id,item);status('端末への永続保存に失敗しました。このタブ内では利用できます。');return item}
+}
 async function refresh(){
  try{const all=await dbOp('readonly','getAll');for(const i of all)if(!items.has(i.id))items.set(i.id,i)}catch{}
- boot=items.get('boot')||null;$('boot-status').textContent=boot?'手動登録済み: '+boot.filename:'内蔵FreeDOSを自動使用します。';
- $('saved').replaceChildren();for(const item of items.values()){if(item.id==='boot')continue;const row=document.createElement('div');row.className='saved-row';const title=document.createElement('strong');title.textContent=item.title;const open=document.createElement('button');open.textContent=isUtility(item.id)?'起動':'遊ぶ';open.onclick=()=>launch(item);const del=document.createElement('button');del.textContent='削除';del.onclick=async()=>{if(!confirm('端末内の登録を削除しますか？'))return;try{await dbOp('readwrite','delete',item.id);skipAuto(item.id);items.delete(item.id);await refresh()}catch{status('削除できませんでした。')}};row.append(title,open,del);$('saved').append(row)}
- $('saved-empty').hidden=!!$('saved').children.length;
- for(const id of ['starchase','numberdash']){const card=document.querySelector('[data-bundled="'+id+'"]')?.closest('.card');if(card)card.hidden=items.has(id)}
- for(const b of document.querySelectorAll('[data-import]')){const item=items.get(b.dataset.import);b.textContent=isUtility(b.dataset.import)?(item?'起動':'登録して起動'):(item?'遊ぶ':'登録して遊ぶ');b.onclick=()=>{if(item)launch(item);else openSetup(b.dataset.import)}}
+ boot=items.get('boot')||null;renderCatalog();
 }
-const setupStatus=message=>$('setup-status').textContent=message;
-const bootStatus=message=>$('boot-setup-status').textContent=message;
-function openSetup(id=''){
- if(fileBusy||launching||playing)return;
- const card=document.getElementById(id),source=card?.querySelector('.source');
- setupGame=id;$('setup-title').textContent=id?names[id]:'ゲーム・ソフトを選ぶ';
- $('setup-source').hidden=!source;if(source){$('setup-source').href=source.href;$('setup-source').textContent=source.dataset.kind==='info'?'作品情報・配布条件を開く':'配布ページを開く'}
- setupStatus('LZHやZIPを解凍せずに選べます。FreeDOSは自動で起動します。');
- if(!$('game-setup').open)$('game-setup').showModal();
+async function initAutoLibrary(){
+ await Promise.all([
+  (async()=>{try{const reply=await fetch('./auto-library.json?v=0.1.18');if(reply.ok)autoEntries=validateAutoManifest(await reply.json())}catch{}})(),
+  (async()=>{try{const reply=await fetch('./bundled/boot-status.json?v=0.1.18');if(reply.ok)bootResults=await reply.json()}catch{}})()
+ ]);
+ renderCatalog();runAutoLibrary();
 }
-function openBootSetup(message=''){
- bootStatus(message||'公式のFreeDOS ZIPをダウンロードし、その同じZIPを選択します。');
- if(!$('boot-setup').open)$('boot-setup').showModal();
-}
-for(const art of document.querySelectorAll('[data-art]'))art.onclick=()=>document.querySelector('[data-import="'+art.dataset.art+'"]')?.click();
-$('setup-file').onclick=()=>{if(fileBusy)return;importName=setupGame;$('file').value='';$('file').click()};
-$('setup-cancel').onclick=()=>{if(!fileBusy)$('game-setup').close()};
-$('game-setup').addEventListener('cancel',e=>{if(fileBusy)e.preventDefault()});
-$('boot-setup-file').onclick=()=>{if(bootBusy)return;$('boot-file').value='';$('boot-file').click()};
-$('boot-setup-cancel').onclick=()=>{if(!bootBusy){pendingGame=null;$('boot-setup').close()}};
-$('boot-setup').addEventListener('cancel',e=>{if(bootBusy)e.preventDefault();else pendingGame=null});
 $('open').onclick=()=>{if(fileBusy||launching||playing)return;const f=$('register-file');f.value='';f.click()};
 $('register-file').onchange=e=>{const files=Array.from(e.target.files);e.target.value='';importGames(files)};
-$('boot-select').onclick=()=>{if(!bootBusy)openBootSetup()};
-$('boot-file').onchange=async e=>{
- const f=e.target.files[0];e.target.value='';if(!f||bootBusy)return;bootBusy=true;
- $('boot-setup-file').disabled=true;$('boot-setup-cancel').disabled=true;
- try{
-  bootStatus('選択したファイル: '+f.name+'\n起動ディスクを確認しています…');const item=await parseFile(f,true);
-  await save({...item,id:'boot',title:'DOS'});await refresh();
-  bootStatus('登録完了: '+item.filename);status('起動ディスクを登録しました。');
-  const next=pendingGame;pendingGame=null;if(next){$('boot-setup').close();await launch(next)}
- }catch(e){bootStatus('登録できません: '+e.message+'\nもう一度ファイルを選んでください。')}
- finally{bootBusy=false;$('boot-setup-file').disabled=false;$('boot-setup-cancel').disabled=false}
-};
-async function importGames(files,chosenId=''){
+async function importGames(files){
  if(!files.length||fileBusy||launching||playing)return;
- openSetup(chosenId);fileBusy=true;
- $('setup-file').disabled=true;$('setup-cancel').disabled=true;
+ fileBusy=true;$('open').disabled=true;
  const errors=[],saved=[];
  try{
   validateFiles(files);
   for(const [i,f] of files.entries()){
    try{
-    const known=recognize(f.name);
-    if(chosenId&&files.length===1&&known&&known!==chosenId)throw Error('選んだ作品とファイル名が一致しません。全体の「ダウンロード済みファイルを登録」から登録してください');
-    const id=known||(files.length===1?chosenId:'')||crypto.randomUUID();
-    if(saved.some(s=>s.id===id))throw Error('同じ作品が複数選択されています');
-    setupStatus((i+1)+' / '+files.length+' '+f.name+'\n解凍・確認中…');
+    const id=recognize(f.name)||crypto.randomUUID();
+    status((i+1)+' / '+files.length+' '+f.name+' を準備中…');
+    if(items.has(id)){saved.push(items.get(id));continue}
     const parsed=await parseFile(f,false,id);
     const item={...parsed,id,title:names[id]||f.name.replace(/\.[^.]+$/,'')};
-    await save(item);saved.push(item);
+    saved.push(await save(item));
    }catch(e){errors.push(f.name+': '+e.message)}
   }
   await refresh();
-  if(files.length===1&&saved.length===1){$('game-setup').close();await launch(saved[0]);}
-  else setupStatus('登録完了: '+saved.length+'件。マイゲーム・ソフトから起動できます。'+(errors.length?'\n'+errors.join('\n'):''));
- }catch(e){setupStatus(e.message)}
- finally{fileBusy=false;$('setup-file').disabled=false;$('setup-cancel').disabled=false;runAutoLibrary()}
+  status(errors.join('\n'));
+ }catch(e){status(e.message)}
+ finally{fileBusy=false;$('open').disabled=false;}
+ if(files.length===1&&saved.length===1)await launch(saved[0]);
+ else runAutoLibrary();
 }
-$('file').onchange=e=>{const files=Array.from(e.target.files);e.target.value='';const id=importName;importName='';importGames(files,id)};
 window.addEventListener('dragover',e=>{if(!playing&&e.dataTransfer?.types?.includes('Files'))e.preventDefault()});
-window.addEventListener('drop',e=>{if(!playing&&e.dataTransfer?.files.length){e.preventDefault();if(!$('archive-dialog').open&&!$('boot-setup').open)importGames(Array.from(e.dataTransfer.files))}});
+window.addEventListener('drop',e=>{if(!playing&&e.dataTransfer?.files.length){e.preventDefault();if(!$('archive-dialog').open)importGames(Array.from(e.dataTransfer.files))}});
 let launching=false;
 async function loadBundled(id){
- if(launching||fileBusy||bootBusy)return;
+ if(launching||fileBusy||playing)return;
  const app=bundled[id];if(!app)return;fileBusy=true;
  const token=++epoch;download=new AbortController();const signal=download.signal;
  showPlayer(app.title,false,id);$('reset').disabled=true;enterFullscreen();status('起動ファイルを読み込んでいます…',true);
@@ -484,13 +462,17 @@ async function loadBundled(id){
   $('reset').disabled=false;startWorker({...app,id,bytes,filename:app.disk,kind:'fdd',dataDisk});
  }catch(e){if(token===epoch)status('起動できません: '+e.message,true)}finally{if(token===epoch){fileBusy=false;download=null}}
 }
-for(const b of document.querySelectorAll('[data-bundled]'))b.onclick=()=>{const item=items.get(b.dataset.bundled);if(item)launch(item);else loadBundled(b.dataset.bundled)};
-async function launch(item){
- if(launching)return;launching=true;const token=++epoch;
+async function launch(item,entry=null){
+ if(launching||playing)return;launching=true;const token=++epoch;
  try{
   showPlayer(item.title,false,item.id);enterFullscreen();
+  if(entry){
+   $('reset').disabled=true;status('ゲームを準備しています…',true);
+   item=await ensureAutoItem(entry);
+   if(token!==epoch)return;
+  }
   if(item.archive&&!boot&&!builtinBoot){
-   $('reset').disabled=true;status('内蔵FreeDOSを読み込んでいます…',true);
+   $('reset').disabled=true;status('起動しています…',true);
    download=new AbortController();
    const response=await fetch('./bundled/freedos.hdm',{signal:download.signal});if(!response.ok)throw Error('内蔵FreeDOSを取得できません');
    const bytes=new Uint8Array(await response.arrayBuffer());
@@ -500,28 +482,19 @@ async function launch(item){
   }
   if(token!==epoch)return;$('reset').disabled=false;startWorker(item);status('')
  }catch(e){
-  if(token!==epoch)return;
-  if(item.archive&&!boot&&!builtinBoot){closePlayer();pendingGame=item;openBootSetup('内蔵FreeDOSを読み込めませんでした。再度試すか、以下の手順で手動登録できます。')}
-  else status('起動できません: '+e.message,true)
+  if(token===epoch)status('起動できません: '+e.message+'。一覧に戻って再度お試しください。',true)
  }finally{if(token===epoch){launching=false;download=null}}
 }
-let installPrompt=null;
-window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();installPrompt=e;$('install').hidden=false});
-$('install').onclick=async()=>{const p=installPrompt;if(!p)return;installPrompt=null;$('install').hidden=true;await p.prompt()};
-window.addEventListener('appinstalled',()=>{$('install').hidden=true;installPrompt=null});
-if('serviceWorker' in navigator)navigator.serviceWorker.register('./sw.js?v=0.1.17',{type:'module'}).catch(()=>{});
+// Browser installation is handled by the browser, not an extra library action.
+if('serviceWorker' in navigator)navigator.serviceWorker.register('./sw.js?v=0.1.18',{type:'module'}).catch(()=>{});
 refresh().then(async()=>{
+ $('catalog-loading').hidden=true;$('open').disabled=false;
  const url=new URL(location.href),token=url.searchParams.get('shared'),err=url.searchParams.get('shareError');
- if(!token&&!err){await initAutoLibrary();return;}
- url.searchParams.delete('shared');url.searchParams.delete('shareError');history.replaceState(null,'',url);
- if(err){status('共有ファイルを読み込めませんでした。「ダウンロード済みファイルを登録」から選択してください。');return;}
- try{const files=await takeSharedFiles(token);if(!files.length)throw Error('共有ファイルが見つかりません');await importGames(files)}
- catch(e){status(e.message+'。「ダウンロード済みファイルを登録」から選択してください。')}
+ if(token||err){
+  url.searchParams.delete('shared');url.searchParams.delete('shareError');history.replaceState(null,'',url);
+  if(err)status('共有ファイルを読み込めませんでした。');
+  else try{const files=await takeSharedFiles(token);if(!files.length)throw Error('共有ファイルが見つかりません');await importGames(files)}
+  catch(e){status(e.message)}
+ }
  await initAutoLibrary();
 });
-fetch('./bundled/boot-status.json').then(r=>r.ok?r.json():{}).then(results=>{
- for(const button of document.querySelectorAll('[data-bundled]:not(.art)')){
-  if(results[button.dataset.bundled]===true)button.textContent='起動';
-  else button.textContent='起動を試す';
- }
-}).catch(()=>{});

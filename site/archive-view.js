@@ -24,7 +24,7 @@ fileInput.onchange=()=>{
  const file=fileInput.files?.[0];fileInput.value='';if(!file||!dialog.open)return;
  reset();archiveName=file.name;$('archive-name').textContent=archiveName;
  try{archiveKind(file.name);if(file.size>MAX_ARCHIVE)throw Error('書庫ファイルは64MBまでです。');
-  const w=new Worker(new URL('./archive-worker.js?v=0.1.17',import.meta.url),{type:'module'});worker=w;
+  const w=new Worker(new URL('./archive-worker.js?v=0.1.18',import.meta.url),{type:'module'});worker=w;
   setBusy(true);status('書庫を読み込んでいます…');
   w.onmessage=({data:m})=>{
    if(worker!==w)return;
@@ -89,4 +89,9 @@ function saveBytes(bytes,name,type='application/octet-stream'){
  const url=URL.createObjectURL(new Blob([bytes],{type})),a=document.createElement('a');
  a.href=url;a.download=name;document.body.append(a);a.click();a.remove();
  setTimeout(()=>URL.revokeObjectURL(url),60000);
+}
+
+// The archive utility is kept off the game list; it can be opened directly.
+if(new URL(location.href).searchParams.get('archive')==='1'){
+ reset();dialog.showModal();status('LZH・LHA・ZIPを選んでください。');
 }

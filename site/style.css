@@ -164,3 +164,13 @@ body.playing main{padding:0;max-width:none}
 #my-library h2{margin-top:14px}
 #saved-empty{margin:2px 0 8px}
 body:not(.playing) main{padding-top:12px}
+
+/* One playable catalog. Every software tile has just one action. */
+#catalog-groups section+section{margin-top:20px}
+#catalog-groups .cards{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+#catalog-groups .card{padding:14px;min-height:106px}
+#catalog-groups .card h3{font-size:17px;line-height:1.3;overflow-wrap:anywhere;margin:0 0 8px}
+#catalog-groups .card .play-button{font-size:16px;min-height:46px;margin-top:auto}
+.library .register-action{margin-top:24px}
+.library-credits{text-align:center;margin:18px 0 0}
+@media(min-width:680px){#catalog-groups .cards{grid-template-columns:repeat(3,minmax(0,1fr))}}

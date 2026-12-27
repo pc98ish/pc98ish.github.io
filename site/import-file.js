@@ -1,7 +1,7 @@
 import {makeFat12,CAPACITY,dosName} from './fat.js';
 import {openArchive} from './archive-core.js';
 import {chooseBootEntry,isDisk,isHard,diskName} from './disk-import.js';
-import {chooseCommand,flatNames} from './game-catalog.js?v=0.1.17';
+import {chooseCommand,flatNames} from './game-catalog.js?v=0.1.18';
 export async function parseFile(file,isBoot=false,gameId='',autoCommand=null){
  if(file.size>64*1024*1024)throw Error('64MB以下のファイルを選択してください');
  const bytes=new Uint8Array(await file.arrayBuffer()),filename=file.name;
@@ -12,7 +12,7 @@ export async function parseFile(file,isBoot=false,gameId='',autoCommand=null){
   if(isBoot){const e=chooseBootEntry(archive.entries);return disk(e.name,await archive.get(e.id))}
   const disks=archive.entries.filter(e=>isDisk(e.name));
   if(disks.length===1)return disk(disks[0].name,await archive.get(disks[0].id));
-  if(disks.length>1)throw Error('書庫に複数のディスクがあります。「書庫を解凍・中を見る」で1枚を保存してから選択してください。');
+  if(disks.length>1)throw Error('書庫に複数のディスクがあります。ディスクを1枚ずつ選んでください。書庫ツール（?archive=1）で取り出せます。');
   if(archive.total>CAPACITY)throw Error('2HDディスク容量を超えました');
   const files=[];
   const paths=flatNames(archive.entries);

@@ -1,0 +1,19 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {playableCatalog} from '../site/catalog-view.js';
+test('one catalog lists playable titles only, with local data taking precedence',()=>{
+ const local=new Map([['superdepth',{id:'superdepth',title:'Super Depth',bytes:'existing save'}],['starchase',{id:'starchase',title:'Star Chase'}],['custom',{id:'custom',title:'My local game'}],['boot',{id:'boot',title:'DOS'}]]);
+ const hosted=[{id:'starchase',title:'Star Chase'},{id:'superdepth',title:'Super Depth'},{id:'fd',title:'FD'},{id:'car2',title:'Car II'},{id:'newgame',title:'New game'}];
+ const result=playableCatalog(local,hosted,{starchase:true,numberdash:true,freedos:true,microef:false,basic:false});
+ assert.equal(result.filter(r=>r.id==='superdepth').length,1);
+ assert.deepEqual(result.find(r=>r.id==='superdepth'),{id:'superdepth',title:'Super Depth',group:'bio',description:'Bio_100% · DEPTH100.LZH',source:'local'});
+ assert.equal(result.find(r=>r.id==='fd').source,'package');
+ assert.equal(result.find(r=>r.id==='fd').group,'utility');
+ assert.equal(result.find(r=>r.id==='car2').source,'package');
+ assert.equal(result.find(r=>r.id==='custom').group,'games');
+ assert.equal(result.find(r=>r.id==='numberdash').source,'bundled');
+ assert.equal(result.find(r=>r.id==='newgame').source,'package');
+ assert.equal(result.find(r=>r.id==='freedos').group,'os');
+ for(const id of ['boot','microef','basic','hello98','kanimiso'])assert.ok(!result.some(r=>r.id===id));
+ assert.equal(new Set(result.map(r=>r.id)).size,result.length);
+});

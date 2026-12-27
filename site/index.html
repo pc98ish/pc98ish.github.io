@@ -1,34 +1,23 @@
 <!doctype html>
 <html lang="ja">
-<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content"><meta name="theme-color" content="#172235"><title>PC98ish — PC-98 レトロゲームプレイヤー</title><meta name="description" content="PC-98のフリーゲームをスマートフォンで楽しむためのブラウザプレイヤー。タッチ・傾斜操作に対応。"><link rel="manifest" href="manifest.webmanifest"><link rel="stylesheet" href="style.css?v=0.1.17"></head>
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content"><meta name="theme-color" content="#172235"><title>PC98ish — PC-98 レトロゲームプレイヤー</title><meta name="description" content="PC-98のフリーゲームをスマートフォンで楽しむためのブラウザプレイヤー。タッチ・傾斜操作に対応。"><link rel="manifest" href="manifest.webmanifest"><link rel="stylesheet" href="style.css?v=0.1.18"></head>
 <body>
-<header><a class="brand" href="./"><span class="brand-box">98</span>PC98ish</a><span class="version">Preview 0.1.17</span></header>
+<header><a class="brand" href="./"><span class="brand-box">98</span>PC98ish</a><span class="version">Preview 0.1.18</span></header>
 <main>
 <section id="library" class="library">
 <p id="global-status" class="status" role="status"></p>
-<div class="register-action"><button id="open" class="primary">ダウンロード済みファイルを登録</button><input id="register-file" type="file" multiple hidden></div>
-<div id="my-library"><h2>マイゲーム・ソフト</h2><p id="auto-progress" class="note" role="status" hidden></p><p id="saved-empty" class="note">登録したソフトがここに並びます。</p><div id="saved" class="saved"></div></div>
-<h2 id="ready-games">登録不要ですぐ遊べるゲーム</h2><div class="cards">
-<article class="card" id="microef"><button class="art green" data-bundled="microef" aria-label="Micro E-Forestを起動">FOREST<br><span>▲ ◇ ▲</span></button><h2>Micro E-Forest</h2><p>森を守るミニゲーム · MIT</p><button data-bundled="microef">起動</button><a class="source" href="https://github.com/tyama501/microef" target="_blank" rel="noopener noreferrer">作者・ソース ↗</a></article>
-<article class="card"><button class="art green" data-bundled="starchase">STAR CHASE<br><span>+ * o</span></button><h2>Star Chase</h2><p>方向キーで星を集める · OS不要</p><button data-bundled="starchase">起動</button></article>
-<article class="card"><button class="art violet" data-bundled="numberdash">NUMBER DASH<br><span>+ 42 -</span></button><h2>Number Dash</h2><p>数字を合わせるパズル · OS不要</p><button data-bundled="numberdash">起動</button></article>
+<div id="catalog-groups">
+<section id="group-bio" hidden><h2>Bio_100% ゲーム</h2><div id="catalog-bio" class="cards"></div></section>
+<section id="group-games" hidden><h2>ゲーム</h2><div id="catalog-games" class="cards"></div></section>
+<section id="group-utility" hidden><h2>実用ソフト</h2><div id="catalog-utility" class="cards"></div></section>
+<section id="group-os" hidden><h2>OS・プログラミング</h2><div id="catalog-os" class="cards"></div></section>
 </div>
-<h2 id="games">Bio_100% ゲーム</h2>
-<p class="note">配布確認済みの作品は自動登録。その他の作品は手元のLZH・ZIPを登録して遊べます。</p>
-<div id="game-catalog" class="cards"></div>
-<p class="note">作品ごとに配布条件を確認しています。入手・配布条件は作品と版ごとに異なります。<a href="https://www.vector.co.jp/vpack/filearea/dos/game/other/bio100/by_date.html" target="_blank" rel="noopener">VectorのBio_100%一覧</a></p>
-<h2>その他のPC-98ゲーム</h2><div id="other-games" class="cards"></div>
-<h2 id="utilities">実用ソフト</h2>
-<div class="actions"><button id="archive-open" class="primary">書庫を解凍・中を見る（LZH / ZIP）</button></div>
-<p class="note">FDなどのDOSソフトは入手した書庫を登録して起動。使用中は設定からF1〜F10とディスク保存を使えます。スマートフォンのフォルダではなく、仮想ディスク内の操作です。</p>
-<div id="utility-catalog" class="cards"></div>
-<h2>OS・プログラミング</h2><div class="cards">
-<article class="card" id="freedos"><button class="art amber" data-bundled="freedos">FreeDOS<br><span>A:\&gt;</span></button><h2>FreeDOS(98)</h2><p>DOSコマンド · GPL</p><button data-bundled="freedos">起動</button><a class="source" href="licenses/">ライセンス・ソース</a></article>
-<article class="card" id="basic"><button class="art amber" data-bundled="basic" aria-label="ELKS BASICを起動">BASIC<br><span>10 PRINT</span></button><h2>ELKS BASIC</h2><p>プログラミング · MIT / GPL構成</p><button data-bundled="basic">起動</button><a class="source" href="https://github.com/ghaerr/elks/tree/v0.9.0/elkscmd/basic" target="_blank" rel="noopener noreferrer">作者・ソース ↗</a></article>
-<article class="card" id="elks"><button class="art" data-bundled="elks" aria-label="ELKS PC-98を起動">ELKS<br><span>root login</span></button><h2>ELKS PC-98</h2><p>小型Linux系OS · GPLv2</p><button data-bundled="elks">起動</button><a class="source" href="https://tyama501.github.io/elks98doc/" target="_blank" rel="noopener noreferrer">作者・使い方 ↗</a></article>
-</div>
-<details class="info"><summary>動作確認・デバッグ</summary><div class="actions"><button id="demo">操作を試す</button></div><div class="cards"><article class="card" id="hello98"><button class="art violet" data-bundled="hello98" aria-label="HelloWorld-PC98を起動">HELLO<br><span>World!</span></button><h2>HelloWorld-PC98</h2><p>OS不要の起動テスト · MIT</p><button data-bundled="hello98">起動</button><a class="source" href="https://github.com/TakedaHiromasa/HelloWorld-PC98" target="_blank" rel="noopener noreferrer">作者・ソース ↗</a></article></div></details>
-<p class="note">内蔵ソフトの<a href="licenses/">ライセンスとソース</a></p>
+<p id="catalog-loading" class="note" role="status">読み込み中…</p>
+<div class="register-action"><button id="open" disabled>手元のファイルで遊ぶ</button><input id="register-file" type="file" multiple hidden></div>
+<p class="note library-credits"><a href="licenses/">ライセンス・作者</a></p>
+<button id="demo" hidden>操作を試す</button>
+<button id="archive-open" hidden>書庫を解凍・中を見る</button>
+<button id="install" hidden>アプリをインストール</button>
 </section>
 <section id="player" class="player" hidden>
 <div class="player-head"><button id="back" aria-label="一覧に戻る">← 一覧</button><strong id="game-title">PC-98</strong><button id="full">全画面</button><button id="sound-quick" aria-label="ゲーム音声" title="ゲーム音声">音ON</button><button id="mode-switch" aria-label="縦横画面を切り替え">縦画面</button><button id="reset">再起動</button><button id="text-options-toggle" aria-expanded="false" hidden>設定</button><button id="force">強制終了</button></div>
@@ -105,27 +94,6 @@
 </div>
 <p id="play-status" role="status" class="status"></p>
 </section>
-<section id="about" class="info">
-<h2>使い方</h2><ol><li>遊びたいゲームを選び、配布元からファイルをダウンロードします。LZHやZIPのまま選べます。</li><li>ゲームを選ぶと端末内で解凍・保存して、内蔵FreeDOSを使って起動します。</li><li>ゲームは横画面、BASIC・DOSなどは縦画面から開始。上部のボタンで縦横を切り替えられます。操作方式は設定から選択でき、ソフトごとに保持されます。</li></ol>
-<div class="actions"><button id="install" hidden>アプリをインストール</button><button id="boot-select">任意：別のDOSを登録</button><a href="https://github.com/lpproj/fdkernel/releases/tag/test-20220120-cherrypick" target="_blank" rel="noopener">FreeDOS(98) 配布元 ↗</a></div><p id="boot-status" class="note">内蔵FreeDOSを自動使用します。</p>
-<h2>このプロジェクトについて</h2><p>PC98ishは独立したレトロPCプレイヤーの試作です。NEC・Bio_100%の公式サービスではありません。再配布を許可された作品のみ内蔵しています。その他のゲーム本体は配布しません。</p><p><a href="https://github.com/crafter-games/pc98-web">PC-98 Web / Neko Project II</a> エンジン（MIT / BSD）。<a href="licenses/">ライセンス</a> · <a href="https://github.com/pc98ish/pc98ish.github.io">GitHub</a></p>
-</section>
-<dialog id="game-setup" aria-labelledby="setup-title">
-<h2 id="setup-title"></h2>
-<p>ゲーム・実用ソフトのLZH・ZIPをそのまま選びます。FreeDOSは内蔵されているため、別のダウンロードや登録は不要です。</p>
-<a id="setup-source" class="dialog-link" target="_blank" rel="noopener noreferrer">ダウンロード先を開く</a>
-<button id="setup-file" class="primary">手元のファイルを選んで起動</button>
-<p id="setup-status" class="status" role="status"></p><input id="file" type="file" multiple hidden>
-<button id="setup-cancel">閉じる</button>
-</dialog>
-<dialog id="boot-setup" aria-labelledby="boot-title">
-<h2 id="boot-title">任意：別のFreeDOS起動ディスクを登録</h2>
-<p>通常は内蔵FreeDOSを使うので、登録不要です。手動登録する場合のみ、下の①でダウンロードした <b>fd98_2hd144_20220123.zip</b> を、②でそのまま選んでください。2HD版を自動選択します。</p>
-<a class="dialog-link" href="https://github.com/lpproj/fdkernel/releases/download/test-20220120-cherrypick/fd98_2hd144_20220123.zip" target="_blank" rel="noopener noreferrer">① FreeDOSのZIPをダウンロード</a>
-<button id="boot-setup-file" class="primary">② ダウンロードした同じZIPを選ぶ</button>
-<p id="boot-setup-status" class="status" role="status"></p><input id="boot-file" type="file" hidden>
-<button id="boot-setup-cancel">閉じる</button>
-</dialog>
 <dialog id="archive-dialog" aria-labelledby="archive-title">
 <div class="archive-head"><h2 id="archive-title">書庫を解凍・中を見る</h2><button id="archive-close">閉じる</button></div>
 <div class="archive-actions"><button id="archive-choose" class="primary">書庫ファイルを選ぶ</button><button id="archive-zip" disabled>まとめてZIP保存</button></div>
@@ -145,6 +113,6 @@
 
 </main>
 <footer>PC98ish · Retro computing, rediscovered.</footer>
-<script type="module" src="app.js?v=0.1.17"></script>
-<script type="module" src="archive-view.js?v=0.1.17"></script>
+<script type="module" src="app.js?v=0.1.18"></script>
+<script type="module" src="archive-view.js?v=0.1.18"></script>
 </body></html>
