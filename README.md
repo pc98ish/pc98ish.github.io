@@ -2,6 +2,10 @@
 
 Smartphone-friendly PC-98 freeware player. Independent project; not affiliated with NEC or Bio_100%.
 
+## Preview 0.1.27
+
+- Catalog cards distinguish default software (light blue, 標準搭載) from manually registered software (amber, 手動登録), including saved default disks. Existing local data created without the automatic-install flag remains manual; no disks or saves are replaced.
+
 ## Preview 0.1.25
 
 - 青海: pinch to zoom up to 4×, drag to pan, tap a tile to move the guest cursor to that screen position and click. Direct touch reads the verified original ZUMI.COM driver's coordinates without modifying guest memory, checks cursor position after relative motion, and does not click if unreachable. Pinch never triggers a click. Existing touchpad and right-click remain available.

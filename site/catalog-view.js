@@ -1,5 +1,5 @@
 // Build a single playable catalog, preferring the user's existing disk data.
-import {allCatalog} from './game-catalog.js?v=0.1.26';
+import {allCatalog} from './game-catalog.js?v=0.1.27';
 import {bundled} from './bundled.js';
 const known=new Map(allCatalog.map(g=>[g.id,g]));
 const builtinGroups={microef:'games',starchase:'games',numberdash:'games',freedos:'os',basic:'os',elks:'os'};
@@ -14,7 +14,9 @@ export function playableCatalog(items,entries,bootStatus=confirmedDefaults){
   const source=item?'local':entry?'package':built?'bundled':null;
   if(!source)return;
   seen.add(id);
-  result.push({id,group,title:(item||entry||built).title,description,source});
+  // Local storage alone is not evidence of manual registration: default downloads are stored there too.
+  const origin=item&&item.autoInstalled!==true?'manual':'default';
+  result.push({id,group,title:(item||entry||built).title,description,source,origin});
  }
  for(const g of allCatalog)if(!g.utility)include(g.id,g.description.startsWith('PC-98 ·')?'games':'bio',g.description);
  for(const id of ['microef','starchase','numberdash'])include(id,'games',descriptions[id]);
