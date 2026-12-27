@@ -1,5 +1,5 @@
 export function validateFiles(files){
- if(!files.length||files.length>12)throw Error('一度に1〜12ファイルを選択してください。');
+ if(!files.length||files.length>48)throw Error('一度に1〜48ファイルを選択してください。');
  let total=0;
  for(const f of files){
   if(!/\.(lzh|lha|zip|hdm|fdi|d88|img|hdi|nhd|hdd|thd|2hd)$/i.test(f.name))throw Error('未対応のファイル形式: '+f.name);

@@ -17,3 +17,10 @@ test('one catalog lists playable titles only, with local data taking precedence'
  for(const id of ['boot','microef','basic','hello98','kanimiso'])assert.ok(!result.some(r=>r.id===id));
  assert.equal(new Set(result.map(r=>r.id)).size,result.length);
 });
+
+test('NX and POY appear first when local files are available, not before',()=>{
+ const items=new Map([['poy',{id:'poy',title:'POY'}],['nyahax93',{id:'nyahax93',title:"NyaHaX'93"}],['superdepth',{id:'superdepth',title:'Super Depth'}]]);
+ const list=playableCatalog(items,[],{});
+ assert.deepEqual(list.map(x=>x.id),['nyahax93','poy','superdepth']);
+ assert.equal(playableCatalog(new Map(),[],{}).length,0);
+});

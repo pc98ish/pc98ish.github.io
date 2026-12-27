@@ -1,10 +1,11 @@
 import {makeFat12,CAPACITY,dosName} from './fat.js';
 import {openArchive} from './archive-core.js';
 import {chooseBootEntry,isDisk,isHard,diskName} from './disk-import.js';
-import {chooseCommand,flatNames} from './game-catalog.js?v=0.1.19';
+import {chooseCommand,flatNames} from './game-catalog.js?v=0.1.20';
 export async function parseFile(file,isBoot=false,gameId='',autoCommand=null){
  if(file.size>64*1024*1024)throw Error('64MB以下のファイルを選択してください');
  const bytes=new Uint8Array(await file.arrayBuffer()),filename=file.name;
+ if(!isBoot&&/^FINAT100(?: \(\d+\))?\.(?:lzh|lha|zip)$/i.test(filename))throw Error('FINAT100はPC/AT版です。PC-98版のFINAL100を選択してください。');
  const disk=(name,data)=>({bytes:data,filename:diskName(name,data.length),kind:isHard(name)?'hdd':'fdd'});
  if(isDisk(filename)){if(isBoot&&isHard(filename))throw Error('フロッピー起動ディスクを選択してください');return disk(filename,bytes)}
  const archive=await openArchive(filename,bytes);

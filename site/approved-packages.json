@@ -36,6 +36,30 @@
       "permission": "STB.DOC: unchanged redistribution allowed; distributor handles support.",
       "audioRights": "PC-98 version identified as having no BGM, distinct from Dreamcast: https://w.atwiki.jp/gamemusicbest100/pages/10127.html",
       "source": "https://tansubeya.x0.to/bio100/STB120.LZH"
+    },
+    {
+      "id": "viper",
+      "title": "Viper",
+      "type": "archive",
+      "path": "approved/VIPER083.LZH",
+      "size": 13809,
+      "sha256": "565abbc6d802b013de0ab671c4b2c0e6d5c354442f04b3206e9aa1dbae2e8e72",
+      "command": "VIPER.EXE",
+      "permission": "VIPER.DOC: noncommercial unchanged redistribution allowed; no PDS-library registration.",
+      "audioRights": "Original archive contains executable, font and manual only; manual credits graphics and joystick libraries, no music or audio assets identified.",
+      "source": "https://tansubeya.x0.to/bio100/viper083.lzh"
+    },
+    {
+      "id": "gets",
+      "title": "GETS!",
+      "type": "archive",
+      "path": "approved/GETS.LZH",
+      "size": 33943,
+      "sha256": "753987e26c5f179efb52e5e92fa3667559abe6c71f01e7784ff2429f33c05e9d",
+      "command": "GETS.EXE",
+      "permission": "GETS.DOC: free redistribution, include original documentation; notification appreciated.",
+      "audioRights": "1990 release: executable and manual only; no music files or music credits identified in the release documentation.",
+      "source": "https://tansubeya.x0.to/bio100/GETS.LZH"
     }
   ]
 }

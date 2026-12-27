@@ -6,6 +6,8 @@ test('default profiles distinguish known utilities and games',()=>{
  assert.equal(defaultProfile('fd',true).controls,'keyboard');
  assert.equal(defaultProfile('sengokuturb').controls,'mouse');
  assert.equal(defaultProfile('sengokuturb').screenMouse,true);
+ assert.equal(defaultProfile('poy').controls,'mouse');
+ assert.equal(defaultProfile('poy').orientation,'landscape');
  assert.deepEqual([defaultProfile('superdepth').orientation,defaultProfile('superdepth').controls],['landscape','game']);
 });
 test('orientation and controls are independent; invalid settings sanitized',()=>{
