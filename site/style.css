@@ -85,3 +85,10 @@ body.playing main{padding:0;max-width:none}
 .archive-view-controls select{font:inherit;min-height:32px;max-width:150px;border:1px solid var(--line);border-radius:5px;background:white;color:var(--ink)}
 #archive-preview{font:13px/1.5 ui-monospace,SFMono-Regular,Consolas,monospace;background:#eff2f5;color:#172235;padding:9px;border-radius:6px;max-height:42dvh;overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere;margin:6px 0 0;user-select:text}
 @media(max-width:650px){.archive-workspace{grid-template-columns:1fr}#archive-list{max-height:30dvh}#archive-preview{max-height:40dvh}.archive-head h2{font-size:17px}}
+
+/* Optional DOS function keys are below the screen, never over its contents. */
+.function-keys{flex:none;display:grid;grid-template-columns:repeat(9,minmax(0,1fr));gap:3px;padding:3px 5px;background:#151a25;user-select:none;touch-action:none}
+.function-keys button{font-size:clamp(10px,1.9vw,13px);padding:4px 1px;min-height:30px;touch-action:none;white-space:nowrap}
+@media(orientation:landscape){.function-keys{grid-template-columns:repeat(18,minmax(0,1fr))}.function-keys button{font-size:clamp(9px,1.35vw,13px)}}
+.section-link{border:1px solid var(--line);border-radius:10px;background:#fff;padding:10px 14px;font-weight:650}
+#games,#utilities{scroll-margin-top:12px}

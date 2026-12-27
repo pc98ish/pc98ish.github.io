@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {recognize,chooseCommand,flatNames,catalog} from '../site/game-catalog.js';
+import {recognize,chooseCommand,flatNames,catalog,utilities,allCatalog,isUtility} from '../site/game-catalog.js';
 import {validateFiles} from '../site/share-inbox.js';
 test('known archive names match exact versions, case and download duplicates',()=>{
  assert.equal(recognize('depth100.LZH'),'superdepth');
@@ -28,4 +28,18 @@ test('share/import file validation',()=>{
  assert.throws(()=>validateFiles([{name:'a.exe',size:1}]));
  assert.throws(()=>validateFiles([{name:'a.lzh',size:65*1024*1024}]));
  assert.throws(()=>validateFiles([]));
+});
+
+test('game-first catalog and exact utility recognition',()=>{
+ assert.equal(catalog.length,19);
+ assert.equal(utilities.length,7);
+ assert.equal(new Set(allCatalog.map(g=>g.id)).size,allCatalog.length);
+ assert.equal(recognize('fd98_313 (2).lzh'),'fd');
+ assert.equal(recognize('fm98t247.lzh'),'filmtn');
+ assert.equal(recognize('vx160p.zip'),'vx');
+ assert.equal(recognize('DYNAMO12.LZH'),'');
+ assert.equal(recognize('MKD101UP.LZH'),'');
+ assert.equal(chooseCommand(['SETUP.EXE','FD.COM'],'fd'),'FD.COM');
+ assert.equal(isUtility('fd'),true);
+ assert.equal(isUtility('car2'),false);
 });

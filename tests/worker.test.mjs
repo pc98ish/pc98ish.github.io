@@ -18,7 +18,7 @@ test('guest frames, input and forced termination are isolated from host',async()
    export class PC98{
     static async create(){return new PC98()}
     frames=0;isPowered=true;screenVersion=0;sampleRate=44100;
-    insertDisk(){}reset(){}releaseAllKeys(){} keyUp(){} typeText(){}
+    insertDisk(){}reset(){}releaseAllKeys(){} keyUp(){} typeText(){} readDisk(){return new Uint8Array([42])}
     keyDown(k){if(k===2){postMessage({type:'frozen'});while(true){}}}
     runFrames(n){this.frames+=n;this.screenVersion++}
     screen(){return {width:2,height:2,version:this.screenVersion,rgba:new Uint8ClampedArray(16)}}
@@ -33,6 +33,7 @@ test('guest frames, input and forced termination are isolated from host',async()
   const waitFor=type=>new Promise((resolve,reject)=>{const timeout=setTimeout(()=>{w.off('message',listener);reject(Error('timeout: '+type))},3000);function listener(m){if(m.type===type){clearTimeout(timeout);w.off('message',listener);resolve(m)}else if(m.type==='error'){clearTimeout(timeout);w.off('message',listener);reject(Error(m.message))}}w.on('message',listener)});
   let next=waitFor('ready');w.postMessage({type:'init',item:{kind:'fdd',filename:'test.hdm',bytes:new Uint8Array(1)}});await next;
   const frame=await waitFor('screen');assert.equal(frame.rgba.length,16);w.postMessage({type:'screenAck'});
+  next=waitFor('disk-saved');w.postMessage({type:'saveDisk'});assert.deepEqual((await next).bytes,new Uint8Array([42]));
   next=waitFor('frozen');w.postMessage({type:'key',key:'KeyZ',on:true});await next;
   const code=await w.terminate();assert.equal(typeof code,'number');w=null;
  }finally{if(w)await w.terminate();await rm(dir,{recursive:true,force:true})}

@@ -27,7 +27,7 @@ function tick(){
     if(command){current.startupStage=(current.startupStage||0)+1;current.startupAfter=pc.frames+command.length*12+180;pc.typeText(command);
      if(current.startup==='basic'&&current.startupStage===2||current.startup==='microef'&&current.startupStage===4){current.startupDone=true;send('status',{message: current.startup==='microef'?'方向キーで移動・Zで攻撃・Xで終了。ENTERで開始。':'BASIC起動。文字入力を使えます。'})}}
    }
-   if(current?.archive&&!current.commandSent&&pc.frames%30<n&&/[A-Z]:\\>/i.test(pc.textScreen())){current.commandSent=true;send('status',{message:'DOS起動済み。ゲーム開始: '+current.command});pc.typeText('B:\n'+current.command+'\n')}
+   if(current?.archive&&!current.commandSent&&pc.frames%30<n&&/[A-Z]:\\>/i.test(pc.textScreen())){current.commandSent=true;send('status',{message:'DOS起動済み。ソフト開始: '+current.command});pc.typeText('B:\n'+current.command+'\n')}
   }
   timer=setTimeout(tick,8);
  }catch(e){fail(e)}
@@ -39,6 +39,13 @@ self.onmessage=async({data:m})=>{try{
   if(current.archive){pc.insertDisk('fdd',0,m.boot.filename,m.boot.bytes);pc.insertDisk('fdd',1,current.filename,current.bytes)}
   else {pc.insertDisk(current.kind,0,current.filename,current.bytes);if(current.dataDisk)pc.insertDisk('fdd',1,'microef.hdm',current.dataDisk)}
   pc.reset();send('ready');tick();
+ }else if(m.type==='saveDisk'){
+  try{
+   if(!pc||!current?.filename)throw Error('ディスクがありません');
+   const bytes=pc.readDisk(current.filename);
+   if(bytes.length!==current.bytes.length)throw Error('ディスクのサイズが変わりました');
+   postMessage({type:'disk-saved',bytes},[bytes.buffer]);
+  }catch(e){send('disk-save-error',{message:e.message})}
  }else if(m.type==='key')key(m.key,m.on);
  else if(m.type==='release')releaseAll();
  else if(m.type==='text')pc?.typeText(m.text);

@@ -5,22 +5,22 @@ import {openArchive} from './archive-core.js';
 import {chooseBootEntry,isDisk,isHard,diskName,TWO_HD} from './disk-import.js';
 const $=id=>document.getElementById(id);
 const status=(s,play=false)=>$(play?'play-status':'global-status').textContent=s;
-import {catalog,names,recognize,chooseCommand,flatNames} from './game-catalog.js';
+import {allCatalog,names,recognize,chooseCommand,flatNames,isUtility} from './game-catalog.js?v=0.1.9';
 import {takeSharedFiles,validateFiles} from './share-inbox.js';
-for(const g of catalog){
+for(const g of allCatalog){
  const a=document.createElement('article');a.className='card';a.id=g.id;
  const h=document.createElement('h2');h.textContent=g.title;
  const p=document.createElement('p');p.textContent=g.description;
- const b=document.createElement('button');b.dataset.import=g.id;b.textContent='登録して遊ぶ';
+ const b=document.createElement('button');b.dataset.import=g.id;b.textContent=g.utility?'登録して起動':'登録して遊ぶ';
  a.append(h,p,b);
  for(const [url,label,kind] of [[g.url,g.label||'配布ページ ↗',g.label?'info':'download'],[g.info,'作品情報・配布条件 ↗','info']]){
   if(!url)continue;const link=document.createElement('a');link.href=url;link.textContent=label;link.target='_blank';link.rel='noopener noreferrer';link.className='source';link.dataset.kind=kind;a.append(link);
  }
- $('game-catalog').append(a);
+ $(g.utility?'utility-catalog':g.id==='train'||g.id==='blocken'?'other-games':'game-catalog').append(a);
 }
 const canvas=$('screen'),ctx=canvas.getContext('2d',{alpha:false});
 let worker=null,playing=false,demo=false,current=null,importName='',boot=null,db=null,raf=0,epoch=0,ready=false,download=null,watchdog=0;
-let pendingGame=null,setupGame='',fileBusy=false,bootBusy=false,builtinBoot=null;
+let pendingGame=null,setupGame='',fileBusy=false,bootBusy=false,builtinBoot=null,saveTimer=0;
 let tilt=false,zero=null,filtered=0,tiltDir=0,angle=null,threshold=10,demoX=320,demoY=200;
 let audio=null,audioAt=0,audioOn=false;const held=new Map(),active=new Map();
 const send=(type,data={})=>worker?.postMessage({type,...data});
@@ -84,10 +84,10 @@ function drawDemo(){canvas.width=640;canvas.height=400;ctx.fillStyle='#0c1422';c
  ctx.fillStyle='#96def3';ctx.fillRect(demoX-18,demoY-18,36,36);ctx.font='20px monospace';ctx.fillText('PC98ish INPUT TEST',18,32);ctx.font='16px monospace';ctx.fillText('ARROWS  |  '+[...held.keys()].join(' '),18,375);
 }
 function tick(){if(!playing)return;raf=requestAnimationFrame(tick);if(document.hidden)return;if(tilt&&sensorSeen&&performance.now()-sensorSeen>1000)releaseTilt();if(demo)drawDemo()}
-function stopWorker(){clearTimeout(watchdog);worker?.terminate();worker=null;ready=false}
+function stopWorker(){clearTimeout(saveTimer);$('save-disk').disabled=true;clearTimeout(watchdog);worker?.terminate();worker=null;ready=false}
 function showPlayer(title,isDemo=false){
  playing=true;demo=isDemo;document.body.classList.add('playing');$('library').hidden=true;$('player').hidden=false;$('game-title').textContent=title;$('overlay').hidden=!isDemo;$('reset').disabled=isDemo;
- $('options').hidden=true;$('options-toggle').setAttribute('aria-expanded','false');$('typing').hidden=true;
+ $('options').hidden=true;$('options-toggle').setAttribute('aria-expanded','false');$('typing').hidden=true;setFunctionKeys(false);$('save-disk').hidden=true;
  canvas.width=640;canvas.height=400;ctx.fillStyle='#000';ctx.fillRect(0,0,640,400);
  cancelAnimationFrame(raf);raf=requestAnimationFrame(tick);
 }
@@ -99,22 +99,35 @@ function closePlayer(){
  if(document.fullscreenElement)document.exitFullscreen().catch(()=>{});try{screen.orientation?.unlock?.()}catch{}
  document.body.classList.remove('playing');$('player').hidden=true;$('library').hidden=false;current=null;demo=false;refresh()
 }
+function setFunctionKeys(enabled){releaseAll();$('function-keys').hidden=!enabled;$('function-toggle').setAttribute('aria-pressed',String(enabled));$('function-toggle').textContent='補助キー '+(enabled?'ON':'OFF')}
+$('function-toggle').onclick=()=>{setFunctionKeys($('function-keys').hidden);$('options').hidden=true;$('options-toggle').setAttribute('aria-expanded','false')};
 function startWorker(item){
- stopWorker();releaseAll();current=item;ready=false;status('起動中…',true);
- const w=new Worker(new URL('./player-worker.js?v=0.1.7',import.meta.url),{type:'module'});worker=w;
+ stopWorker();releaseAll();current=item;ready=false;$('save-disk').hidden=!items.has(item.id);status('起動中…',true);
+ const w=new Worker(new URL('./player-worker.js?v=0.1.9',import.meta.url),{type:'module'});worker=w;
  let lastMessage=performance.now();
  const check=()=>{if(worker!==w)return;if(performance.now()-lastMessage>12000&&!document.hidden){status('応答がありません。再起動または強制終了できます。',true)}watchdog=setTimeout(check,4000)};
  watchdog=setTimeout(check,4000);
  w.onmessage=({data:m})=>{if(worker!==w)return;lastMessage=performance.now();
-  if(m.type==='ready'){ready=true;status(current?.archive?'FreeDOS起動中… ゲームを自動実行します。':'',true);send('audio',{enabled:audioOn});send('visible',{visible:!document.hidden});for(const k of held.keys())send('key',{key:k,on:true})}
+  if(m.type==='ready'){ready=true;$('save-disk').disabled=!items.has(item.id);status(current?.archive?'FreeDOS起動中… ソフトを自動実行します。':'',true);send('audio',{enabled:audioOn});send('visible',{visible:!document.hidden});for(const k of held.keys())send('key',{key:k,on:true})}
   else if(m.type==='screen'){if(canvas.width!==m.width||canvas.height!==m.height){canvas.width=m.width;canvas.height=m.height}ctx.putImageData(new ImageData(m.rgba,m.width,m.height),0,0);send('screenAck');}
   else if(m.type==='audio'){try{playAudio(m.samples,m.sampleRate)}catch{}}
+  else if(m.type==='disk-saved'){
+   if(!items.has(item.id)||!(m.bytes instanceof Uint8Array)||m.bytes.length!==item.bytes.length||$('save-disk').disabled===false)return;
+   clearTimeout(saveTimer);const updated={...current,bytes:m.bytes};
+   dbOp('readwrite','put',updated).then(()=>{items.set(updated.id,updated);if(worker===w){current=updated;$('save-disk').disabled=false;status('仮想ディスクを端末に保存しました。次回の起動に反映されます。',true)}}).catch(()=>{if(worker===w){$('save-disk').disabled=false;status('ディスクの保存に失敗しました。',true)}});
+  }
+  else if(m.type==='disk-save-error'){clearTimeout(saveTimer);$('save-disk').disabled=false;status('ディスクの保存に失敗: '+m.message,true)}
   else if(m.type==='status')status(m.message,true);
   else if(m.type==='error'){stopWorker();releaseAll();status('実行エラー: '+m.message+'。再起動または強制終了できます。',true)}
  };
  w.onerror=e=>{if(worker!==w)return;stopWorker();releaseAll();status('エンジンの起動に失敗: '+e.message,true)};
  w.postMessage({type:'init',item,boot:boot||builtinBoot});
 }
+$('save-disk').onclick=()=>{
+ if(!worker||!ready||!current||!items.has(current.id))return;
+ $('save-disk').disabled=true;status('仮想ディスクを保存中…',true);send('saveDisk');
+ clearTimeout(saveTimer);const w=worker;saveTimer=setTimeout(()=>{if(worker===w){$('save-disk').disabled=false;status('保存の応答がありません。強制終了できます。',true)}},8000);
+};
 $('back').onclick=closePlayer;$('force').onclick=closePlayer;
 $('demo').onclick=()=>{stopWorker();releaseAll();demoX=320;demoY=200;showPlayer('操作確認',true);enterFullscreen();status('方向キーで四角を動かす操作確認',true)};
 $('reset').onclick=()=>{if(current){audio?.suspend().catch(()=>{});audioOn=false;$('sound').textContent='音声 OFF';showPlayer(current.title);startWorker(current)}};
@@ -130,16 +143,16 @@ async function save(item){items.set(item.id,item);try{await dbOp('readwrite','pu
 async function refresh(){
  try{const all=await dbOp('readonly','getAll');for(const i of all)if(!items.has(i.id))items.set(i.id,i)}catch{}
  boot=items.get('boot')||null;$('boot-status').textContent=boot?'手動登録済み: '+boot.filename:'内蔵FreeDOSを自動使用します。';
- $('saved').replaceChildren();for(const item of items.values()){if(item.id==='boot')continue;const row=document.createElement('div');row.className='saved-row';const title=document.createElement('strong');title.textContent=item.title;const open=document.createElement('button');open.textContent='遊ぶ';open.onclick=()=>launch(item);const del=document.createElement('button');del.textContent='削除';del.onclick=async()=>{if(!confirm('端末内の登録を削除しますか？'))return;items.delete(item.id);try{await dbOp('readwrite','delete',item.id)}catch{}refresh()};row.append(title,open,del);$('saved').append(row)}
- if(!$('saved').children.length){const p=document.createElement('p');p.className='note';p.textContent='登録したゲームがここに並びます。';$('saved').append(p)}
- for(const b of document.querySelectorAll('[data-import]')){const item=items.get(b.dataset.import);b.textContent=item?'遊ぶ':'登録して遊ぶ';b.onclick=()=>{if(item)launch(item);else openSetup(b.dataset.import)}}
+ $('saved').replaceChildren();for(const item of items.values()){if(item.id==='boot')continue;const row=document.createElement('div');row.className='saved-row';const title=document.createElement('strong');title.textContent=item.title;const open=document.createElement('button');open.textContent=isUtility(item.id)?'起動':'遊ぶ';open.onclick=()=>launch(item);const del=document.createElement('button');del.textContent='削除';del.onclick=async()=>{if(!confirm('端末内の登録を削除しますか？'))return;items.delete(item.id);try{await dbOp('readwrite','delete',item.id)}catch{}refresh()};row.append(title,open,del);$('saved').append(row)}
+ $('my-library').hidden=!$('saved').children.length;
+ for(const b of document.querySelectorAll('[data-import]')){const item=items.get(b.dataset.import);b.textContent=isUtility(b.dataset.import)?(item?'起動':'登録して起動'):(item?'遊ぶ':'登録して遊ぶ');b.onclick=()=>{if(item)launch(item);else openSetup(b.dataset.import)}}
 }
 const setupStatus=message=>$('setup-status').textContent=message;
 const bootStatus=message=>$('boot-setup-status').textContent=message;
 function openSetup(id=''){
  if(fileBusy||launching||playing)return;
  const card=document.getElementById(id),source=card?.querySelector('.source');
- setupGame=id;$('setup-title').textContent=id?names[id]:'ゲームファイルを選ぶ';
+ setupGame=id;$('setup-title').textContent=id?names[id]:'ゲーム・ソフトを選ぶ';
  $('setup-source').hidden=!source;if(source){$('setup-source').href=source.href;$('setup-source').textContent=source.dataset.kind==='info'?'作品情報・配布条件を開く':'配布ページを開く'}
  setupStatus('LZHやZIPを解凍せずに選べます。FreeDOSは自動で起動します。');
  if(!$('game-setup').open)$('game-setup').showModal();
@@ -199,7 +212,7 @@ async function importGames(files,chosenId=''){
   for(const [i,f] of files.entries()){
    try{
     const known=recognize(f.name);
-    if(chosenId&&files.length===1&&known&&known!==chosenId)throw Error('選んだ作品とファイル名が一致しません。全体の「ゲームを開く」から登録してください');
+    if(chosenId&&files.length===1&&known&&known!==chosenId)throw Error('選んだ作品とファイル名が一致しません。全体の「ゲーム・ソフトを開く」から登録してください');
     const id=known||(files.length===1?chosenId:'')||crypto.randomUUID();
     if(saved.some(s=>s.id===id))throw Error('同じ作品が複数選択されています');
     setupStatus((i+1)+' / '+files.length+' '+f.name+'\n解凍・確認中…');
@@ -210,7 +223,7 @@ async function importGames(files,chosenId=''){
   }
   await refresh();
   if(files.length===1&&saved.length===1){$('game-setup').close();await launch(saved[0]);}
-  else setupStatus('登録完了: '+saved.length+'件。マイゲームから起動できます。'+(errors.length?'\n'+errors.join('\n'):''));
+  else setupStatus('登録完了: '+saved.length+'件。マイゲーム・ソフトから起動できます。'+(errors.length?'\n'+errors.join('\n'):''));
  }catch(e){setupStatus(e.message)}
  finally{fileBusy=false;$('setup-file').disabled=false;$('setup-cancel').disabled=false}
 }
@@ -256,7 +269,7 @@ let installPrompt=null;
 window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();installPrompt=e;$('install').hidden=false});
 $('install').onclick=async()=>{const p=installPrompt;if(!p)return;installPrompt=null;$('install').hidden=true;await p.prompt()};
 window.addEventListener('appinstalled',()=>{$('install').hidden=true;installPrompt=null});
-if('serviceWorker' in navigator)navigator.serviceWorker.register('./sw.js?v=0.1.8',{type:'module'}).catch(()=>{});
+if('serviceWorker' in navigator)navigator.serviceWorker.register('./sw.js?v=0.1.9',{type:'module'}).catch(()=>{});
 refresh().then(async()=>{
  const url=new URL(location.href),token=url.searchParams.get('shared'),err=url.searchParams.get('shareError');
  if(!token&&!err)return;

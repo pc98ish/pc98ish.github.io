@@ -79,6 +79,7 @@ jobs:
         run: |
           node scripts/boot-check.mjs
           node scripts/freedos-check.mjs
+          node scripts/disk-save-check.mjs
       - uses: actions/upload-pages-artifact@v3
         with:
           path: public

@@ -1,35 +1,36 @@
 <!doctype html>
 <html lang="ja">
-<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="theme-color" content="#172235"><title>PC98ish — PC-98 レトロゲームプレイヤー</title><meta name="description" content="PC-98のフリーゲームをスマートフォンで楽しむためのブラウザプレイヤー。タッチ・傾斜操作に対応。"><link rel="manifest" href="manifest.webmanifest"><link rel="stylesheet" href="style.css?v=0.1.8"></head>
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="theme-color" content="#172235"><title>PC98ish — PC-98 レトロゲームプレイヤー</title><meta name="description" content="PC-98のフリーゲームをスマートフォンで楽しむためのブラウザプレイヤー。タッチ・傾斜操作に対応。"><link rel="manifest" href="manifest.webmanifest"><link rel="stylesheet" href="style.css?v=0.1.9"></head>
 <body>
-<header><a class="brand" href="./"><span class="brand-box">98</span>PC98ish</a><span class="version">Preview 0.1.8</span><a class="subtle" href="#about">使い方</a></header>
+<header><a class="brand" href="./"><span class="brand-box">98</span>PC98ish</a><span class="version">Preview 0.1.9</span><a class="subtle" href="#about">使い方</a></header>
 <main>
 <section id="library" class="library">
 <h1>もう一度、98で遊ぼう。</h1><p class="intro">昔のフリーゲームを、今のスマートフォンで。</p>
 <p id="global-status" class="status" role="status"></p>
-<div class="actions archive-launch"><button id="open" class="primary">ゲームを開く（LZH / ZIP）</button><button id="install" hidden>アプリをインストール</button><button id="archive-open">書庫を解凍・中を見る（LZH / ZIP）</button></div>
+<div class="actions archive-launch"><button id="open" class="primary">ゲーム・ソフトを開く</button><button id="install" hidden>アプリをインストール</button><a class="section-link" href="#ready-games">すぐ遊ぶ</a><a class="section-link" href="#games">Bio_100%</a><a class="section-link" href="#utilities">実用ソフト</a></div>
 <p class="note">FreeDOS(98)内蔵。LZH・ZIPのゲームもDOSを自動で起動します。</p>
-<h2>マイゲーム</h2><div id="saved" class="saved"><p class="note">登録したゲームがここに並びます。</p></div>
-<h2>すぐに遊べる・使える</h2>
-<div class="cards">
+<div id="my-library" hidden><h2>マイゲーム・ソフト</h2><div id="saved" class="saved"></div></div>
+<h2 id="games">Bio_100% ゲーム</h2>
+<p class="note">入手済みのLZH・ZIPを登録すると解凍・起動が自動。次回から「遊ぶ」だけ。</p>
+<div id="game-catalog" class="cards"></div>
+<p class="note">作品情報一覧（本体は未同梱）。入手・配布条件は作品と版ごとに異なります。<a href="https://www.vector.co.jp/vpack/filearea/dos/game/other/bio100/by_date.html" target="_blank" rel="noopener">VectorのBio_100%一覧</a></p>
+<h2 id="ready-games">すぐに遊べるゲーム</h2><div class="cards">
 <article class="card" id="microef"><button class="art green" data-bundled="microef" aria-label="Micro E-Forestを起動">FOREST<br><span>▲ ◇ ▲</span></button><h2>Micro E-Forest</h2><p>森を守るミニゲーム · MIT</p><button data-bundled="microef">起動</button><a class="source" href="https://github.com/tyama501/microef" target="_blank" rel="noopener noreferrer">作者・ソース ↗</a></article>
-<article class="card" id="basic"><button class="art amber" data-bundled="basic" aria-label="ELKS BASICを起動">BASIC<br><span>10 PRINT</span></button><h2>ELKS BASIC</h2><p>プログラミング · MIT / GPL構成</p><button data-bundled="basic">起動</button><a class="source" href="https://github.com/ghaerr/elks/tree/v0.9.0/elkscmd/basic" target="_blank" rel="noopener noreferrer">作者・ソース ↗</a></article>
-<article class="card" id="freedos"><button class="art amber" data-bundled="freedos">FreeDOS<br><span>A:\&gt;</span></button><h2>FreeDOS(98)</h2><p>DOSコマンド · GPL</p><button data-bundled="freedos">起動</button><a class="source" href="licenses/">ライセンス・ソース</a></article>
-<article class="card" id="elks"><button class="art" data-bundled="elks" aria-label="ELKS PC-98を起動">ELKS<br><span>root login</span></button><h2>ELKS PC-98</h2><p>小型Linux系OS · GPLv2</p><button data-bundled="elks">起動</button><a class="source" href="https://tyama501.github.io/elks98doc/" target="_blank" rel="noopener noreferrer">作者・使い方 ↗</a></article>
-<article class="card" id="hello98"><button class="art violet" data-bundled="hello98" aria-label="HelloWorld-PC98を起動">HELLO<br><span>World!</span></button><h2>HelloWorld-PC98</h2><p>OS不要の起動テスト · MIT</p><button data-bundled="hello98">起動</button><a class="source" href="https://github.com/TakedaHiromasa/HelloWorld-PC98" target="_blank" rel="noopener noreferrer">作者・ソース ↗</a></article>
-</div>
-<p class="note">公開ライセンスの作品です。起動データを自動読込します。初回は通信と起動のため少し時間がかかります。<a href="licenses/">ライセンスとソース</a></p>
-<h2>PC98ish オリジナル（動作確認用）</h2>
-<div class="cards">
 <article class="card"><button class="art green" data-bundled="starchase">STAR CHASE<br><span>+ * o</span></button><h2>Star Chase</h2><p>方向キーで星を集める · OS不要</p><button data-bundled="starchase">起動</button></article>
 <article class="card"><button class="art violet" data-bundled="numberdash">NUMBER DASH<br><span>+ 42 -</span></button><h2>Number Dash</h2><p>数字を合わせるパズル · OS不要</p><button data-bundled="numberdash">起動</button></article>
 </div>
-<h2>Bio_100%・PC-98 ゲーム一覧</h2>
-<p class="note">初回のみ入手したLZH/ZIPを選択。解凍・登録・FreeDOS起動を自動で行います。Androidでインストール後、ファイルの「共有」からPC98ishに渡すこともできます。</p>
-<div id="game-catalog" class="cards"></div>
-<p class="note">ここは作品情報・入手ページの一覧です。ゲーム本体は同梱していません。再配布・利用条件は作品・版ごとに異なります。<a href="https://www.vector.co.jp/vpack/filearea/dos/game/other/bio100/by_date.html" target="_blank" rel="noopener">VectorのBio_100%一覧</a></p>
-<div class="actions"><button id="demo">操作を試す</button></div>
-
+<h2>その他のPC-98ゲーム</h2><div id="other-games" class="cards"></div>
+<h2 id="utilities">実用ソフト</h2>
+<div class="actions"><button id="archive-open" class="primary">書庫を解凍・中を見る（LZH / ZIP）</button></div>
+<p class="note">FDなどのDOSソフトは入手した書庫を登録して起動。使用中は設定からF1〜F10とディスク保存を使えます。スマートフォンのフォルダではなく、仮想ディスク内の操作です。</p>
+<div id="utility-catalog" class="cards"></div>
+<h2>OS・プログラミング</h2><div class="cards">
+<article class="card" id="freedos"><button class="art amber" data-bundled="freedos">FreeDOS<br><span>A:\&gt;</span></button><h2>FreeDOS(98)</h2><p>DOSコマンド · GPL</p><button data-bundled="freedos">起動</button><a class="source" href="licenses/">ライセンス・ソース</a></article>
+<article class="card" id="basic"><button class="art amber" data-bundled="basic" aria-label="ELKS BASICを起動">BASIC<br><span>10 PRINT</span></button><h2>ELKS BASIC</h2><p>プログラミング · MIT / GPL構成</p><button data-bundled="basic">起動</button><a class="source" href="https://github.com/ghaerr/elks/tree/v0.9.0/elkscmd/basic" target="_blank" rel="noopener noreferrer">作者・ソース ↗</a></article>
+<article class="card" id="elks"><button class="art" data-bundled="elks" aria-label="ELKS PC-98を起動">ELKS<br><span>root login</span></button><h2>ELKS PC-98</h2><p>小型Linux系OS · GPLv2</p><button data-bundled="elks">起動</button><a class="source" href="https://tyama501.github.io/elks98doc/" target="_blank" rel="noopener noreferrer">作者・使い方 ↗</a></article>
+</div>
+<details class="info"><summary>動作確認・デバッグ</summary><div class="actions"><button id="demo">操作を試す</button></div><div class="cards"><article class="card" id="hello98"><button class="art violet" data-bundled="hello98" aria-label="HelloWorld-PC98を起動">HELLO<br><span>World!</span></button><h2>HelloWorld-PC98</h2><p>OS不要の起動テスト · MIT</p><button data-bundled="hello98">起動</button><a class="source" href="https://github.com/TakedaHiromasa/HelloWorld-PC98" target="_blank" rel="noopener noreferrer">作者・ソース ↗</a></article></div></details>
+<p class="note">内蔵ソフトの<a href="licenses/">ライセンスとソース</a></p>
 </section>
 <section id="player" class="player" hidden>
 <div class="player-head"><button id="back" aria-label="一覧に戻る">← 一覧</button><strong id="game-title">PC-98</strong><button id="full">全画面</button><button id="reset">再起動</button><button id="force">強制終了</button></div>
@@ -43,7 +44,8 @@
 <button data-key="Space" class="space">SPACE</button>
 </div>
 </div>
-<div class="options" id="options" hidden><button id="tilt">傾斜操作 OFF</button><button id="zero">傾斜ゼロ調整</button><label>感度 <input type="range" id="sensitivity" min="4" max="24" value="10"><span id="sensitivity-value">10°</span></label><button id="sound">音声 OFF</button></div>
+<div class="options" id="options" hidden><button id="tilt">傾斜操作 OFF</button><button id="zero">傾斜ゼロ調整</button><label>感度 <input type="range" id="sensitivity" min="4" max="24" value="10"><span id="sensitivity-value">10°</span></label><button id="sound">音声 OFF</button><button id="function-toggle" aria-pressed="false">補助キー OFF</button><button id="save-disk" disabled hidden>ディスクを保存</button></div>
+<div id="function-keys" class="function-keys" hidden aria-label="DOS補助キー"><button data-key="F1">F1</button><button data-key="F2">F2</button><button data-key="F3">F3</button><button data-key="F4">F4</button><button data-key="F5">F5</button><button data-key="F6">F6</button><button data-key="F7">F7</button><button data-key="F8">F8</button><button data-key="F9">F9</button><button data-key="F10">F10</button><button data-key="Tab">TAB</button><button data-key="Backspace">BS</button><button data-key="Delete">DEL</button><button data-key="Insert">INS</button><button data-key="Home">HOME</button><button data-key="End">HELP</button><button data-key="PageUp">ROLL ↓</button><button data-key="PageDown">ROLL ↑</button></div>
 <form id="typing" hidden><input id="command" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="DOSコマンド (例 DIR)"><button>入力</button></form>
 <p id="play-status" role="status" class="status"></p>
 </section>
@@ -54,7 +56,7 @@
 </section>
 <dialog id="game-setup" aria-labelledby="setup-title">
 <h2 id="setup-title"></h2>
-<p>ゲームのLZH・ZIPをそのまま選びます。FreeDOSは内蔵されているため、別のダウンロードや登録は不要です。</p>
+<p>ゲーム・実用ソフトのLZH・ZIPをそのまま選びます。FreeDOSは内蔵されているため、別のダウンロードや登録は不要です。</p>
 <a id="setup-source" class="dialog-link" target="_blank" rel="noopener noreferrer">ダウンロード先を開く</a>
 <button id="setup-file" class="primary">手元のファイルを選んで起動</button>
 <p id="setup-status" class="status" role="status"></p><input id="file" type="file" multiple hidden>
@@ -87,6 +89,6 @@
 
 </main>
 <footer>PC98ish · Retro computing, rediscovered.</footer>
-<script type="module" src="app.js?v=0.1.8"></script>
-<script type="module" src="archive-view.js?v=0.1.8"></script>
+<script type="module" src="app.js?v=0.1.9"></script>
+<script type="module" src="archive-view.js?v=0.1.9"></script>
 </body></html>

@@ -7,16 +7,37 @@ export const catalog=[
  ['sc','Stardust Chaser','Bio_100% · SC098.LZH',['SC098'],['SC.EXE'],'','https://www.vector.co.jp/soft/dl/dos/game/se000078.html'],
  ['viper','Viper','Bio_100% · VIPER083.LZH',['VIPER083'],['VIPER.EXE'],'','https://www.vector.co.jp/soft/dl/dos/game/se002174.html'],
  ['snowwars',"metys’s SnowWars",'Bio_100% · METYS100.LZH',['METYS100','METYS'],['METYS.EXE'],'snowwars'],
+ ['rolling','ROLLING95','Bio_100% · 3Dレース / 個人所有ファイルのみ',['ROLL100','ROLL090B'],['ROLLING.EXE'],'rolling'],
+ ['polestar','POLESTAR','Bio_100% · ドライブレース / 個人所有ファイルのみ',['POLA100','POLE094','POLE100L'],['POLA.EXE'],'polestar'],
+ ['twins','TWINS','Bio_100% · 対戦シューティング',['TWINS110','TW211','TW212'],['TWINS2.EXE','TWINS.EXE'],'twins'],
+ ['markadia','MARKADIA','Bio_100% · 縦スクロールシューティング',['MKD100','MKD105','MKD106'],['MARKADIA.EXE'],'markadia'],
+ ['dynamo','Dynamo','Bio_100% · アクション',['DYNAMO10','DYNAMO16'],[],'dynamo'],
+ ['gets','GETS!','Bio_100% 関連 · テニス',['GETS'],['GETS.EXE'],'gets','https://www.vector.co.jp/soft/dos/game/se002045.html'],
+ ['mogler','MOGLER','Bio_100% 関連 · もぐら叩き',['MOG003'],['MOG.EXE','MOGLER.EXE'],'mogler','https://www.vector.co.jp/soft/dos/game/se002094.html'],
+ ['camelzoo','Camel-Zoo','Bio_100% · 砲台アクション',['CZ101','CZ102'],['CAMELZOO.EXE'],'camel-zoo'],
+ ['carax92',"Carax'92",'Bio_100% · タイムトライアルシューティング',['CX92_100'],[],'carax92'],
  ['train','GO!GO! うさちゃん列車','PC-98 · パズル',[],[],'','https://www.vector.co.jp/magazine/special/pc98/','作品紹介'],
  ['blocken',"BLOCKEN'S SPECTER",'PC-98 · アクション',['BSA'],['BSA.EXE'],'','https://www.vector.co.jp/soft/dl/dos/game/se017726.html']
 ].map(([id,title,description,archives,commands,slug,url,label])=>({id,title,description,archives,commands,info:slug?'https://fonts.pronama.jp/bio100/games/'+slug:'',url,label}));
-export const names=Object.fromEntries(catalog.map(g=>[g.id,g.title]));
+const utilityRows=[
+ ['fd','FD for PC-98 3.13','ファイル管理 · フリーソフト',['FD98_313'],['FD.EXE','FD.COM'],'https://www.vector.co.jp/soft/dl/dos/util/se000010.html'],
+ ['filmtn','FILMTN 2.47（テキスト）','ファイル管理 · HiText利用時はシェアウェア',['FM98T247'],['FILMTN.EXE','FILMTN.COM'],'https://www.vector.co.jp/soft/dos/util/se001385.html'],
+ ['vx','VX 1.60（テキスト）','ディレクトリ管理 · 寄付歓迎',['VX160P'],['VX.EXE','VX.COM'],'https://www.vector.co.jp/soft/dl/dos/util/se001408.html'],
+ ['ftran','FTRAN 3.91','ファイル・ディレクトリ管理 · フリーソフト',['FTRAN391'],['FTRAN.EXE','FTRAN.COM'],'https://www.vector.co.jp/soft/dl/dos/util/se011956.html'],
+ ['lhmtn','LHMTN 2.15（テキスト）','書庫管理 · HiText利用時はシェアウェア',['LM98T215'],['LHMTN.EXE','LHMTN.COM'],'https://www.vector.co.jp/soft/dl/dos/util/se001396.html'],
+ ['wd','WD','2画面ファイラー · 寄付歓迎',[],['WD.EXE','WD.COM'],'https://www.vector.co.jp/soft/dos/util/se019590.html'],
+ ['aisoku','AISOKU（愛息）','日本語テキストエディタ · フリーソフト',[],['AISOKU.EXE','AISOKU.COM'],'https://www.vector.co.jp/soft/dos/writing/se001318.html']
+];
+export const utilities=utilityRows.map(([id,title,description,archives,commands,url])=>({id,title,description,archives,commands,url,utility:true}));
+export const allCatalog=[...catalog,...utilities];
+export const names=Object.fromEntries(allCatalog.map(g=>[g.id,g.title]));
+export const isUtility=id=>utilities.some(g=>g.id===id);
 export function recognize(name){
  const m=String(name).match(/^(.+?)(?: \(\d+\))?\.(?:lzh|lha|zip)$/i);
- return m?catalog.find(g=>g.archives.includes(m[1].toUpperCase()))?.id||'':'';
+ return m?allCatalog.find(g=>g.archives.includes(m[1].toUpperCase()))?.id||'':'';
 }
 export function chooseCommand(commands,id){
- const preferred=catalog.find(g=>g.id===id)?.commands||[];
+ const preferred=allCatalog.find(g=>g.id===id)?.commands||[];
  const exact=preferred.filter(c=>commands.includes(c));
  return exact.length===1?exact[0]:commands.length===1?commands[0]:null;
 }
