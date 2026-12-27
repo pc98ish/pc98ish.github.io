@@ -4,6 +4,8 @@ import {recognize,chooseCommand,flatNames,catalog,utilities,allCatalog,isUtility
 import {validateFiles} from '../site/share-inbox.js';
 test('known archive names match exact versions, case and download duplicates',()=>{
  assert.equal(recognize('depth100.LZH'),'superdepth');
+ assert.equal(recognize('SC100.LZH'),'sc');
+ assert.equal(recognize('STB120.LZH'),'sengokuturb');
  assert.equal(recognize('C2GP100 (1).LZH'),'car2');
  assert.equal(recognize('NX93_110.zip'),'nyahax93');
  assert.equal(recognize('C2GP020.lzh'),'');
@@ -13,6 +15,7 @@ test('known archive names match exact versions, case and download duplicates',()
 });
 test('only known executable or sole executable auto-selected',()=>{
  assert.equal(chooseCommand(['SETUP.EXE','DEPTH.EXE'],'superdepth'),'DEPTH.EXE');
+ assert.equal(chooseCommand(['TW1.BAT','TWOPN.EXE','TWINS.EXE'],'twins'),'TW1.BAT');
  assert.equal(chooseCommand(['A.EXE','B.EXE'],'superdepth'),null);
  assert.equal(chooseCommand(['GAME.COM'],'unknown'),'GAME.COM');
  assert.equal(chooseCommand(['SETUP.EXE','GGL2.EXE','GOGGLE2.EXE'],'goggle2'),null);
@@ -31,7 +34,7 @@ test('share/import file validation',()=>{
 });
 
 test('game-first catalog and exact utility recognition',()=>{
- assert.equal(catalog.length,19);
+ assert.equal(catalog.length,20);
  assert.equal(utilities.length,7);
  assert.equal(new Set(allCatalog.map(g=>g.id)).size,allCatalog.length);
  assert.equal(recognize('fd98_313 (2).lzh'),'fd');

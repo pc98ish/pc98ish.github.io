@@ -1,4 +1,41 @@
 {
   "schema": 1,
-  "entries": []
+  "entries": [
+    {
+      "id": "sc",
+      "title": "Stardust Chaser",
+      "type": "archive",
+      "path": "approved/SC100.LZH",
+      "size": 53033,
+      "sha256": "012b9d958f2c7b56a0e09ab7bfa023db40ad195e197a61ef7bdc684687b90722",
+      "command": "SC.EXE",
+      "permission": "SC.MAN: all files unchanged; no PDS-library registration; contact author if magazine coverage.",
+      "audioRights": "SC.MAN requests BGM collaboration; existing PC98 gameplay is sound-effects only. https://www.nicozon.net/watch/sm5069876",
+      "source": "https://tansubeya.x0.to/bio100/SC100.LZH"
+    },
+    {
+      "id": "twins",
+      "title": "TWINS",
+      "type": "archive",
+      "path": "approved/TWINS110.LZH",
+      "size": 91045,
+      "sha256": "9746653a1f38ded690d713bf53446a24e12484ad305126e58572924e5e1aa865",
+      "command": "TW1.BAT",
+      "permission": "TWINS.DOC: unchanged redistribution allowed; distributor handles support; notification appreciated.",
+      "audioRights": "TWINS.DOC explicitly states this 1.10 release has no BGM.",
+      "source": "https://tansubeya.x0.to/bio100/TWINS110.LZH"
+    },
+    {
+      "id": "sengokuturb",
+      "title": "戦国TURB",
+      "type": "archive",
+      "path": "approved/STB120.LZH",
+      "size": 169392,
+      "sha256": "32b41ce046098b1a9ede19647d93be85ff56e193e973b9ffa42e163aaf671465",
+      "command": "STB.BAT",
+      "permission": "STB.DOC: unchanged redistribution allowed; distributor handles support.",
+      "audioRights": "PC-98 version identified as having no BGM, distinct from Dreamcast: https://w.atwiki.jp/gamemusicbest100/pages/10127.html",
+      "source": "https://tansubeya.x0.to/bio100/STB120.LZH"
+    }
+  ]
 }

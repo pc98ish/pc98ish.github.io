@@ -85,7 +85,9 @@ jobs:
       - name: Prepare automatic library and offline asset list
         run: node scripts/prepare-auto-library.mjs
       - name: Test automatic registration
-        run: node scripts/auto-library-check.mjs
+        run: |
+          node scripts/auto-library-check.mjs
+          node scripts/approved-game-check.mjs
       - uses: actions/upload-pages-artifact@v3
         with:
           path: public

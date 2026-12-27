@@ -1,0 +1,28 @@
+import assert from 'node:assert/strict';
+import {readFile} from 'node:fs/promises';
+import {PC98,DOM_CODE_MAP} from '../public/engine/dist/index.js';
+import {parseFile} from '../public/import-file.js';
+import {validateAutoManifest,fetchAutoFile} from '../public/auto-library.js';
+const root=new URL('../public/',import.meta.url);
+const read=async path=>new Uint8Array(await readFile(new URL(path,root)));
+const entries=validateAutoManifest(JSON.parse(await readFile(new URL('auto-library.json',root),'utf8')));
+const known={sc:{frames:4500},twins:{frames:3300},sengokuturb:{frames:3300}};
+const pixels=s=>{let n=0;for(let i=0;i<s.rgba.length;i+=4)if(s.rgba[i]||s.rgba[i+1]||s.rgba[i+2])n++;return n};
+const changed=(a,b)=>{let n=0;for(let i=0;i<a.length;i+=4)if(a[i]!==b[i]||a[i+1]!==b[i+1]||a[i+2]!==b[i+2])n++;return n};
+for(const e of entries.filter(x=>known[x.id])){
+ const original=await fetchAutoFile(e,async path=>new Response(await read(path)));
+ const item=await parseFile(new File([original],e.path.split('/').pop()),false,e.id,e.command);
+ assert.equal(item.command,e.command);
+ const pc=await PC98.create({config:{cpu:'i286',clockMultiple:4,soundBoard:'86'}});
+ pc.insertDisk('fdd',0,'freedos.hdm',await read('bundled/freedos.hdm'));pc.insertDisk('fdd',1,item.filename,item.bytes);pc.reset();
+ const run=frames=>{for(let i=0;i<frames;i+=30){pc.runFrames(30);pc.drainAudio()}};
+ let sent=false;
+ for(let i=0;i<known[e.id].frames;i+=30){run(30);if(!sent&&/[A-Z]:\\>/i.test(pc.textScreen())){sent=true;pc.typeText('B:\n'+e.command+'\n')}}
+ assert.ok(sent,e.id+' did not start from FreeDOS');
+ const title=pc.screen(),t=title.rgba.slice();assert.ok(pixels(title)>3500,e.id+' graphical title did not appear');
+ if(e.id==='sengokuturb'){pc.mouseButtons(true,false);run(30);pc.mouseButtons(false,false);run(900)}
+ else if(e.id==='twins'){pc.pressKey('ENTER');run(600);pc.keyDown(DOM_CODE_MAP.Numpad6);run(90);pc.keyUp(DOM_CODE_MAP.Numpad6);run(60)}
+ else {pc.pressKey('Z');run(300);pc.pressKey('Z');run(600)}
+ const after=pc.screen();assert.ok(pixels(after)>3500,e.id+' game screen is blank');assert.ok(changed(t,after.rgba)>1000,e.id+' game did not react to input');
+ console.log(e.id,'graphical boot and input verified',pixels(title),pixels(after),changed(t,after.rgba));
+}

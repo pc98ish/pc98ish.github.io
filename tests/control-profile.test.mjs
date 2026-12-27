@@ -4,6 +4,8 @@ import {defaultProfile,normalizeProfile,mouseDelta,MouseButtons} from '../site/c
 test('default profiles distinguish known utilities and games',()=>{
  assert.deepEqual([defaultProfile('basic').orientation,defaultProfile('basic').controls],['portrait','keyboard']);
  assert.equal(defaultProfile('fd',true).controls,'keyboard');
+ assert.equal(defaultProfile('sengokuturb').controls,'mouse');
+ assert.equal(defaultProfile('sengokuturb').screenMouse,true);
  assert.deepEqual([defaultProfile('superdepth').orientation,defaultProfile('superdepth').controls],['landscape','game']);
 });
 test('orientation and controls are independent; invalid settings sanitized',()=>{

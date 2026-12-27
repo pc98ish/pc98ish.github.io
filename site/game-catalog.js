@@ -4,7 +4,7 @@ export const catalog=[
  ['kanimiso','蟹味噌','Bio_100% · KANI123.LZH',['KANI123'],['KANI.EXE'],'kanimiso'],
  ['nyahax93',"NyaHaX'93",'Bio_100% · NX93_100 / NX93_110',['NX93_100','NX93_110'],['NX93.EXE'],'nyahax93'],
  ['goggle2','GOGGLE-II','Bio_100% · GGL2_100.LZH',['GGL2_100'],['GGL2.EXE','GOGGLE2.EXE'],'goggle2','https://www.vector.co.jp/soft/dl/dos/game/se000069.html'],
- ['sc','Stardust Chaser','Bio_100% · SC098.LZH',['SC098'],['SC.EXE'],'','https://www.vector.co.jp/soft/dl/dos/game/se000078.html'],
+ ['sc','Stardust Chaser','Bio_100% · 横スクロールシューティング',['SC098','SC100'],['SC.EXE'],'','https://www.vector.co.jp/soft/dl/dos/game/se000078.html'],
  ['viper','Viper','Bio_100% · VIPER083.LZH',['VIPER083'],['VIPER.EXE'],'','https://www.vector.co.jp/soft/dl/dos/game/se002174.html'],
  ['snowwars',"metys’s SnowWars",'Bio_100% · METYS100.LZH',['METYS100','METYS'],['METYS.EXE'],'snowwars','https://www.vector.co.jp/soft/dos/game/se000073.html'],
  ['rolling','ROLLING95','Bio_100% · 3Dレース / 個人所有ファイルのみ',['ROLL100','ROLL090B'],['ROLLING.EXE'],'rolling'],
@@ -16,6 +16,7 @@ export const catalog=[
  ['mogler','MOGLER','Bio_100% 関連 · もぐら叩き',['MOG003'],['MOG.EXE','MOGLER.EXE'],'mogler','https://www.vector.co.jp/soft/dos/game/se002094.html'],
  ['camelzoo','Camel-Zoo','Bio_100% · 砲台アクション',['CZ101','CZ102'],['CAMELZOO.EXE'],'camel-zoo','https://www.vector.co.jp/soft/dos/game/se010507.html'],
  ['carax92',"Carax'92",'Bio_100% · タイムトライアルシューティング',['CX92_100'],[],'carax92'],
+ ['sengokuturb','戦国TURB','Bio_100% · マウス操作のアクションRPG',['STB120'],['STB.BAT'],'sengoku-turb'],
  ['train','GO!GO! うさちゃん列車','PC-98 · パズル',[],[],'','https://www.vector.co.jp/magazine/special/pc98/','作品紹介'],
  ['blocken',"BLOCKEN'S SPECTER",'PC-98 · アクション',['BSA'],['BSA.EXE'],'','https://www.vector.co.jp/soft/dl/dos/game/se017726.html']
 ].map(([id,title,description,archives,commands,slug,url,label])=>({id,title,description,archives,commands,info:slug?'https://fonts.pronama.jp/bio100/games/'+slug:'',url,label}));
@@ -37,6 +38,7 @@ export function recognize(name){
  return m?allCatalog.find(g=>g.archives.includes(m[1].toUpperCase()))?.id||'':'';
 }
 export function chooseCommand(commands,id){
+ if(id==='twins'&&commands.includes('TW1.BAT')&&commands.includes('TWOPN.EXE'))return 'TW1.BAT';
  const preferred=allCatalog.find(g=>g.id===id)?.commands||[];
  const exact=preferred.filter(c=>commands.includes(c));
  return exact.length===1?exact[0]:commands.length===1?commands[0]:null;

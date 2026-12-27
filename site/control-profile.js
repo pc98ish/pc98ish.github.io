@@ -3,7 +3,7 @@ export const SOUND_BOARDS=['86','26k','26k+86'];
 export const CONTROL_MODES=['game','keyboard','mouse','screen'];
 export function defaultProfile(id,utility=false){
  const keyboard=preferTextMode(id,utility);
- return {orientation:keyboard?'portrait':'landscape',controls:keyboard?'keyboard':'game',screenMouse:false,mouseSpeed:1.5,tapClick:true,sound:true,soundPreferenceVersion:1,volume:80,soundBoard:'86',haptic:true};
+ return {orientation:keyboard?'portrait':'landscape',controls:id==='sengokuturb'?'mouse':keyboard?'keyboard':'game',screenMouse:id==='sengokuturb',mouseSpeed:1.5,tapClick:true,sound:true,soundPreferenceVersion:1,volume:80,soundBoard:'86',haptic:true};
 }
 export function normalizeProfile(value,defaults){
  const p=value&&typeof value==='object'?value:{};
