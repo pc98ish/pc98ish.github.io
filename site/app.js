@@ -1,18 +1,18 @@
-import {validateAutoManifest,fetchAutoFile} from './auto-library.js?v=0.1.25';
-import {parseFile} from './import-file.js?v=0.1.25';
+import {validateAutoManifest,fetchAutoFile} from './auto-library.js?v=0.1.26';
+import {parseFile} from './import-file.js?v=0.1.26';
 import {makeFat12} from './fat.js';
 import {lateral,direction} from './input.js';
 import {bundled} from './bundled.js';
 import {TWO_HD} from './disk-import.js';
 const $=id=>document.getElementById(id);
 const status=(s,play=false)=>$(play?'play-status':'global-status').textContent=s;
-import {names,recognize,isUtility} from './game-catalog.js?v=0.1.25';
-import {takeSharedFiles,validateFiles} from './share-inbox.js?v=0.1.25';
-import {nativeText} from './text-keyboard.js?v=0.1.25';
-import {defaultProfile,normalizeProfile,mouseDelta} from './control-profile.js?v=0.1.25';
-import {playableCatalog} from './catalog-view.js?v=0.1.25';
-import {initialZoom,constrainZoom,gestureZoom,guestPoint} from './screen-zoom.js?v=0.1.25';
-import {guestCell} from './cursor-tap.js?v=0.1.25';
+import {names,recognize,isUtility} from './game-catalog.js?v=0.1.26';
+import {takeSharedFiles,validateFiles} from './share-inbox.js?v=0.1.26';
+import {nativeText} from './text-keyboard.js?v=0.1.26';
+import {defaultProfile,normalizeProfile,mouseDelta} from './control-profile.js?v=0.1.26';
+import {playableCatalog} from './catalog-view.js?v=0.1.26';
+import {initialZoom,constrainZoom,gestureZoom,guestPoint,directButton} from './screen-zoom.js?v=0.1.26';
+import {guestCell} from './cursor-tap.js?v=0.1.26';
 const canvas=$('screen'),ctx=canvas.getContext('2d',{alpha:false});
 let worker=null,playing=false,demo=false,current=null,boot=null,db=null,raf=0,epoch=0,ready=false,download=null,watchdog=0;
 let fileBusy=false,builtinBoot=null,saveTimer=0;
@@ -73,7 +73,8 @@ $('native-bank-toggle').addEventListener('pointerdown',e=>e.preventDefault());
 $('native-bank-toggle').onclick=()=>{showSymbolBank($('native-symbols').hidden);touchFeedback()};
 const zoomWrap=canvas.parentElement,zoomPointers=new Map();
 let zoom=initialZoom(),zoomGesture=null,tapCandidate=null;
-const directTouch=()=>profileId==='ching'&&(profile.screenMouse||profile.controls==='mouse');
+let directRight=false;
+const directTouch=()=>['ching','jwc'].includes(profileId)&&(profile.screenMouse||profile.controls==='mouse');
 const zoomAllowed=()=>playing&&(directTouch()||!profile.screenMouse&&profile.controls!=='mouse');
 function renderZoom(){
  const {width,height}=zoomWrap.getBoundingClientRect();
@@ -106,10 +107,10 @@ zoomWrap.addEventListener('pointermove',e=>{
 for(const event of ['pointerup','pointercancel','lostpointercapture'])zoomWrap.addEventListener(event,e=>{
  if(!zoomPointers.delete(e.pointerId))return;
  const tap=tapCandidate;tapCandidate=null;startZoomGesture();
- if(event==='pointerup'&&tap?.id===e.pointerId&&performance.now()-tap.time<350&&Math.hypot(e.clientX-tap.x,e.clientY-tap.y)<=8&&ready&&zoomAllowed()){
+ if(event==='pointerup'&&tap?.id===e.pointerId&&performance.now()-tap.time<(profileId==='jwc'&&directTouch()?1500:350)&&Math.hypot(e.clientX-tap.x,e.clientY-tap.y)<=8&&ready&&zoomAllowed()){
   if(directTouch()){
    const point=guestPoint({x:e.clientX,y:e.clientY},zoomWrap.getBoundingClientRect(),zoom,canvas.width,canvas.height);
-   if(point){send('chingTouch',{...point,click:profile.tapClick});touchFeedback()}
+   if(point){send('chingTouch',{...point,button:directButton(performance.now()-tap.time,directRight,profile.tapClick,profileId==='jwc')});touchFeedback()}
    return;
   }
   if(!textMode||!['basic','freedos','elks'].includes(profileId))return;
@@ -119,6 +120,9 @@ for(const event of ['pointerup','pointercancel','lostpointercapture'])zoomWrap.a
 });
 $('zoom-reset').addEventListener('pointerdown',e=>e.preventDefault());
 $('zoom-reset').onclick=resetScreenZoom;
+function syncDirectMode(){const b=$('direct-click-mode');b.hidden=profileId!=='jwc'||!directTouch();b.textContent=directRight?'タップ:R':'タップ:L';b.setAttribute('aria-pressed',String(directRight));$('cad-keyboard').hidden=profileId!=='jwc';$('cad-keyboard').textContent=textMode?'マウス':'キー'}
+$('direct-click-mode').onclick=()=>{directRight=!directRight;syncDirectMode();touchFeedback()};
+$('cad-keyboard').onclick=()=>{if(textMode)nativeInput.blur();changeProfile({controls:textMode?'mouse':'keyboard',screenMouse:true});if(textMode)nativeInput.focus({preventScroll:true})};
 new ResizeObserver(()=>{renderZoom();startZoomGesture()}).observe(zoomWrap);
 function syncNativeViewport(){
  const player=$('player'),view=window.visualViewport;
@@ -159,7 +163,7 @@ function showSettings(open){
 function applyProfile({close=true,lock=false}={}){
  releaseAll();textMode=profile.controls==='keyboard';const game=profile.controls==='game',mouse=profile.controls==='mouse',screenOnly=profile.controls==='screen';
  if(!game)setTiltState(false);setFunctionKeys(false);if(!zoomAllowed())resetScreenZoom();
- const p=$('player');p.classList.toggle('text-mode',textMode);p.classList.toggle('mouse-mode',mouse);p.classList.toggle('screen-mode',screenOnly);p.classList.toggle('screen-mouse',mouse||profile.screenMouse);
+ const p=$('player');p.classList.toggle('cad-mode',profileId==='jwc');syncDirectMode();p.classList.toggle('text-mode',textMode);p.classList.toggle('mouse-mode',mouse);p.classList.toggle('screen-mode',screenOnly);p.classList.toggle('screen-mouse',mouse||profile.screenMouse);
  $('native-controls').hidden=!textMode;$('mouse-controls').hidden=!mouse;$('text-options-toggle').hidden=game;$('text-reset').hidden=game;
  $('function-toggle').hidden=!game;$('tilt').hidden=!game;$('zero').hidden=!game;$('sensitivity').parentElement.hidden=!game;
  if(close)showSettings(false);
@@ -338,7 +342,7 @@ function tick(){if(!playing)return;raf=requestAnimationFrame(tick);if(document.h
 function stopWorker(){clearAudioQueue();clearTimeout(saveTimer);$('save-disk').disabled=true;clearTimeout(watchdog);worker?.terminate();worker=null;ready=false}
 function showPlayer(title,isDemo=false,id='demo'){
  playing=true;demo=isDemo;document.body.classList.add('playing');$('library').hidden=true;$('player').hidden=false;$('game-title').textContent=title;$('overlay').hidden=!isDemo;$('reset').disabled=isDemo;
- profileId=id;profile=loadProfile(id);saveProfile();resetScreenZoom();showSymbolBank(true);applyProfile();$('save-disk').hidden=true;clearAudioQueue();syncAudioState();if(profile.sound&&!isDemo)requestAudio();
+ profileId=id;directRight=false;profile=loadProfile(id);saveProfile();resetScreenZoom();showSymbolBank(true);applyProfile();$('save-disk').hidden=true;clearAudioQueue();syncAudioState();if(profile.sound&&!isDemo)requestAudio();
  canvas.width=640;canvas.height=400;ctx.fillStyle='#000';ctx.fillRect(0,0,640,400);
  cancelAnimationFrame(raf);raf=requestAnimationFrame(tick);
 }
@@ -354,7 +358,7 @@ function setFunctionKeys(enabled){releaseAll();$('function-keys').hidden=!enable
 $('function-toggle').onclick=()=>{setFunctionKeys($('function-keys').hidden);showSettings(false)};
 function startWorker(item){
  stopWorker();releaseAll();current=item;ready=false;$('save-disk').hidden=!items.has(item.id);status('起動中…',true);
- const w=new Worker(new URL('./player-worker.js?v=0.1.25',import.meta.url),{type:'module'});worker=w;
+ const w=new Worker(new URL('./player-worker.js?v=0.1.26',import.meta.url),{type:'module'});worker=w;
  let lastMessage=performance.now();
  const check=()=>{if(worker!==w)return;if(performance.now()-lastMessage>12000&&!document.hidden){status('応答がありません。再起動または強制終了できます。',true)}watchdog=setTimeout(check,4000)};
  watchdog=setTimeout(check,4000);
@@ -477,8 +481,8 @@ async function refresh(){
 }
 async function initAutoLibrary(){
  await Promise.all([
-  (async()=>{try{const reply=await fetch('./auto-library.json?v=0.1.25');if(reply.ok)autoEntries=validateAutoManifest(await reply.json())}catch{}})(),
-  (async()=>{try{const reply=await fetch('./bundled/boot-status.json?v=0.1.25');if(reply.ok)bootResults=await reply.json()}catch{}})()
+  (async()=>{try{const reply=await fetch('./auto-library.json?v=0.1.26');if(reply.ok)autoEntries=validateAutoManifest(await reply.json())}catch{}})(),
+  (async()=>{try{const reply=await fetch('./bundled/boot-status.json?v=0.1.26');if(reply.ok)bootResults=await reply.json()}catch{}})()
  ]);
  renderCatalog();runAutoLibrary();
 }
@@ -547,7 +551,7 @@ async function launch(item,entry=null){
  }finally{if(token===epoch){launching=false;download=null}}
 }
 // Browser installation is handled by the browser, not an extra library action.
-if('serviceWorker' in navigator)navigator.serviceWorker.register('./sw.js?v=0.1.25',{type:'module'}).catch(()=>{});
+if('serviceWorker' in navigator)navigator.serviceWorker.register('./sw.js?v=0.1.26',{type:'module'}).catch(()=>{});
 refresh().then(async()=>{
  $('catalog-loading').hidden=true;$('open').disabled=false;
  const url=new URL(location.href),token=url.searchParams.get('shared'),err=url.searchParams.get('shareError');

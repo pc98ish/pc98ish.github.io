@@ -7,6 +7,7 @@ test('default profiles distinguish known utilities and games',()=>{
  assert.equal(defaultProfile('sengokuturb').controls,'mouse');
  assert.equal(defaultProfile('sengokuturb').screenMouse,true);
  assert.equal(defaultProfile('ching').controls,'mouse');
+ assert.equal(defaultProfile('jwc',true).controls,'mouse');
  assert.equal(defaultProfile('ching').screenMouse,true);
  assert.equal(defaultProfile('poy').controls,'mouse');
  assert.equal(defaultProfile('poy').orientation,'landscape');

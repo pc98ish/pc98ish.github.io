@@ -23,3 +23,6 @@ export function guestPoint(point,rect,zoom,imageWidth,imageHeight){
  if(x<0||x>=imageWidth||y<0||y>=imageHeight)return null;
  return {x:Math.floor(x),y:Math.floor(y)};
 }
+
+// A held, stationary finger is a temporary right click; the L/R toggle persists until game exit.
+export function directButton(ms,right,enabled,cad){return enabled?(cad&&(ms>=450||right)?2:1):0}

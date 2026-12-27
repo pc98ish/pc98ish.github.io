@@ -1,9 +1,9 @@
 // All guest execution lives here; terminating this Worker never calls into a frozen guest.
 import {startupCommand} from './bundled.js';
-import {keyboardTap} from './text-keyboard.js?v=0.1.25';
-import {MouseButtons,SOUND_BOARDS} from './control-profile.js?v=0.1.25';
-import {cursorStep} from './cursor-tap.js?v=0.1.25';
-import {chingMouseStep} from './ching-touch.js?v=0.1.25';
+import {keyboardTap} from './text-keyboard.js?v=0.1.26';
+import {MouseButtons,SOUND_BOARDS} from './control-profile.js?v=0.1.26';
+import {cursorStep} from './cursor-tap.js?v=0.1.26';
+import {chingMouseStep} from './ching-touch.js?v=0.1.26';
 const mouse=new MouseButtons();let lastMouse=0,cursorTarget=null;
 const directQueue=[];let directActive=null,directAfter=0;
 function cancelDirect(){directQueue.length=0;directActive=null;directAfter=0}
@@ -13,7 +13,7 @@ function advanceDirect(){
  const step=chingMouseStep(pc,directActive);
  if(!step||pc.frames>directActive.deadline){directActive=null;send('status',{message:'直接タップできませんでした。タッチパッドで操作できます。'});return}
  if(step.arrived){
-  if(directActive.click){applyMouse(mouse.tap(1,pc.frames));directAfter=pc.frames+7}
+  if(directActive.button){applyMouse(mouse.tap(directActive.button,pc.frames));directAfter=pc.frames+7}
   directActive=null;return;
  }
  if(!step.dx&&!step.dy){directActive=null;return}
@@ -76,7 +76,7 @@ self.onmessage=async({data:m})=>{try{
    postMessage({type:'disk-saved',bytes},[bytes.buffer]);
   }catch(e){send('disk-save-error',{message:e.message})}
   }else if(m.type==='chingTouch'){
-  if(pc&&current?.id==='ching'&&Number.isInteger(m.x)&&m.x>=0&&m.x<640&&Number.isInteger(m.y)&&m.y>=0&&m.y<400&&directQueue.length<8)directQueue.push({x:m.x,y:m.y,click:m.click===true,deadline:pc.frames+120});
+  if(pc&&['ching','jwc'].includes(current?.id)&&Number.isInteger(m.x)&&m.x>=0&&m.x<640&&Number.isInteger(m.y)&&m.y>=0&&m.y<400&&directQueue.length<8)directQueue.push({x:m.x,y:m.y,button:[1,2].includes(m.button)?m.button:0,deadline:pc.frames+120});
  }else if(m.type==='mouseMove'){
   cancelDirect();if(pc&&Number.isFinite(m.dx)&&Number.isFinite(m.dy))pc.mouseMove(Math.max(-4096,Math.min(4096,Math.trunc(m.dx))),Math.max(-4096,Math.min(4096,Math.trunc(m.dy))));
  }else if(m.type==='mouseButtons'){

@@ -18,7 +18,7 @@ for(const e of config.entries){
  if(e.type!=='archive')throw Error('Approved package registry is for original archives only');
  const bytes=await readFile(join(root,e.path));
  if(bytes.length!==e.size||sha(bytes)!==e.sha256)throw Error('Approved original archive checksum mismatch: '+e.id);
- const parsed=await parseFile(new File([bytes],e.path.split('/').pop()),false,e.id,e.command);
+ const parsed=await parseFile(new File([bytes],e.path.split('/').pop()),false,e.id,e.command,async p=>new Uint8Array(await readFile(join(root,p))));
  if(!parsed.archive)throw Error('Approved package is not a DOS executable archive: '+e.id);
  entries.push(e);
 }

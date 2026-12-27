@@ -189,3 +189,5 @@ body:not(.playing) main{padding-top:12px}
  padding-left:max(4px,0.625vw,env(safe-area-inset-left,0px));
  padding-right:max(4px,0.625vw,env(safe-area-inset-right,0px));
 }
+
+.player.cad-mode .player-head{flex-wrap:wrap}.player.cad-mode .player-head strong{min-width:56px}.player #direct-click-mode[aria-pressed="true"]{background:#a75220;border-color:#e4a175;color:white}

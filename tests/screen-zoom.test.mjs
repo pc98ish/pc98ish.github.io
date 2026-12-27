@@ -20,3 +20,6 @@ test('direct touch coordinates respect letterbox, pinch and pan',()=>{
  assert.deepEqual(guestPoint({x:260,y:245},rect,{scale:2,x:50,y:25},640,400),{x:320,y:200});
  assert.deepEqual(guestPoint({x:385,y:295},rect,{scale:2,x:50,y:25},640,400),{x:420,y:240});
 });
+
+import {directButton} from '../site/screen-zoom.js';
+test('CAD tap, long press and persistent right button',()=>{assert.equal(directButton(120,false,true,true),1);assert.equal(directButton(450,false,true,true),2);assert.equal(directButton(100,true,true,true),2);assert.equal(directButton(600,false,false,true),0);assert.equal(directButton(600,true,true,false),1)});

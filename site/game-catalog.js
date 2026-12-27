@@ -38,6 +38,7 @@ export const catalog=[
  ['blocken',"BLOCKEN'S SPECTER",'PC-98 · アクション',['BSA'],['BSA.EXE'],'','https://www.vector.co.jp/soft/dl/dos/game/se017726.html']
 ].map(([id,title,description,archives,commands,slug,url,label])=>({id,title,description,archives,commands,info:slug?'https://fonts.pronama.jp/bio100/games/'+slug:'',url,label}));
 const utilityRows=[
+ ['jwc','Jw_cad 1.57a','CAD · PC-98 · DOS版',['JWC157A'],['JWCSTART.BAT','JW_CAD.EXE'],''],
  ['c2ed','Car II コースエディタ','Bio_100% · コース編集',['C2ED100'],['C2ED.EXE'],'https://fonts.pronama.jp/bio100/games/c2ed'],
  ['c2rank','Car II 集計ツール','Bio_100% · データ集',['C2RANK'],['C2RANK.EXE'],'https://fonts.pronama.jp/bio100/games/carii-grandprix'],
  ['catlet','にゃん文字','Bio_100% · メッセージ表示',['CATLET10'],['CATLET.EXE'],'https://fonts.pronama.jp/bio100/games/catlet'],

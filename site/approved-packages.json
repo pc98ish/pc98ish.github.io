@@ -72,6 +72,18 @@
       "permission": "README.DOC and UPMESS.DOC explicitly allow redistribution, modification and sale without author approval; MOUSE.DOC explicitly allows redistribution of ZUMI.COM. Original archive provided by user, unchanged.",
       "audioRights": "README.DOC documents sound effects (nosound) and identifies all DAT files as graphics; no separate music assets or music credits identified in supplied archive.",
       "source": "https://www.vector.co.jp/soft/dl/dos/game/se001370.html"
+    },
+    {
+      "id": "jwc",
+      "title": "Jw_cad 1.57a",
+      "type": "archive",
+      "path": "approved/JWC157A.LZH",
+      "size": 565565,
+      "sha256": "5752de82caee63901fdacf8fc1afc9528cda7c686df1abac0ff224fe31ebb90b",
+      "command": "JWCSTART.BAT",
+      "permission": "JW_CAD.DOC section 5: redistribution of the unchanged program together with all mandatory files is allowed. Original user-supplied archive preserved in full; working disk includes all mandatory files and an independently redistributable ZUMI.COM driver.",
+      "audioRights": "CAD program; no music assets in supplied archive.",
+      "source": "User-supplied JWC157A.LZH"
     }
   ]
 }
