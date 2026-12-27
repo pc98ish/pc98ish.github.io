@@ -1,11 +1,23 @@
 import {makeFat12,CAPACITY,dosName} from './fat.js';
 import {lateral,direction} from './input.js';
-import {bundled} from './bundled.js?v=0.1.7';
+import {bundled} from './bundled.js';
 import {openArchive} from './archive-core.js';
 import {chooseBootEntry,isDisk,isHard,diskName,TWO_HD} from './disk-import.js';
 const $=id=>document.getElementById(id);
 const status=(s,play=false)=>$(play?'play-status':'global-status').textContent=s;
-const names={superdepth:'Super Depth',car2:'Car II GRANDPRIX',train:'GO!GO! うさちゃん列車',blocken:"BLOCKEN'S SPECTER"};
+import {catalog,names,recognize,chooseCommand,flatNames} from './game-catalog.js';
+import {takeSharedFiles,validateFiles} from './share-inbox.js';
+for(const g of catalog){
+ const a=document.createElement('article');a.className='card';a.id=g.id;
+ const h=document.createElement('h2');h.textContent=g.title;
+ const p=document.createElement('p');p.textContent=g.description;
+ const b=document.createElement('button');b.dataset.import=g.id;b.textContent='登録して遊ぶ';
+ a.append(h,p,b);
+ for(const [url,label,kind] of [[g.url,g.label||'配布ページ ↗',g.label?'info':'download'],[g.info,'作品情報・配布条件 ↗','info']]){
+  if(!url)continue;const link=document.createElement('a');link.href=url;link.textContent=label;link.target='_blank';link.rel='noopener noreferrer';link.className='source';link.dataset.kind=kind;a.append(link);
+ }
+ $('game-catalog').append(a);
+}
 const canvas=$('screen'),ctx=canvas.getContext('2d',{alpha:false});
 let worker=null,playing=false,demo=false,current=null,importName='',boot=null,db=null,raf=0,epoch=0,ready=false,download=null,watchdog=0;
 let pendingGame=null,setupGame='',fileBusy=false,bootBusy=false,builtinBoot=null;
@@ -120,15 +132,15 @@ async function refresh(){
  boot=items.get('boot')||null;$('boot-status').textContent=boot?'手動登録済み: '+boot.filename:'内蔵FreeDOSを自動使用します。';
  $('saved').replaceChildren();for(const item of items.values()){if(item.id==='boot')continue;const row=document.createElement('div');row.className='saved-row';const title=document.createElement('strong');title.textContent=item.title;const open=document.createElement('button');open.textContent='遊ぶ';open.onclick=()=>launch(item);const del=document.createElement('button');del.textContent='削除';del.onclick=async()=>{if(!confirm('端末内の登録を削除しますか？'))return;items.delete(item.id);try{await dbOp('readwrite','delete',item.id)}catch{}refresh()};row.append(title,open,del);$('saved').append(row)}
  if(!$('saved').children.length){const p=document.createElement('p');p.className='note';p.textContent='登録したゲームがここに並びます。';$('saved').append(p)}
- for(const b of document.querySelectorAll('[data-import]')){const item=items.get(b.dataset.import);b.textContent='遊ぶ';b.onclick=()=>{if(item)launch(item);else openSetup(b.dataset.import)}}
+ for(const b of document.querySelectorAll('[data-import]')){const item=items.get(b.dataset.import);b.textContent=item?'遊ぶ':'登録して遊ぶ';b.onclick=()=>{if(item)launch(item);else openSetup(b.dataset.import)}}
 }
 const setupStatus=message=>$('setup-status').textContent=message;
 const bootStatus=message=>$('boot-setup-status').textContent=message;
 function openSetup(id=''){
- if(fileBusy||launching)return;
+ if(fileBusy||launching||playing)return;
  const card=document.getElementById(id),source=card?.querySelector('.source');
  setupGame=id;$('setup-title').textContent=id?names[id]:'ゲームファイルを選ぶ';
- $('setup-source').hidden=!source;if(source){$('setup-source').href=source.href;$('setup-source').textContent=source.classList.contains('unverified')?'配布先を開く（未検証）':'配布ページを開く'}
+ $('setup-source').hidden=!source;if(source){$('setup-source').href=source.href;$('setup-source').textContent=source.dataset.kind==='info'?'作品情報・配布条件を開く':'配布ページを開く'}
  setupStatus('LZHやZIPを解凍せずに選べます。FreeDOSは自動で起動します。');
  if(!$('game-setup').open)$('game-setup').showModal();
 }
@@ -143,8 +155,7 @@ $('game-setup').addEventListener('cancel',e=>{if(fileBusy)e.preventDefault()});
 $('boot-setup-file').onclick=()=>{if(bootBusy)return;$('boot-file').value='';$('boot-file').click()};
 $('boot-setup-cancel').onclick=()=>{if(!bootBusy){pendingGame=null;$('boot-setup').close()}};
 $('boot-setup').addEventListener('cancel',e=>{if(bootBusy)e.preventDefault();else pendingGame=null});
-function validPath(name){if(name.includes('/')||name.includes('\\'))throw Error('初期版はフォルダ階層のない書庫のみ対応: '+name);return name}
-async function parseFile(file,isBoot=false){
+async function parseFile(file,isBoot=false,gameId=''){
  if(file.size>64*1024*1024)throw Error('64MB以下のファイルを選択してください');
  const bytes=new Uint8Array(await file.arrayBuffer()),filename=file.name;
  const disk=(name,data)=>({bytes:data,filename:diskName(name,data.length),kind:isHard(name)?'hdd':'fdd'});
@@ -157,14 +168,15 @@ async function parseFile(file,isBoot=false){
   if(disks.length>1)throw Error('書庫に複数のディスクがあります。「書庫を解凍・中を見る」で1枚を保存してから選択してください。');
   if(archive.total>CAPACITY)throw Error('2HDディスク容量を超えました');
   const files=[];
-  for(const e of archive.entries){const name=validPath(e.name);dosName(name);files.push({name,data:await archive.get(e.id)})}
+  const paths=flatNames(archive.entries);
+  for(const [i,e] of archive.entries.entries()){const name=paths[i];dosName(name);files.push({name,data:await archive.get(e.id)})}
   const commands=files.filter(f=>/\.(EXE|COM|BAT)$/i.test(f.name)).map(f=>f.name.toUpperCase());if(!commands.length)throw Error('実行ファイルが見つかりません');
-  let command=commands.find(s=>s==='DEPTH.EXE')??commands[0];
-  if(commands.length>1&&!commands.includes('DEPTH.EXE')){const val=prompt('実行ファイルを選択: '+commands.join(', '),command);if(val===null)throw Error('登録を中止しました');command=val.toUpperCase();if(!commands.includes(command))throw Error('書庫に含まれないファイル名です')}
+  let command=chooseCommand(commands,gameId);
+  if(!command){const val=prompt('実行ファイルを選択: '+commands.join(', '),commands[0]);if(val===null)throw Error('登録を中止しました');command=val.toUpperCase();if(!commands.includes(command))throw Error('書庫に含まれないファイル名です')}
   return {bytes:makeFat12(files),filename:'game.hdm',kind:'fdd',archive:true,command};
  }finally{await archive.close()}
 }
-$('open').onclick=()=>openSetup('');
+$('open').onclick=()=>{if(fileBusy||launching)return;openSetup('');$('setup-file').click()};
 $('boot-select').onclick=()=>{if(!bootBusy)openBootSetup()};
 $('boot-file').onchange=async e=>{
  const f=e.target.files[0];e.target.value='';if(!f||bootBusy)return;bootBusy=true;
@@ -177,18 +189,34 @@ $('boot-file').onchange=async e=>{
  }catch(e){bootStatus('登録できません: '+e.message+'\nもう一度ファイルを選んでください。')}
  finally{bootBusy=false;$('boot-setup-file').disabled=false;$('boot-setup-cancel').disabled=false}
 };
-$('file').onchange=async e=>{
- const f=e.target.files[0];e.target.value='';if(!f||fileBusy||launching)return;
- const id=importName||crypto.randomUUID?.()||('game-'+Date.now()+'-'+Math.random().toString(36).slice(2));importName='';fileBusy=true;
+async function importGames(files,chosenId=''){
+ if(!files.length||fileBusy||launching||playing)return;
+ openSetup(chosenId);fileBusy=true;
  $('setup-file').disabled=true;$('setup-cancel').disabled=true;
+ const errors=[],saved=[];
  try{
-  setupStatus('選択したファイル: '+f.name+'\n解凍・確認中…');const parsed=await parseFile(f);
-  const item={...parsed,id,title:names[id]||f.name.replace(/\.[^.]+$/,'')};
-  await save(item);await refresh();
-  setupStatus('登録完了。起動します…');$('game-setup').close();await launch(item);
- }catch(e){setupStatus('登録できません: '+e.message+'\nもう一度ファイルを選んでください。')}
+  validateFiles(files);
+  for(const [i,f] of files.entries()){
+   try{
+    const known=recognize(f.name);
+    if(chosenId&&files.length===1&&known&&known!==chosenId)throw Error('選んだ作品とファイル名が一致しません。全体の「ゲームを開く」から登録してください');
+    const id=known||(files.length===1?chosenId:'')||crypto.randomUUID();
+    if(saved.some(s=>s.id===id))throw Error('同じ作品が複数選択されています');
+    setupStatus((i+1)+' / '+files.length+' '+f.name+'\n解凍・確認中…');
+    const parsed=await parseFile(f,false,id);
+    const item={...parsed,id,title:names[id]||f.name.replace(/\.[^.]+$/,'')};
+    await save(item);saved.push(item);
+   }catch(e){errors.push(f.name+': '+e.message)}
+  }
+  await refresh();
+  if(files.length===1&&saved.length===1){$('game-setup').close();await launch(saved[0]);}
+  else setupStatus('登録完了: '+saved.length+'件。マイゲームから起動できます。'+(errors.length?'\n'+errors.join('\n'):''));
+ }catch(e){setupStatus(e.message)}
  finally{fileBusy=false;$('setup-file').disabled=false;$('setup-cancel').disabled=false}
-};
+}
+$('file').onchange=e=>{const files=Array.from(e.target.files);e.target.value='';const id=importName;importName='';importGames(files,id)};
+window.addEventListener('dragover',e=>{if(!playing&&e.dataTransfer?.types?.includes('Files'))e.preventDefault()});
+window.addEventListener('drop',e=>{if(!playing&&e.dataTransfer?.files.length){e.preventDefault();if(!$('archive-dialog').open&&!$('boot-setup').open)importGames(Array.from(e.dataTransfer.files))}});
 let launching=false;
 async function loadBundled(id){
  if(launching||fileBusy||bootBusy)return;
@@ -224,7 +252,19 @@ async function launch(item){
   else status('起動できません: '+e.message,true)
  }finally{if(token===epoch){launching=false;download=null}}
 }
-refresh();
+let installPrompt=null;
+window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();installPrompt=e;$('install').hidden=false});
+$('install').onclick=async()=>{const p=installPrompt;if(!p)return;installPrompt=null;$('install').hidden=true;await p.prompt()};
+window.addEventListener('appinstalled',()=>{$('install').hidden=true;installPrompt=null});
+if('serviceWorker' in navigator)navigator.serviceWorker.register('./sw.js?v=0.1.8',{type:'module'}).catch(()=>{});
+refresh().then(async()=>{
+ const url=new URL(location.href),token=url.searchParams.get('shared'),err=url.searchParams.get('shareError');
+ if(!token&&!err)return;
+ url.searchParams.delete('shared');url.searchParams.delete('shareError');history.replaceState(null,'',url);
+ if(err){status('共有ファイルを読み込めませんでした。「ゲームを開く」から選択してください。');return;}
+ try{const files=await takeSharedFiles(token);if(!files.length)throw Error('共有ファイルが見つかりません');await importGames(files)}
+ catch(e){status(e.message+'。「ゲームを開く」から選択してください。')}
+});
 fetch('./bundled/boot-status.json').then(r=>r.ok?r.json():{}).then(results=>{
  for(const button of document.querySelectorAll('[data-bundled]:not(.art)')){
   if(results[button.dataset.bundled]===true)button.textContent='起動';

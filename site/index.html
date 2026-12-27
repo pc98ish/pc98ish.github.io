@@ -1,14 +1,15 @@
 <!doctype html>
 <html lang="ja">
-<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="theme-color" content="#172235"><title>PC98ish — PC-98 レトロゲームプレイヤー</title><meta name="description" content="PC-98のフリーゲームをスマートフォンで楽しむためのブラウザプレイヤー。タッチ・傾斜操作に対応。"><link rel="stylesheet" href="style.css?v=0.1.7"></head>
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="theme-color" content="#172235"><title>PC98ish — PC-98 レトロゲームプレイヤー</title><meta name="description" content="PC-98のフリーゲームをスマートフォンで楽しむためのブラウザプレイヤー。タッチ・傾斜操作に対応。"><link rel="manifest" href="manifest.webmanifest"><link rel="stylesheet" href="style.css?v=0.1.8"></head>
 <body>
-<header><a class="brand" href="./"><span class="brand-box">98</span>PC98ish</a><span class="version">Preview 0.1.7</span><a class="subtle" href="#about">使い方</a></header>
+<header><a class="brand" href="./"><span class="brand-box">98</span>PC98ish</a><span class="version">Preview 0.1.8</span><a class="subtle" href="#about">使い方</a></header>
 <main>
 <section id="library" class="library">
 <h1>もう一度、98で遊ぼう。</h1><p class="intro">昔のフリーゲームを、今のスマートフォンで。</p>
 <p id="global-status" class="status" role="status"></p>
-<div class="actions archive-launch"><button id="archive-open">書庫を解凍・中を見る（LZH / ZIP）</button></div>
+<div class="actions archive-launch"><button id="open" class="primary">ゲームを開く（LZH / ZIP）</button><button id="install" hidden>アプリをインストール</button><button id="archive-open">書庫を解凍・中を見る（LZH / ZIP）</button></div>
 <p class="note">FreeDOS(98)内蔵。LZH・ZIPのゲームもDOSを自動で起動します。</p>
+<h2>マイゲーム</h2><div id="saved" class="saved"><p class="note">登録したゲームがここに並びます。</p></div>
 <h2>すぐに遊べる・使える</h2>
 <div class="cards">
 <article class="card" id="microef"><button class="art green" data-bundled="microef" aria-label="Micro E-Forestを起動">FOREST<br><span>▲ ◇ ▲</span></button><h2>Micro E-Forest</h2><p>森を守るミニゲーム · MIT</p><button data-bundled="microef">起動</button><a class="source" href="https://github.com/tyama501/microef" target="_blank" rel="noopener noreferrer">作者・ソース ↗</a></article>
@@ -23,16 +24,12 @@
 <article class="card"><button class="art green" data-bundled="starchase">STAR CHASE<br><span>+ * o</span></button><h2>Star Chase</h2><p>方向キーで星を集める · OS不要</p><button data-bundled="starchase">起動</button></article>
 <article class="card"><button class="art violet" data-bundled="numberdash">NUMBER DASH<br><span>+ 42 -</span></button><h2>Number Dash</h2><p>数字を合わせるパズル · OS不要</p><button data-bundled="numberdash">起動</button></article>
 </div>
-<h2>持ち込みゲーム</h2>
-<div class="cards">
-<article class="card" id="superdepth"><button type="button" class="art" data-art="superdepth" aria-label="Super Depthを遊ぶ">SHIP<br><span>◇ ◇ ◇</span></button><h2>Super Depth</h2><p>Bio_100% · 1991</p><button data-import="superdepth">遊ぶ</button><a class="source unverified" href="https://tansubeya.x0.to/bio100/bio100.html" target="_blank" rel="noopener noreferrer">保存先（未検証） ↗</a></article>
-<article class="card" id="car2"><button type="button" class="art amber" data-art="car2" aria-label="Car II GRANDPRIXを遊ぶ">RACE<br><span>▰ ▰ ▰</span></button><h2>Car II GRANDPRIX</h2><p>Bio_100% · レース</p><button data-import="car2">遊ぶ</button><a class="source unverified" href="https://www.myabandonware.com/game/carii-grand-prix-105o" target="_blank" rel="noopener noreferrer">保存先（未検証） ↗</a></article>
-<article class="card" id="train"><button type="button" class="art violet" data-art="train" aria-label="GO!GO! うさちゃん列車を遊ぶ">PUZZLE<br><span>▦ ▦ ▦</span></button><h2>GO!GO! うさちゃん列車</h2><p>Bio_100% · パズル</p><button data-import="train">遊ぶ</button><a class="source" href="https://www.vector.co.jp/soft/dl/dos/game/se006015.html" target="_blank" rel="noopener noreferrer">Vector ダウンロード ↗</a></article>
-<article class="card" id="blocken"><button type="button" class="art green" data-art="blocken" aria-label="BLOCKEN'S SPECTERを遊ぶ">BLOCK<br><span>▦ ▰ ◇</span></button><h2>BLOCKEN'S SPECTER</h2><p>Bio_100% · アクション</p><button data-import="blocken">遊ぶ</button><a class="source" href="https://www.vector.co.jp/soft/dl/dos/game/se017726.html" target="_blank" rel="noopener noreferrer">Vector ダウンロード ↗</a></article>
-</div>
-<p class="note">入手先は外部サイトです。第三者の保存先はファイルの安全性・配布許諾を確認できていません。この欄のゲームデータや画像は同梱していません。初回は正規に入手したファイルを選択してください。解凍・登録・起動は自動です。次回から「遊ぶ」で起動できます。実機互換性は確認中です。</p>
-<div class="actions"><button id="open" class="primary">＋ ファイルから遊ぶ</button><button id="demo">操作を試す</button></div>
-<h2>マイゲーム</h2><div id="saved" class="saved"><p class="note">登録したゲームがここに並びます。</p></div>
+<h2>Bio_100%・PC-98 ゲーム一覧</h2>
+<p class="note">初回のみ入手したLZH/ZIPを選択。解凍・登録・FreeDOS起動を自動で行います。Androidでインストール後、ファイルの「共有」からPC98ishに渡すこともできます。</p>
+<div id="game-catalog" class="cards"></div>
+<p class="note">ここは作品情報・入手ページの一覧です。ゲーム本体は同梱していません。再配布・利用条件は作品・版ごとに異なります。<a href="https://www.vector.co.jp/vpack/filearea/dos/game/other/bio100/by_date.html" target="_blank" rel="noopener">VectorのBio_100%一覧</a></p>
+<div class="actions"><button id="demo">操作を試す</button></div>
+
 </section>
 <section id="player" class="player" hidden>
 <div class="player-head"><button id="back" aria-label="一覧に戻る">← 一覧</button><strong id="game-title">PC-98</strong><button id="full">全画面</button><button id="reset">再起動</button><button id="force">強制終了</button></div>
@@ -59,8 +56,8 @@
 <h2 id="setup-title"></h2>
 <p>ゲームのLZH・ZIPをそのまま選びます。FreeDOSは内蔵されているため、別のダウンロードや登録は不要です。</p>
 <a id="setup-source" class="dialog-link" target="_blank" rel="noopener noreferrer">ダウンロード先を開く</a>
-<button id="setup-file" class="primary">ダウンロードしたファイルを選んで起動</button>
-<p id="setup-status" class="status" role="status"></p><input id="file" type="file" hidden>
+<button id="setup-file" class="primary">手元のファイルを選んで起動</button>
+<p id="setup-status" class="status" role="status"></p><input id="file" type="file" multiple hidden>
 <button id="setup-cancel">閉じる</button>
 </dialog>
 <dialog id="boot-setup" aria-labelledby="boot-title">
@@ -90,6 +87,6 @@
 
 </main>
 <footer>PC98ish · Retro computing, rediscovered.</footer>
-<script type="module" src="app.js?v=0.1.7"></script>
-<script type="module" src="archive-view.js?v=0.1.7"></script>
+<script type="module" src="app.js?v=0.1.8"></script>
+<script type="module" src="archive-view.js?v=0.1.8"></script>
 </body></html>

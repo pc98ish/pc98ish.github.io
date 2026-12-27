@@ -2,15 +2,17 @@
 
 Smartphone-friendly PC-98 freeware player. Independent project; not affiliated with NEC or Bio_100%.
 
-## Preview 0.1.7
+## Preview 0.1.8
 
+- Catalog of ten historical PC-98 games (metadata and distribution/rights information only). Recognizes known archive names; selects a known or sole executable, and opens one imported game immediately. Multiple files are registered in a batch.
+- Installable PWA with Android Chrome file share target; the service worker hands files to the app via local IndexedDB without sending them to a server. Desktop drag-and-drop and the file picker remain available. Android sharing still needs device testing.
 - Standalone LZH/LHA/ZIP archive reader: browse paths and sizes, preview Shift-JIS/UTF-8 text or hex, save individual extracted files or a ZIP. Archives stay on-device and are decoded in a separate Worker (64 MB total, up to 512 files).
 - Lower down arrow, unchanged landscape up/left/right positions, and reordered right-side keys with larger Enter and Space at the bottom.
 - Landscape-first, full-viewport player with large left arrows, right-hand keys, and fullscreen on launch where supported. The guest runs in a Web Worker; force quit terminates it even when the guest loop stops responding.
 - Two original, bootable PC-98 test games (Star Chase and Number Dash) built from assembly source with GNU binutils.
 - Original responsive interface with a local library and game candidates (no protected assets or game files bundled).
 - Touch arrows, Space, Z/X/C, Enter, Esc; multi-touch, keyboard, optional tilt control with neutral calibration/hysteresis.
-- Import user-owned disk images, and flat DOS 8.3 LZH/ZIP archives converted to a **data-only** PC-98 FAT12 floppy image. Archives automatically use the bundled minimal FreeDOS(98) boot floppy (GPL, corresponding source downloads included). Manual 2HD import remains an optional fallback. The running guest never needs a network request.
+- Import user-owned disk images, and flat DOS 8.3 LZH/ZIP archives (including a single enclosing folder) converted to a **data-only** PC-98 FAT12 floppy image. Archives automatically use the bundled minimal FreeDOS(98) boot floppy (GPL, corresponding source downloads included). Manual 2HD import remains an optional fallback. The running guest never needs a network request.
 - User files are stored in browser IndexedDB, not uploaded; disk writes made while running are not yet persisted.
 - Names of historical games are catalog metadata only. One-tap downloads from hosted files and actual game artwork require verified permissions; no binaries, game audio or screenshots are fetched or distributed.
 - The visible input-test screen is a generic control demonstration, not a game.
