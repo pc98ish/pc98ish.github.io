@@ -2,7 +2,9 @@
 
 Smartphone-friendly PC-98 freeware player. Independent project; not affiliated with NEC or Bio_100%.
 
-## Preview 0.1.13
+## Preview 0.1.14
+
+- A single direct file-registration button above My games; install controls remain in the help section.
 
 - Migrate legacy default-muted settings once, preserving deliberate mute choices after migration. Settings have a fixed, always-accessible close button and an independently scrolling body.
 

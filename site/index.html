@@ -1,15 +1,13 @@
 <!doctype html>
 <html lang="ja">
-<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="theme-color" content="#172235"><title>PC98ish — PC-98 レトロゲームプレイヤー</title><meta name="description" content="PC-98のフリーゲームをスマートフォンで楽しむためのブラウザプレイヤー。タッチ・傾斜操作に対応。"><link rel="manifest" href="manifest.webmanifest"><link rel="stylesheet" href="style.css?v=0.1.13"></head>
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="theme-color" content="#172235"><title>PC98ish — PC-98 レトロゲームプレイヤー</title><meta name="description" content="PC-98のフリーゲームをスマートフォンで楽しむためのブラウザプレイヤー。タッチ・傾斜操作に対応。"><link rel="manifest" href="manifest.webmanifest"><link rel="stylesheet" href="style.css?v=0.1.14"></head>
 <body>
-<header><a class="brand" href="./"><span class="brand-box">98</span>PC98ish</a><span class="version">Preview 0.1.13</span><a class="subtle" href="#about">使い方</a></header>
+<header><a class="brand" href="./"><span class="brand-box">98</span>PC98ish</a><span class="version">Preview 0.1.14</span></header>
 <main>
 <section id="library" class="library">
-<h1>もう一度、98で遊ぼう。</h1><p class="intro">昔のフリーゲームを、今のスマートフォンで。</p>
 <p id="global-status" class="status" role="status"></p>
-<div class="actions archive-launch"><button id="open" class="primary">ゲーム・ソフトを開く</button><button id="install" hidden>アプリをインストール</button><a class="section-link" href="#ready-games">すぐ遊ぶ</a><a class="section-link" href="#games">Bio_100%</a><a class="section-link" href="#utilities">実用ソフト</a></div>
-<p class="note">FreeDOS(98)内蔵。LZH・ZIPのゲームもDOSを自動で起動します。</p>
-<div id="my-library" hidden><h2>マイゲーム・ソフト</h2><div id="saved" class="saved"></div></div>
+<div class="register-action"><button id="open" class="primary">ダウンロード済みファイルを登録</button><input id="register-file" type="file" multiple hidden></div>
+<div id="my-library"><h2>マイゲーム・ソフト</h2><p id="saved-empty" class="note">登録したソフトがここに並びます。</p><div id="saved" class="saved"></div></div>
 <h2 id="games">Bio_100% ゲーム</h2>
 <p class="note">入手済みのLZH・ZIPを登録すると解凍・起動が自動。次回から「遊ぶ」だけ。</p>
 <div id="game-catalog" class="cards"></div>
@@ -68,7 +66,7 @@
 </section>
 <section id="about" class="info">
 <h2>使い方</h2><ol><li>遊びたいゲームを選び、配布元からファイルをダウンロードします。LZHやZIPのまま選べます。</li><li>ゲームを選ぶと端末内で解凍・保存して、内蔵FreeDOSを使って起動します。</li><li>ゲームは横画面、BASIC・DOSなどは縦画面から開始。上部のボタンで縦横を切り替えられます。操作方式は設定から選択でき、ソフトごとに保持されます。</li></ol>
-<div class="actions"><button id="boot-select">任意：別のDOSを登録</button><a href="https://github.com/lpproj/fdkernel/releases/tag/test-20220120-cherrypick" target="_blank" rel="noopener">FreeDOS(98) 配布元 ↗</a></div><p id="boot-status" class="note">内蔵FreeDOSを自動使用します。</p>
+<div class="actions"><button id="install" hidden>アプリをインストール</button><button id="boot-select">任意：別のDOSを登録</button><a href="https://github.com/lpproj/fdkernel/releases/tag/test-20220120-cherrypick" target="_blank" rel="noopener">FreeDOS(98) 配布元 ↗</a></div><p id="boot-status" class="note">内蔵FreeDOSを自動使用します。</p>
 <h2>このプロジェクトについて</h2><p>PC98ishは独立したレトロPCプレイヤーの試作です。NEC・Bio_100%の公式サービスではありません。再配布を許可された作品のみ内蔵しています。その他のゲーム本体は配布しません。</p><p><a href="https://github.com/crafter-games/pc98-web">PC-98 Web / Neko Project II</a> エンジン（MIT / BSD）。<a href="licenses/">ライセンス</a> · <a href="https://github.com/pc98ish/pc98ish.github.io">GitHub</a></p>
 </section>
 <dialog id="game-setup" aria-labelledby="setup-title">
@@ -106,6 +104,6 @@
 
 </main>
 <footer>PC98ish · Retro computing, rediscovered.</footer>
-<script type="module" src="app.js?v=0.1.13"></script>
-<script type="module" src="archive-view.js?v=0.1.13"></script>
+<script type="module" src="app.js?v=0.1.14"></script>
+<script type="module" src="archive-view.js?v=0.1.14"></script>
 </body></html>
