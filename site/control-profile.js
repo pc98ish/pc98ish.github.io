@@ -3,7 +3,7 @@ export const SOUND_BOARDS=['86','26k','26k+86'];
 export const CONTROL_MODES=['game','keyboard','mouse','screen'];
 export function defaultProfile(id,utility=false){
  const keyboard=preferTextMode(id,utility)||['dada','yuutsu'].includes(id);
- const mouse=['sengokuturb','poy','biohja','crayshoot','c2ed'].includes(id);
+ const mouse=['sengokuturb','ching','poy','biohja','crayshoot','c2ed'].includes(id);
  return {orientation:mouse?'landscape':keyboard?'portrait':'landscape',controls:mouse?'mouse':keyboard?'keyboard':'game',screenMouse:mouse,mouseSpeed:1.5,tapClick:true,sound:true,soundPreferenceVersion:1,volume:80,soundBoard:'86',haptic:true};
 }
 export function normalizeProfile(value,defaults){

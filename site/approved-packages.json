@@ -60,6 +60,18 @@
       "permission": "GETS.DOC: free redistribution, include original documentation; notification appreciated.",
       "audioRights": "1990 release: executable and manual only; no music files or music credits identified in the release documentation.",
       "source": "https://tansubeya.x0.to/bio100/GETS.LZH"
+    },
+    {
+      "id": "ching",
+      "title": "青海",
+      "type": "archive",
+      "path": "approved/CHING25.LZH",
+      "size": 129496,
+      "sha256": "88e1ce25ea7d743ee787044450d7dfb5e092d174225edd2bdb3e4460d85b4264",
+      "command": "START.BAT",
+      "permission": "README.DOC and UPMESS.DOC explicitly allow redistribution, modification and sale without author approval; MOUSE.DOC explicitly allows redistribution of ZUMI.COM. Original archive provided by user, unchanged.",
+      "audioRights": "README.DOC documents sound effects (nosound) and identifies all DAT files as graphics; no separate music assets or music credits identified in supplied archive.",
+      "source": "https://www.vector.co.jp/soft/dl/dos/game/se001370.html"
     }
   ]
 }

@@ -1,18 +1,18 @@
-import {validateAutoManifest,fetchAutoFile} from './auto-library.js?v=0.1.23';
-import {parseFile} from './import-file.js?v=0.1.23';
+import {validateAutoManifest,fetchAutoFile} from './auto-library.js?v=0.1.24';
+import {parseFile} from './import-file.js?v=0.1.24';
 import {makeFat12} from './fat.js';
 import {lateral,direction} from './input.js';
 import {bundled} from './bundled.js';
 import {TWO_HD} from './disk-import.js';
 const $=id=>document.getElementById(id);
 const status=(s,play=false)=>$(play?'play-status':'global-status').textContent=s;
-import {names,recognize,isUtility} from './game-catalog.js?v=0.1.23';
-import {takeSharedFiles,validateFiles} from './share-inbox.js?v=0.1.23';
-import {nativeText} from './text-keyboard.js?v=0.1.23';
-import {defaultProfile,normalizeProfile,mouseDelta} from './control-profile.js?v=0.1.23';
-import {playableCatalog} from './catalog-view.js?v=0.1.23';
-import {initialZoom,constrainZoom,gestureZoom} from './screen-zoom.js?v=0.1.23';
-import {guestCell} from './cursor-tap.js?v=0.1.23';
+import {names,recognize,isUtility} from './game-catalog.js?v=0.1.24';
+import {takeSharedFiles,validateFiles} from './share-inbox.js?v=0.1.24';
+import {nativeText} from './text-keyboard.js?v=0.1.24';
+import {defaultProfile,normalizeProfile,mouseDelta} from './control-profile.js?v=0.1.24';
+import {playableCatalog} from './catalog-view.js?v=0.1.24';
+import {initialZoom,constrainZoom,gestureZoom} from './screen-zoom.js?v=0.1.24';
+import {guestCell} from './cursor-tap.js?v=0.1.24';
 const canvas=$('screen'),ctx=canvas.getContext('2d',{alpha:false});
 let worker=null,playing=false,demo=false,current=null,boot=null,db=null,raf=0,epoch=0,ready=false,download=null,watchdog=0;
 let fileBusy=false,builtinBoot=null,saveTimer=0;
@@ -347,7 +347,7 @@ function setFunctionKeys(enabled){releaseAll();$('function-keys').hidden=!enable
 $('function-toggle').onclick=()=>{setFunctionKeys($('function-keys').hidden);showSettings(false)};
 function startWorker(item){
  stopWorker();releaseAll();current=item;ready=false;$('save-disk').hidden=!items.has(item.id);status('起動中…',true);
- const w=new Worker(new URL('./player-worker.js?v=0.1.23',import.meta.url),{type:'module'});worker=w;
+ const w=new Worker(new URL('./player-worker.js?v=0.1.24',import.meta.url),{type:'module'});worker=w;
  let lastMessage=performance.now();
  const check=()=>{if(worker!==w)return;if(performance.now()-lastMessage>12000&&!document.hidden){status('応答がありません。再起動または強制終了できます。',true)}watchdog=setTimeout(check,4000)};
  watchdog=setTimeout(check,4000);
@@ -470,8 +470,8 @@ async function refresh(){
 }
 async function initAutoLibrary(){
  await Promise.all([
-  (async()=>{try{const reply=await fetch('./auto-library.json?v=0.1.23');if(reply.ok)autoEntries=validateAutoManifest(await reply.json())}catch{}})(),
-  (async()=>{try{const reply=await fetch('./bundled/boot-status.json?v=0.1.23');if(reply.ok)bootResults=await reply.json()}catch{}})()
+  (async()=>{try{const reply=await fetch('./auto-library.json?v=0.1.24');if(reply.ok)autoEntries=validateAutoManifest(await reply.json())}catch{}})(),
+  (async()=>{try{const reply=await fetch('./bundled/boot-status.json?v=0.1.24');if(reply.ok)bootResults=await reply.json()}catch{}})()
  ]);
  renderCatalog();runAutoLibrary();
 }
@@ -540,7 +540,7 @@ async function launch(item,entry=null){
  }finally{if(token===epoch){launching=false;download=null}}
 }
 // Browser installation is handled by the browser, not an extra library action.
-if('serviceWorker' in navigator)navigator.serviceWorker.register('./sw.js?v=0.1.23',{type:'module'}).catch(()=>{});
+if('serviceWorker' in navigator)navigator.serviceWorker.register('./sw.js?v=0.1.24',{type:'module'}).catch(()=>{});
 refresh().then(async()=>{
  $('catalog-loading').hidden=true;$('open').disabled=false;
  const url=new URL(location.href),token=url.searchParams.get('shared'),err=url.searchParams.get('shareError');

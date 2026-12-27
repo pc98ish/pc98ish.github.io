@@ -22,6 +22,7 @@ test('known archive names match exact versions, case and download duplicates',()
  assert.equal(new Set(catalog.map(g=>g.id)).size,catalog.length);
 });
 test('only known executable or sole executable auto-selected',()=>{
+ assert.equal(chooseCommand(['START.BAT','START200.BAT','T.EXE','ZUMI.COM'],'ching'),'START.BAT');
  assert.equal(chooseCommand(['SETUP.EXE','DEPTH.EXE'],'superdepth'),'DEPTH.EXE');
  assert.equal(chooseCommand(['TW1.BAT','TWOPN.EXE','TWINS.EXE'],'twins'),'TW1.BAT');
  assert.equal(chooseCommand(['A.EXE','B.EXE'],'superdepth'),null);
