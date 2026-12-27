@@ -4,7 +4,7 @@ Smartphone-friendly PC-98 freeware player. Independent project; not affiliated w
 
 ## Preview 0.1.29
 
-- Separate catalog editing dialog for manually registered disks with explicit confirmation before deletion of a disk and its saved data. Default packages are shown again after local registration is removed. Other titles and profiles are unchanged.
+- Separate catalog editing dialog for new file registration and manually registered disks with explicit confirmation before deletion of a disk and its saved data. Default packages are shown again after local registration is removed. Other titles and profiles are unchanged.
 - Refresh catalog and thumbnail manifests on network access even if the application version is unchanged, with offline fallback.
 
 ## Preview 0.1.28

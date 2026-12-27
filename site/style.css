@@ -209,3 +209,5 @@ body:not(.playing) main{padding-top:12px}
 .registration-row{display:flex;align-items:center;gap:10px;justify-content:space-between;padding:10px;border:1px solid var(--line);border-radius:8px;background:#fff}
 .registration-row>div{min-width:0;overflow-wrap:anywhere;display:grid;gap:2px}
 .registration-row .registration-remove{flex:none;padding:7px 9px;min-height:40px;font-size:13px;color:#9a3d26;border-color:#d6b3a7}
+
+#registration-dialog .register-action{margin:10px 0 14px}

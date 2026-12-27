@@ -531,7 +531,7 @@ async function initAutoLibrary(){
  renderCatalog();$('edit-library').disabled=false;if($('registration-dialog').open)renderRegistrationEditor();runAutoLibrary();
 }
 $('open').onclick=()=>{if(fileBusy||launching||playing)return;const f=$('register-file');f.value='';f.click()};
-$('register-file').onchange=e=>{const files=Array.from(e.target.files);e.target.value='';importGames(files)};
+$('register-file').onchange=e=>{const files=Array.from(e.target.files);e.target.value='';if(files.length&&$('registration-dialog').open)$('registration-dialog').close();importGames(files)};
 async function importGames(files){
  if(!files.length||fileBusy||launching||playing)return;
  fileBusy=true;$('open').disabled=true;
@@ -556,7 +556,7 @@ async function importGames(files){
  else runAutoLibrary();
 }
 window.addEventListener('dragover',e=>{if(!playing&&e.dataTransfer?.types?.includes('Files'))e.preventDefault()});
-window.addEventListener('drop',e=>{if(!playing&&e.dataTransfer?.files.length){e.preventDefault();if(!$('archive-dialog').open)importGames(Array.from(e.dataTransfer.files))}});
+window.addEventListener('drop',e=>{if(!playing&&e.dataTransfer?.files.length){e.preventDefault();if(!$('archive-dialog').open){if($('registration-dialog').open)$('registration-dialog').close();importGames(Array.from(e.dataTransfer.files))}}});
 let launching=false;
 async function loadBundled(id){
  if(launching||fileBusy||playing)return;
