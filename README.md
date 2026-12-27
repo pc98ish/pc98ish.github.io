@@ -2,9 +2,10 @@
 
 Smartphone-friendly PC-98 freeware player. Independent project; not affiliated with NEC or Bio_100%.
 
-## Preview 0.1.10
+## Preview 0.1.11
 
-- Text-entry mode for BASIC, FreeDOS, ELKS and known utilities: portrait-first with a full touch QWERTY keyboard (ASCII/JIS mapping, BASIC symbols, Ctrl, function and navigation keys). The explicit portrait/landscape button changes mode and requests orientation lock while fullscreen; unsupported browsers remain usable in their current orientation without sensor-triggered mode changes. Games retain their landscape controls.
+- Per-software control profiles: choose portrait/landscape independently of gamepad, QWERTY, mouse/touchpad or screen-only mode. Local preferences persist by program ID; optional screen mouse support, click-on-tap and sensitivity. A short mouse press is held for at least three guest frames; the guest may require its own mouse driver.
+- Text-entry mode for BASIC, FreeDOS, ELKS and known utilities: portrait-first with a full touch QWERTY keyboard (ASCII/JIS mapping, BASIC symbols, Ctrl, function and navigation keys). The explicit portrait/landscape button changes orientation independently from the input layout and requests orientation lock while fullscreen; unsupported browsers remain usable in their current orientation without sensor-triggered mode changes. Games retain their landscape controls.
 - Games first: Bio_100% and related titles precede DOS utilities and OS tools. Seven utility entries include FD, FILMTN, VX, FTRAN, LHMTN, WD and AISOKU. Utility binaries are user-import only. Optional F1–F10 and editing keys do not change the primary game controls.
 - Catalog of 19 historical PC-98 games (metadata and distribution/rights information only). Recognizes known archive names; selects a known or sole executable, and opens one imported game immediately. Multiple files are registered in a batch.
 - Installable PWA with Android Chrome file share target; the service worker hands files to the app via local IndexedDB without sending them to a server. Desktop drag-and-drop and the file picker remain available. Android sharing still needs device testing.

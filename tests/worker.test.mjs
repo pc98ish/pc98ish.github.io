@@ -12,7 +12,7 @@ test('guest frames, input and forced termination are isolated from host',async()
  try{
   await mkdir(join(dir,'engine/dist'),{recursive:true});
   await writeFile(join(dir,'package.json'),'{"type":"module"}');
-  for(const file of ['player-worker.js','bundled.js','text-keyboard.js'])await copyFile(join(source,file),join(dir,file));
+  for(const file of ['player-worker.js','bundled.js','text-keyboard.js','control-profile.js'])await copyFile(join(source,file),join(dir,file));
   await writeFile(join(dir,'engine/dist/index.js'),`
    export const DOM_CODE_MAP={ArrowLeft:1,KeyZ:2,Enter:28};
    export const strokeForChar=ch=>ch==='A'?{code:29,shift:true}:undefined;
@@ -21,6 +21,8 @@ test('guest frames, input and forced termination are isolated from host',async()
     frames=0;isPowered=true;screenVersion=0;sampleRate=44100;
     insertDisk(){}reset(){}releaseAllKeys(){} keyUp(){} typeText(){} readDisk(){return new Uint8Array([42])}
     pressKey(code,opts){postMessage({type:'typed',code,opts})}
+    mouseMove(dx,dy){postMessage({type:'mouse-move',dx,dy})}
+    mouseButtons(left,right){postMessage({type:'mouse-buttons',left,right})}
     keyDown(k){if(k===2){postMessage({type:'frozen'});while(true){}}}
     runFrames(n){this.frames+=n;this.screenVersion++}
     screen(){return {width:2,height:2,version:this.screenVersion,rgba:new Uint8ClampedArray(16)}}
@@ -38,6 +40,11 @@ test('guest frames, input and forced termination are isolated from host',async()
   next=waitFor('disk-saved');w.postMessage({type:'saveDisk'});assert.deepEqual((await next).bytes,new Uint8Array([42]));
   next=waitFor('typed');w.postMessage({type:'tap',char:'A'});assert.deepEqual(await next,{type:'typed',code:29,opts:{shift:true,ctrl:false}});
   next=waitFor('typed');w.postMessage({type:'tap',code:'Enter'});assert.deepEqual(await next,{type:'typed',code:28,opts:{shift:false,ctrl:false}});
+  next=waitFor('mouse-move');w.postMessage({type:'mouseMove',dx:9,dy:-3});assert.deepEqual(await next,{type:'mouse-move',dx:9,dy:-3});
+  next=waitFor('mouse-buttons');w.postMessage({type:'mouseButtons',buttons:2});assert.deepEqual(await next,{type:'mouse-buttons',left:false,right:true});
+  next=waitFor('mouse-buttons');w.postMessage({type:'mouseButtons',buttons:0});assert.deepEqual(await next,{type:'mouse-buttons',left:false,right:false});
+  next=waitFor('mouse-buttons');w.postMessage({type:'mouseTap',button:1});assert.deepEqual(await next,{type:'mouse-buttons',left:true,right:false});
+  next=waitFor('mouse-buttons');assert.deepEqual(await next,{type:'mouse-buttons',left:false,right:false});
   next=waitFor('frozen');w.postMessage({type:'key',key:'KeyZ',on:true});await next;
   const code=await w.terminate();assert.equal(typeof code,'number');w=null;
  }finally{if(w)await w.terminate();await rm(dir,{recursive:true,force:true})}

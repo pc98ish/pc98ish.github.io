@@ -124,3 +124,36 @@ body.playing main{padding:0;max-width:none}
  .text-key-row button{font-size:clamp(10px,3.8dvh,20px)}
  .fkey-row button,.text-key-row button.text-mod,.text-key-row .text-enter,.text-key-row .text-space{font-size:clamp(9px,2.8dvh,14px)}
 }
+
+/* Orientation and input layout are independently selected per software. */
+.options{display:grid;gap:7px;width:min(380px,calc(100% - 12px));max-width:none;max-height:calc(100dvh - 52px);overflow:auto;overscroll-behavior:contain}
+.settings-heading{display:flex;justify-content:space-between;align-items:center}
+.options>label{display:flex;align-items:center;gap:8px;justify-content:space-between;font-size:13px}
+.options>label:has(input[type=checkbox]){justify-content:flex-start}
+.options input[type=checkbox]{width:19px;height:19px;accent-color:#8abde8}
+.options select{min-width:145px;max-width:70%;font:inherit;padding:5px;color:#fff;background:#354559;border:1px solid #75859b;border-radius:6px}
+.options input[type=range]{width:115px;accent-color:#8abde8}
+.settings-actions{display:flex;gap:5px;flex-wrap:wrap;align-items:center}
+.player.screen-mode .dpad,.player.screen-mode .right-controls,.player.mouse-mode .dpad,.player.mouse-mode .right-controls{display:none!important}
+.player.screen-mode .play-area,.player.mouse-mode .play-area{display:flex;min-height:0}
+.player.screen-mode .screen-wrap,.player.mouse-mode .screen-wrap{flex:1;min-width:0;min-height:0;width:100%;height:100%}
+.player.screen-mode #reset,.player.mouse-mode #reset{display:none}
+.player.mouse-mode{display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr) minmax(0,.7fr) auto}
+.player.mouse-mode .player-head{grid-column:1;grid-row:1}
+.player.mouse-mode .play-area{grid-column:1;grid-row:2}
+.player.mouse-mode .mouse-controls{grid-column:1;grid-row:3}
+.player.mouse-mode #play-status{grid-column:1;grid-row:4}
+.mouse-controls{min-width:0;min-height:0;display:grid;grid-template-rows:minmax(0,1fr) minmax(48px,.22fr);gap:5px;padding:6px;background:#172133;touch-action:none;user-select:none}
+.mouse-pad{display:grid;place-items:center;border:1px solid #667e99;border-radius:10px;background:#2c3e54;color:#b1c4da;touch-action:none;cursor:crosshair}
+.mouse-pad span{pointer-events:none;font-size:13px}
+.mouse-buttons{display:grid;grid-template-columns:1fr 1fr;gap:5px;min-height:0}
+.mouse-buttons button{padding:0;touch-action:none}
+.mouse-buttons button.active{background:#e4bf75;color:#192330}
+.screen-mouse canvas{cursor:crosshair}
+@media(orientation:landscape){
+ .player.mouse-mode{grid-template-columns:minmax(0,1.8fr) minmax(0,1fr);grid-template-rows:auto minmax(0,1fr) auto}
+ .player.mouse-mode .player-head{grid-column:1/-1;grid-row:1}
+ .player.mouse-mode .play-area{grid-column:1;grid-row:2}
+ .player.mouse-mode .mouse-controls{grid-column:2;grid-row:2}
+ .player.mouse-mode #play-status{grid-column:1/-1;grid-row:3}
+}

@@ -1,12 +1,15 @@
 // All guest execution lives here; terminating this Worker never calls into a frozen guest.
 import {startupCommand} from './bundled.js';
-import {keyboardTap} from './text-keyboard.js?v=0.1.10';
+import {keyboardTap} from './text-keyboard.js?v=0.1.11';
+import {MouseButtons} from './control-profile.js?v=0.1.11';
+const mouse=new MouseButtons();let lastMouse=0;
+function applyMouse(mask){if(pc&&mask!==lastMouse){lastMouse=mask;pc.mouseButtons(!!(mask&1),!!(mask&2))}}
 let pc,core,current,timer,last=0,debt=0,lastVersion=-1,visible=true,audioEnabled=false,screenReady=true,heartbeat=0;
 const held=new Map(),pending=new Map();
 const fallback={ArrowUp:0x3a,ArrowLeft:0x3b,ArrowRight:0x3c,ArrowDown:0x3d,Space:0x34,Enter:0x1c,Escape:0x00,KeyZ:0x29,KeyX:0x2a,KeyC:0x2b};
 const send=(type,extra={})=>postMessage({type,...extra});
 function scan(k){const mapped=current?.keys?.[k]??k;return core?.DOM_CODE_MAP[mapped]??fallback[mapped]}
-function releaseAll(){held.clear();pending.clear();pc?.releaseAllKeys()}
+function releaseAll(){held.clear();pending.clear();pc?.releaseAllKeys();applyMouse(mouse.reset())}
 function key(k,on){const code=scan(k);if(!pc||code===undefined)return;
  if(on){if(held.has(k))return;pending.delete(k);held.set(k,pc.frames);pc.keyDown(code)}
  else if(held.has(k)){const f=held.get(k);held.delete(k);if(pc.frames-f<3)pending.set(k,f+3);else pc.keyUp(code)}
@@ -20,7 +23,7 @@ function tick(){
   const n=Math.min(4,Math.floor(debt/17.7));
   if(n>0){debt-=n*17.7;
    for(const [k,f] of pending){if(pc.frames>=f&&!held.has(k)){pc.keyUp(scan(k));pending.delete(k)}}
-   pc.runFrames(n);
+   applyMouse(mouse.output(pc.frames));pc.runFrames(n);applyMouse(mouse.output(pc.frames));
    if(screenReady&&pc.screenVersion!==lastVersion){const s=pc.screen(),rgba=s.rgba;lastVersion=s.version;screenReady=false;postMessage({type:'screen',width:s.width,height:s.height,rgba},[rgba.buffer])}
    const samples=pc.drainAudio();if(audioEnabled&&samples.length){postMessage({type:'audio',samples,sampleRate:pc.sampleRate},[samples.buffer])}
    if(current?.startup&&!current.startupDone&&pc.frames%30<n&&pc.frames>=(current.startupAfter||0)){
@@ -47,6 +50,12 @@ self.onmessage=async({data:m})=>{try{
    if(bytes.length!==current.bytes.length)throw Error('ディスクのサイズが変わりました');
    postMessage({type:'disk-saved',bytes},[bytes.buffer]);
   }catch(e){send('disk-save-error',{message:e.message})}
+ }else if(m.type==='mouseMove'){
+  if(pc&&Number.isFinite(m.dx)&&Number.isFinite(m.dy))pc.mouseMove(Math.max(-4096,Math.min(4096,Math.trunc(m.dx))),Math.max(-4096,Math.min(4096,Math.trunc(m.dy))));
+ }else if(m.type==='mouseButtons'){
+  if(pc)applyMouse(mouse.set(Number(m.buttons)||0,pc.frames));
+ }else if(m.type==='mouseTap'){
+  if(pc)applyMouse(mouse.tap(m.button,pc.frames));
  }else if(m.type==='tap'){
   if(!pc||!core)return;
   const stroke=keyboardTap(m,core);if(stroke)pc.pressKey(stroke.code,{shift:stroke.shift,ctrl:stroke.ctrl});

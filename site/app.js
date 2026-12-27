@@ -7,7 +7,8 @@ const $=id=>document.getElementById(id);
 const status=(s,play=false)=>$(play?'play-status':'global-status').textContent=s;
 import {allCatalog,names,recognize,chooseCommand,flatNames,isUtility} from './game-catalog.js?v=0.1.9';
 import {takeSharedFiles,validateFiles} from './share-inbox.js';
-import {keyboardRows,preferTextMode} from './text-keyboard.js?v=0.1.10';
+import {keyboardRows} from './text-keyboard.js?v=0.1.11';
+import {defaultProfile,normalizeProfile,mouseDelta} from './control-profile.js?v=0.1.11';
 for(const g of allCatalog){
  const a=document.createElement('article');a.className='card';a.id=g.id;
  const h=document.createElement('h2');h.textContent=g.title;
@@ -23,6 +24,8 @@ const canvas=$('screen'),ctx=canvas.getContext('2d',{alpha:false});
 let worker=null,playing=false,demo=false,current=null,importName='',boot=null,db=null,raf=0,epoch=0,ready=false,download=null,watchdog=0;
 let pendingGame=null,setupGame='',fileBusy=false,bootBusy=false,builtinBoot=null,saveTimer=0;
 let textMode=false,keyboardState={lower:false,symbols:false,ctrl:false};
+let profileId='demo',profile=defaultProfile('demo');const profiles=new Map();
+const mousePointers=new Map(),mouseHeld=new Map();
 let tilt=false,zero=null,filtered=0,tiltDir=0,angle=null,threshold=10,demoX=320,demoY=200;
 let audio=null,audioAt=0,audioOn=false;const held=new Map(),active=new Map();
 const send=(type,data={})=>worker?.postMessage({type,...data});
@@ -57,20 +60,84 @@ function renderTextKeys(){
   $('text-keyboard').append(r);
  }
 }
+function loadProfile(id){
+ const defaults=defaultProfile(id,isUtility(id));let saved=profiles.get(id);
+ if(!saved)try{saved=JSON.parse(localStorage.getItem('pc98ish-controls:'+id))}catch{}
+ return normalizeProfile(saved,defaults);
+}
+function saveProfile(){
+ profiles.set(profileId,{...profile});try{localStorage.setItem('pc98ish-controls:'+profileId,JSON.stringify(profile))}catch{}
+}
 async function lockSelectedOrientation(){
  if(!document.fullscreenElement||!screen.orientation?.lock)return;
- try{screen.orientation.unlock?.();await screen.orientation.lock(textMode?'portrait':'landscape')}catch{}
+ try{screen.orientation.unlock?.();await screen.orientation.lock(profile.orientation)}catch{}
 }
-function setTextMode(enabled,lock=true){
- textMode=!!enabled;releaseAll();if(textMode)setTiltState(false);setFunctionKeys(false);
- $('player').classList.toggle('text-mode',textMode);
- $('text-keyboard').hidden=!textMode;$('text-options-toggle').hidden=!textMode;$('text-reset').hidden=!textMode;
- $('mode-switch').textContent=textMode?'横画面':'縦画面';$('function-toggle').hidden=textMode;$('tilt').hidden=textMode;$('zero').hidden=textMode;$('sensitivity').parentElement.hidden=textMode;
- $('options').hidden=true;$('options-toggle').setAttribute('aria-expanded','false');$('text-options-toggle').setAttribute('aria-expanded','false');
- keyboardState={lower:false,symbols:false,ctrl:false};if(textMode)renderTextKeys();
+function syncSettings(){
+ $('orientation-select').value=profile.orientation;$('controls-select').value=profile.controls;
+ $('screen-mouse').checked=profile.screenMouse||profile.controls==='mouse';$('screen-mouse').disabled=profile.controls==='mouse';
+ $('mouse-speed').value=profile.mouseSpeed;$('mouse-speed-value').textContent=profile.mouseSpeed.toFixed(2).replace(/0+$/,'').replace(/\.$/,'');$('tap-click').checked=profile.tapClick;
+ $('mode-switch').textContent=profile.orientation==='portrait'?'横画面':'縦画面';
+}
+function showSettings(open){
+ $('options').hidden=!open;for(const id of ['options-toggle','text-options-toggle'])$(id).setAttribute('aria-expanded',String(open));
+}
+function applyProfile({close=true,lock=false}={}){
+ releaseAll();textMode=profile.controls==='keyboard';const game=profile.controls==='game',mouse=profile.controls==='mouse',screenOnly=profile.controls==='screen';
+ if(!game)setTiltState(false);setFunctionKeys(false);
+ const p=$('player');p.classList.toggle('text-mode',textMode);p.classList.toggle('mouse-mode',mouse);p.classList.toggle('screen-mode',screenOnly);p.classList.toggle('screen-mouse',mouse||profile.screenMouse);
+ $('text-keyboard').hidden=!textMode;$('mouse-controls').hidden=!mouse;$('text-options-toggle').hidden=game;$('text-reset').hidden=game;
+ $('function-toggle').hidden=!game;$('tilt').hidden=!game;$('zero').hidden=!game;$('sensitivity').parentElement.hidden=!game;
+ if(close)showSettings(false);
+ keyboardState={lower:false,symbols:false,ctrl:false};if(textMode)renderTextKeys();syncSettings();
  if(lock)lockSelectedOrientation();
 }
-function releaseAll(){active.clear();held.clear();send('release');document.querySelectorAll('[data-key]').forEach(b=>b.classList.remove('active'));tiltDir=0}
+function changeProfile(patch,opts={}){
+ profile=normalizeProfile({...profile,...patch},defaultProfile(profileId,isUtility(profileId)));saveProfile();applyProfile(opts);
+}
+function mouseMask(){let mask=0;for(const value of mouseHeld.values())mask|=value;send('mouseButtons',{buttons:mask});document.querySelectorAll('[data-mouse-button]').forEach(b=>b.classList.toggle('active',!!(mask&Number(b.dataset.mouseButton))))}
+function clearMouse(){mousePointers.clear();mouseHeld.clear();document.querySelectorAll('[data-mouse-button]').forEach(b=>b.classList.remove('active'))}
+function releaseAll(){active.clear();held.clear();clearMouse();send('release');document.querySelectorAll('[data-key]').forEach(b=>b.classList.remove('active'));tiltDir=0}
+function mouseEnabled(el){return playing&&ready&&worker&&(el===canvas?(profile.screenMouse||profile.controls==='mouse'):profile.controls==='mouse')}
+function bindMouseSurface(el){
+ const enabled=()=>mouseEnabled(el);
+ el.addEventListener('contextmenu',e=>{if(enabled())e.preventDefault()});
+ el.addEventListener('pointerdown',e=>{
+  if(!enabled())return;
+  if(e.pointerType==='touch'&&[...mousePointers.values()].some(v=>v.touch))return;
+  e.preventDefault();el.setPointerCapture(e.pointerId);
+  const touch=e.pointerType==='touch';
+  mousePointers.set(e.pointerId,{x:e.clientX,y:e.clientY,startX:e.clientX,startY:e.clientY,time:performance.now(),moved:false,touch,carry:{x:0,y:0}});
+  if(!touch){mouseHeld.set('pointer:'+e.pointerId,e.buttons&3);mouseMask()}
+ });
+ el.addEventListener('pointermove',e=>{
+  if(!enabled())return;
+  let p=mousePointers.get(e.pointerId);
+  if(!p){
+   if(e.pointerType==='touch')return;
+   p={x:e.clientX,y:e.clientY,touch:false,carry:{x:0,y:0}};mousePointers.set(e.pointerId,p);return;
+  }
+  e.preventDefault();const dx=e.clientX-p.x,dy=e.clientY-p.y;p.x=e.clientX;p.y=e.clientY;
+  if(p.touch&&Math.hypot(p.x-p.startX,p.y-p.startY)>8)p.moved=true;
+  const rect=el.getBoundingClientRect(),scale=el===canvas?Math.max(canvas.width/Math.max(1,rect.width),canvas.height/Math.max(1,rect.height)):1;
+  const m=mouseDelta(dx,dy,profile.mouseSpeed*scale,p.carry);p.carry=m.carry;
+  if(m.dx||m.dy)send('mouseMove',{dx:m.dx,dy:m.dy});
+  if(!p.touch){const mask=e.buttons&3;const id='pointer:'+e.pointerId;if((mouseHeld.get(id)||0)!==mask){if(mask)mouseHeld.set(id,mask);else mouseHeld.delete(id);mouseMask()}}
+ });
+ function end(e,click){
+  const p=mousePointers.get(e.pointerId);if(!p)return;
+  mousePointers.delete(e.pointerId);mouseHeld.delete('pointer:'+e.pointerId);mouseMask();
+  if(click&&p.touch&&!p.moved&&performance.now()-p.time<350&&profile.tapClick&&enabled())send('mouseTap',{button:1});
+ }
+ el.addEventListener('pointerup',e=>end(e,true));el.addEventListener('pointercancel',e=>end(e,false));el.addEventListener('lostpointercapture',e=>end(e,false));
+ el.addEventListener('pointerleave',e=>{if(!el.hasPointerCapture(e.pointerId))end(e,false)});
+}
+bindMouseSurface(canvas);bindMouseSurface($('mouse-pad'));
+for(const b of document.querySelectorAll('[data-mouse-button]')){
+ b.addEventListener('pointerdown',e=>{if(!playing||!ready)return;e.preventDefault();b.setPointerCapture(e.pointerId);mouseHeld.set('button:'+e.pointerId,Number(b.dataset.mouseButton));mouseMask()});
+ for(const ev of ['pointerup','pointercancel','lostpointercapture'])b.addEventListener(ev,e=>{if(mouseHeld.delete('button:'+e.pointerId))mouseMask()});
+ b.addEventListener('click',e=>{if(e.detail===0&&playing&&ready)send('mouseTap',{button:Number(b.dataset.mouseButton)})});
+ b.addEventListener('contextmenu',e=>e.preventDefault());
+}
 function releaseTilt(){setKey('tilt-left','ArrowLeft',false);setKey('tilt-right','ArrowRight',false);tiltDir=0}
 function setTiltState(v){tilt=v;releaseTilt();zero=null;filtered=0;$('tilt').textContent='傾斜操作 '+(v?'ON':'OFF');$('tilt').setAttribute('aria-pressed',String(v))}
 let sensorSeen=0;
@@ -134,9 +201,9 @@ function drawDemo(){canvas.width=640;canvas.height=400;ctx.fillStyle='#0c1422';c
 }
 function tick(){if(!playing)return;raf=requestAnimationFrame(tick);if(document.hidden)return;if(tilt&&sensorSeen&&performance.now()-sensorSeen>1000)releaseTilt();if(demo)drawDemo()}
 function stopWorker(){clearTimeout(saveTimer);$('save-disk').disabled=true;clearTimeout(watchdog);worker?.terminate();worker=null;ready=false}
-function showPlayer(title,isDemo=false,asText=false){
+function showPlayer(title,isDemo=false,id='demo'){
  playing=true;demo=isDemo;document.body.classList.add('playing');$('library').hidden=true;$('player').hidden=false;$('game-title').textContent=title;$('overlay').hidden=!isDemo;$('reset').disabled=isDemo;
- $('options').hidden=true;$('options-toggle').setAttribute('aria-expanded','false');setTextMode(asText,false);$('save-disk').hidden=true;
+ profileId=id;profile=loadProfile(id);applyProfile();$('save-disk').hidden=true;
  canvas.width=640;canvas.height=400;ctx.fillStyle='#000';ctx.fillRect(0,0,640,400);
  cancelAnimationFrame(raf);raf=requestAnimationFrame(tick);
 }
@@ -149,10 +216,10 @@ function closePlayer(){
  document.body.classList.remove('playing');$('player').hidden=true;$('library').hidden=false;current=null;demo=false;refresh()
 }
 function setFunctionKeys(enabled){releaseAll();$('function-keys').hidden=!enabled;$('function-toggle').setAttribute('aria-pressed',String(enabled));$('function-toggle').textContent='補助キー '+(enabled?'ON':'OFF')}
-$('function-toggle').onclick=()=>{setFunctionKeys($('function-keys').hidden);$('options').hidden=true;$('options-toggle').setAttribute('aria-expanded','false')};
+$('function-toggle').onclick=()=>{setFunctionKeys($('function-keys').hidden);showSettings(false)};
 function startWorker(item){
  stopWorker();releaseAll();current=item;ready=false;$('save-disk').hidden=!items.has(item.id);status('起動中…',true);
- const w=new Worker(new URL('./player-worker.js?v=0.1.10',import.meta.url),{type:'module'});worker=w;
+ const w=new Worker(new URL('./player-worker.js?v=0.1.11',import.meta.url),{type:'module'});worker=w;
  let lastMessage=performance.now();
  const check=()=>{if(worker!==w)return;if(performance.now()-lastMessage>12000&&!document.hidden){status('応答がありません。再起動または強制終了できます。',true)}watchdog=setTimeout(check,4000)};
  watchdog=setTimeout(check,4000);
@@ -179,13 +246,19 @@ $('save-disk').onclick=()=>{
 };
 $('back').onclick=closePlayer;$('force').onclick=closePlayer;
 $('demo').onclick=()=>{stopWorker();releaseAll();demoX=320;demoY=200;showPlayer('操作確認',true);enterFullscreen();status('方向キーで四角を動かす操作確認',true)};
-$('reset').onclick=()=>{if(current){audio?.suspend().catch(()=>{});audioOn=false;$('sound').textContent='音声 OFF';showPlayer(current.title,false,textMode);startWorker(current)}};
+$('reset').onclick=()=>{if(current){audio?.suspend().catch(()=>{});audioOn=false;$('sound').textContent='音声 OFF';showPlayer(current.title,false,current.id);startWorker(current)}};
 $('full').onclick=()=>{if(document.fullscreenElement)document.exitFullscreen().catch(()=>{});else enterFullscreen()};
 document.addEventListener('fullscreenchange',()=>{$('full').textContent=document.fullscreenElement?'全画面解除':'全画面'});
-function toggleOptions(){$('text-reset').disabled=$('reset').disabled;const v=$('options').hidden;$('options').hidden=!v;$('options-toggle').setAttribute('aria-expanded',String(v));$('text-options-toggle').setAttribute('aria-expanded',String(v))}
-$('options-toggle').onclick=toggleOptions;$('text-options-toggle').onclick=toggleOptions;
-$('mode-switch').onclick=()=>{setTextMode(!textMode,false);enterFullscreen()};
-$('keyboard').onclick=()=>{setTextMode(true,false);enterFullscreen()};
+function toggleOptions(){$('text-reset').disabled=$('reset').disabled;showSettings($('options').hidden)}
+$('options-toggle').onclick=toggleOptions;$('text-options-toggle').onclick=toggleOptions;$('options-close').onclick=()=>showSettings(false);
+$('mode-switch').onclick=()=>{releaseAll();profile.orientation=profile.orientation==='portrait'?'landscape':'portrait';saveProfile();syncSettings();enterFullscreen()};
+$('keyboard').onclick=()=>changeProfile({controls:'keyboard'});
+$('orientation-select').onchange=e=>{releaseAll();profile.orientation=e.target.value;saveProfile();syncSettings();enterFullscreen()};
+$('controls-select').onchange=e=>changeProfile({controls:e.target.value},{close:false});
+$('screen-mouse').onchange=e=>changeProfile({screenMouse:e.target.checked},{close:false});
+$('mouse-speed').oninput=e=>{profile.mouseSpeed=Number(e.target.value);saveProfile();syncSettings()};
+$('tap-click').onchange=e=>{profile.tapClick=e.target.checked;saveProfile();syncSettings()};
+$('profile-defaults').onclick=()=>{profile=defaultProfile(profileId,isUtility(profileId));saveProfile();applyProfile({close:false,lock:true})};
 $('text-reset').onclick=()=>{$('reset').click()};
 async function getDB(){if(db)return db;db=await new Promise((res,rej)=>{let q=indexedDB.open('pc98ish-v1',1);q.onupgradeneeded=()=>q.result.createObjectStore('files',{keyPath:'id'});q.onsuccess=()=>res(q.result);q.onerror=()=>rej(q.error)});return db}
 async function dbOp(mode,method,...arg){const d=await getDB();return new Promise((res,rej)=>{const t=d.transaction('files',mode),q=t.objectStore('files')[method](...arg);t.oncomplete=()=>res(q.result);t.onerror=()=>rej(t.error);t.onabort=()=>rej(t.error)})}
@@ -286,7 +359,7 @@ async function loadBundled(id){
  if(launching||fileBusy||bootBusy)return;
  const app=bundled[id];if(!app)return;fileBusy=true;
  const token=++epoch;download=new AbortController();const signal=download.signal;
- showPlayer(app.title,false,preferTextMode(id));$('reset').disabled=true;enterFullscreen();status('起動ファイルを読み込んでいます…',true);
+ showPlayer(app.title,false,id);$('reset').disabled=true;enterFullscreen();status('起動ファイルを読み込んでいます…',true);
  try{
   const response=await fetch('./bundled/'+app.disk,{signal});if(!response.ok)throw Error('起動データがありません');
   const bytes=new Uint8Array(await response.arrayBuffer());if(bytes.length!==1261568)throw Error('起動データのサイズが正しくありません');
@@ -299,7 +372,7 @@ for(const b of document.querySelectorAll('[data-bundled]'))b.onclick=()=>loadBun
 async function launch(item){
  if(launching)return;launching=true;const token=++epoch;
  try{
-  showPlayer(item.title,false,preferTextMode(item.id,isUtility(item.id)));enterFullscreen();
+  showPlayer(item.title,false,item.id);enterFullscreen();
   if(item.archive&&!boot&&!builtinBoot){
    $('reset').disabled=true;status('内蔵FreeDOSを読み込んでいます…',true);
    download=new AbortController();
@@ -320,7 +393,7 @@ let installPrompt=null;
 window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();installPrompt=e;$('install').hidden=false});
 $('install').onclick=async()=>{const p=installPrompt;if(!p)return;installPrompt=null;$('install').hidden=true;await p.prompt()};
 window.addEventListener('appinstalled',()=>{$('install').hidden=true;installPrompt=null});
-if('serviceWorker' in navigator)navigator.serviceWorker.register('./sw.js?v=0.1.10',{type:'module'}).catch(()=>{});
+if('serviceWorker' in navigator)navigator.serviceWorker.register('./sw.js?v=0.1.11',{type:'module'}).catch(()=>{});
 refresh().then(async()=>{
  const url=new URL(location.href),token=url.searchParams.get('shared'),err=url.searchParams.get('shareError');
  if(!token&&!err)return;

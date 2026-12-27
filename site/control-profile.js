@@ -1,0 +1,29 @@
+import {preferTextMode} from './text-keyboard.js';
+export const CONTROL_MODES=['game','keyboard','mouse','screen'];
+export function defaultProfile(id,utility=false){
+ const keyboard=preferTextMode(id,utility);
+ return {orientation:keyboard?'portrait':'landscape',controls:keyboard?'keyboard':'game',screenMouse:false,mouseSpeed:1.5,tapClick:true};
+}
+export function normalizeProfile(value,defaults){
+ const p=value&&typeof value==='object'?value:{};
+ return {
+  orientation:p.orientation==='portrait'||p.orientation==='landscape'?p.orientation:defaults.orientation,
+  controls:CONTROL_MODES.includes(p.controls)?p.controls:defaults.controls,
+  screenMouse:typeof p.screenMouse==='boolean'?p.screenMouse:defaults.screenMouse,
+  mouseSpeed:Number.isFinite(p.mouseSpeed)?Math.max(.5,Math.min(3,p.mouseSpeed)):defaults.mouseSpeed,
+  tapClick:typeof p.tapClick==='boolean'?p.tapClick:defaults.tapClick
+ };
+}
+export function mouseDelta(dx,dy,speed,carry={x:0,y:0}){
+ const x=dx*speed+carry.x,y=dy*speed+carry.y;
+ const ix=Math.trunc(x)||0,iy=Math.trunc(y)||0;
+ return {dx:ix,dy:iy,carry:{x:x-ix,y:y-iy}};
+}
+// Keep short clicks visible for at least three emulated frames.
+export class MouseButtons{
+ held=0;until=[0,0];
+ set(mask,frame){mask&=3;for(let i=0;i<2;i++){const bit=1<<i;if((mask&bit)&&!(this.held&bit))this.until[i]=Math.max(this.until[i],frame+3)}this.held=mask;return this.output(frame)}
+ tap(bit,frame){if(bit===1||bit===2)this.until[bit===1?0:1]=Math.max(this.until[bit===1?0:1],frame+3);return this.output(frame)}
+ output(frame){let mask=this.held;for(let i=0;i<2;i++)if(frame<this.until[i])mask|=1<<i;return mask}
+ reset(){this.held=0;this.until=[0,0];return 0}
+}
