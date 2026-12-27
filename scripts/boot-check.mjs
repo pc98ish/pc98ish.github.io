@@ -1,4 +1,5 @@
 import {readFileSync,writeFileSync} from 'node:fs';
+import {writeThumbnail} from './thumbnail-image.mjs';
 import {PC98} from '../public/engine/dist/index.js';
 import {makeFat12} from '../site/fat.js';
 import {bundled,startupCommand} from '../site/bundled.js';
@@ -22,6 +23,7 @@ for(const id of Object.keys(bundled)){
    if(spec.startup&&pc.frames>=after){const cmd=startupCommand(spec.startup,stage,screen);if(cmd){console.log(id,'step',stage,JSON.stringify(cmd));pc.typeText(cmd);stage++;after=pc.frames+cmd.length*12+180}}
   }
   result[id]??=false;
+  if(result[id])writeThumbnail(id,pc.screen());
   console.log(id,result[id]?'booted':'boot not confirmed',screen.slice(-1500));
  }catch(e){result[id]=false;console.log(id,e.message)}
 }

@@ -1,19 +1,31 @@
-import {validateAutoManifest,fetchAutoFile} from './auto-library.js?v=0.1.27';
-import {parseFile} from './import-file.js?v=0.1.27';
+import {validateAutoManifest,fetchAutoFile} from './auto-library.js?v=0.1.28';
+import {parseFile} from './import-file.js?v=0.1.28';
 import {makeFat12} from './fat.js';
 import {lateral,direction} from './input.js';
 import {bundled} from './bundled.js';
 import {TWO_HD} from './disk-import.js';
 const $=id=>document.getElementById(id);
 const status=(s,play=false)=>$(play?'play-status':'global-status').textContent=s;
-import {names,recognize,isUtility} from './game-catalog.js?v=0.1.27';
-import {takeSharedFiles,validateFiles} from './share-inbox.js?v=0.1.27';
-import {nativeText} from './text-keyboard.js?v=0.1.27';
-import {defaultProfile,normalizeProfile,mouseDelta} from './control-profile.js?v=0.1.27';
-import {playableCatalog} from './catalog-view.js?v=0.1.27';
-import {initialZoom,constrainZoom,gestureZoom,guestPoint,directButton} from './screen-zoom.js?v=0.1.27';
-import {guestCell} from './cursor-tap.js?v=0.1.27';
+import {names,recognize,isUtility} from './game-catalog.js?v=0.1.28';
+import {takeSharedFiles,validateFiles} from './share-inbox.js?v=0.1.28';
+import {nativeText} from './text-keyboard.js?v=0.1.28';
+import {defaultProfile,normalizeProfile,mouseDelta} from './control-profile.js?v=0.1.28';
+import {playableCatalog} from './catalog-view.js?v=0.1.28';
+import {initialZoom,constrainZoom,gestureZoom,guestPoint,directButton} from './screen-zoom.js?v=0.1.28';
+import {guestCell} from './cursor-tap.js?v=0.1.28';
+import {THUMB_WIDTH,THUMB_HEIGHT,thumbId,validateThumbManifest} from './thumbnail.js?v=0.1.28';
 const canvas=$('screen'),ctx=canvas.getContext('2d',{alpha:false});
+const localThumbs=new Map();let defaultThumbs=new Set();
+const thumbKey=id=>'pc98ish-thumb:'+id;
+function getLocalThumb(id){
+ if(localThumbs.has(id))return localThumbs.get(id);
+ let src='';try{const s=localStorage.getItem(thumbKey(id));if(s&&s.length<100000&&/^data:image\/png;base64,[A-Za-z0-9+/]+=*$/.test(s))src=s}catch{}
+ localThumbs.set(id,src);return src;
+}
+function saveLocalThumb(id,rgba){
+ if(!thumbId(id)||!(rgba instanceof Uint8Array)||rgba.length!==THUMB_WIDTH*THUMB_HEIGHT*4||getLocalThumb(id))return;
+ try{const c=document.createElement('canvas');c.width=THUMB_WIDTH;c.height=THUMB_HEIGHT;c.getContext('2d').putImageData(new ImageData(new Uint8ClampedArray(rgba),THUMB_WIDTH,THUMB_HEIGHT),0,0);const src=c.toDataURL('image/png');localThumbs.set(id,src);try{localStorage.setItem(thumbKey(id),src)}catch{}}catch{}
+}
 let worker=null,playing=false,demo=false,current=null,boot=null,db=null,raf=0,epoch=0,ready=false,download=null,watchdog=0;
 let fileBusy=false,builtinBoot=null,saveTimer=0;
 let textMode=false,nativeComposing=false,nativeCtrl=false;
@@ -358,13 +370,14 @@ function setFunctionKeys(enabled){releaseAll();$('function-keys').hidden=!enable
 $('function-toggle').onclick=()=>{setFunctionKeys($('function-keys').hidden);showSettings(false)};
 function startWorker(item){
  stopWorker();releaseAll();current=item;ready=false;$('save-disk').hidden=!items.has(item.id);status('起動中…',true);
- const w=new Worker(new URL('./player-worker.js?v=0.1.27',import.meta.url),{type:'module'});worker=w;
+ const w=new Worker(new URL('./player-worker.js?v=0.1.28',import.meta.url),{type:'module'});worker=w;
  let lastMessage=performance.now();
  const check=()=>{if(worker!==w)return;if(performance.now()-lastMessage>12000&&!document.hidden){status('応答がありません。再起動または強制終了できます。',true)}watchdog=setTimeout(check,4000)};
  watchdog=setTimeout(check,4000);
  w.onmessage=({data:m})=>{if(worker!==w)return;lastMessage=performance.now();
   if(m.type==='ready'){ready=true;$('save-disk').disabled=!items.has(item.id);status(current?.archive?'FreeDOS起動中… ソフトを自動実行します。':'',true);send('audio',{enabled:audioOn});send('visible',{visible:!document.hidden});for(const k of held.keys())send('key',{key:k,on:true})}
   else if(m.type==='screen'){if(canvas.width!==m.width||canvas.height!==m.height){canvas.width=m.width;canvas.height=m.height}ctx.putImageData(new ImageData(m.rgba,m.width,m.height),0,0);send('screenAck');}
+  else if(m.type==='thumbnail'){if(item.autoInstalled!==true&&items.has(item.id))saveLocalThumb(item.id,m.rgba)}
   else if(m.type==='audio'){try{playAudio(m.samples,m.sampleRate)}catch{}}
   else if(m.type==='disk-saved'){
    if(!items.has(item.id)||!(m.bytes instanceof Uint8Array)||m.bytes.length!==item.bytes.length||$('save-disk').disabled===false)return;
@@ -377,6 +390,7 @@ function startWorker(item){
  };
  w.onerror=e=>{if(worker!==w)return;stopWorker();releaseAll();status('エンジンの起動に失敗: '+e.message,true)};
  const {originalArchive,...launchData}=item;
+ launchData.wantThumb=items.has(item.id)&&item.autoInstalled!==true&&thumbId(item.id)&&!getLocalThumb(item.id);
  // The original TWINS uses the numeric keypad, not dedicated cursor keys.
  if(item.id==='twins'&&item.command==='TW1.BAT')launchData.keys={ArrowUp:'Numpad8',ArrowDown:'Numpad2',ArrowLeft:'Numpad4',ArrowRight:'Numpad6',KeyZ:'Enter'};
  if(['viper','gets'].includes(item.id))launchData.keys={ArrowUp:'Numpad8',ArrowDown:'Numpad2',ArrowLeft:'Numpad4',ArrowRight:'Numpad6'};
@@ -457,6 +471,8 @@ function renderCatalog(){
   $('group-'+group).hidden=!rows.length;
   for(const row of rows){
    const card=document.createElement('article');card.className='card origin-'+row.origin;card.id=row.id;
+   const thumb=row.origin==='manual'?getLocalThumb(row.id):defaultThumbs.has(row.id)?'./thumbnails/'+row.id+'.png?v=0.1.28':'';
+   if(thumb){const img=document.createElement('img');img.className='catalog-thumb';img.src=thumb;img.alt=row.title+'の起動画面';img.loading='lazy';img.onerror=()=>img.remove();card.append(img)}
    const title=document.createElement('h3');title.textContent=row.title;card.append(title);
    const origin=document.createElement('span');origin.className='origin-label';origin.textContent=row.origin==='manual'?'手動登録':'標準搭載';card.append(origin);
    if(row.description){const p=document.createElement('p');p.textContent=row.description;card.append(p)}
@@ -482,8 +498,9 @@ async function refresh(){
 }
 async function initAutoLibrary(){
  await Promise.all([
-  (async()=>{try{const reply=await fetch('./auto-library.json?v=0.1.27');if(reply.ok)autoEntries=validateAutoManifest(await reply.json())}catch{}})(),
-  (async()=>{try{const reply=await fetch('./bundled/boot-status.json?v=0.1.27');if(reply.ok)bootResults=await reply.json()}catch{}})()
+  (async()=>{try{const reply=await fetch('./auto-library.json?v=0.1.28');if(reply.ok)autoEntries=validateAutoManifest(await reply.json())}catch{}})(),
+  (async()=>{try{const reply=await fetch('./bundled/boot-status.json?v=0.1.28');if(reply.ok)bootResults=await reply.json()}catch{}})(),
+  (async()=>{try{const reply=await fetch('./thumbnails.json?v=0.1.28');if(reply.ok)defaultThumbs=validateThumbManifest(await reply.json())}catch{}})()
  ]);
  renderCatalog();runAutoLibrary();
 }
@@ -552,7 +569,7 @@ async function launch(item,entry=null){
  }finally{if(token===epoch){launching=false;download=null}}
 }
 // Browser installation is handled by the browser, not an extra library action.
-if('serviceWorker' in navigator)navigator.serviceWorker.register('./sw.js?v=0.1.27',{type:'module'}).catch(()=>{});
+if('serviceWorker' in navigator)navigator.serviceWorker.register('./sw.js?v=0.1.28',{type:'module'}).catch(()=>{});
 refresh().then(async()=>{
  $('catalog-loading').hidden=true;$('open').disabled=false;
  const url=new URL(location.href),token=url.searchParams.get('shared'),err=url.searchParams.get('shareError');

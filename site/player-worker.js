@@ -1,9 +1,10 @@
 // All guest execution lives here; terminating this Worker never calls into a frozen guest.
 import {startupCommand} from './bundled.js';
-import {keyboardTap} from './text-keyboard.js?v=0.1.27';
-import {MouseButtons,SOUND_BOARDS} from './control-profile.js?v=0.1.27';
-import {cursorStep} from './cursor-tap.js?v=0.1.27';
-import {chingMouseStep} from './ching-touch.js?v=0.1.27';
+import {keyboardTap} from './text-keyboard.js?v=0.1.28';
+import {MouseButtons,SOUND_BOARDS} from './control-profile.js?v=0.1.28';
+import {cursorStep} from './cursor-tap.js?v=0.1.28';
+import {chingMouseStep} from './ching-touch.js?v=0.1.28';
+import {thumbnailPixels,canCaptureThumbnail} from './thumbnail.js?v=0.1.28';
 const mouse=new MouseButtons();let lastMouse=0,cursorTarget=null;
 const directQueue=[];let directActive=null,directAfter=0;
 function cancelDirect(){directQueue.length=0;directActive=null;directAfter=0}
@@ -55,7 +56,13 @@ function tick(){
     if(command){current.startupStage=(current.startupStage||0)+1;current.startupAfter=pc.frames+command.length*12+180;pc.typeText(command);
      if(current.startup==='basic'&&current.startupStage===2||current.startup==='microef'&&current.startupStage===4){current.startupDone=true;send('status',{message: current.startup==='microef'?'方向キーで移動・Zで攻撃・Xで終了。ENTERで開始。':'BASIC起動。文字入力を使えます。'})}}
    }
-   if(current?.archive&&!current.commandSent&&pc.frames%30<n&&/[A-Z]:\\>/i.test(pc.textScreen())){current.commandSent=true;send('status',{message:'DOS起動済み。ソフト開始: '+current.command});pc.typeText('B:\n'+current.command+'\n')}
+   if(current?.archive&&!current.commandSent&&pc.frames%30<n&&/[A-Z]:\\>/i.test(pc.textScreen())){current.commandSent=true;current.commandFrame=pc.frames;send('status',{message:'DOS起動済み。ソフト開始: '+current.command});pc.typeText('B:\n'+current.command+'\n')}
+   if(current?.wantThumb&&!current.thumbnailDone&&pc.frames-(current.thumbSample||0)>=120){
+    current.thumbSample=pc.frames;
+    if(canCaptureThumbnail({frames:pc.frames,archive:current.archive,commandFrame:current.commandFrame,text:current.archive?pc.textScreen():'',previousSample:pc.frames-120})){
+     const rgba=thumbnailPixels(pc.screen());if(rgba){current.thumbnailDone=true;postMessage({type:'thumbnail',rgba},[rgba.buffer])}
+    }
+   }
   }
   timer=setTimeout(tick,8);
  }catch(e){fail(e)}

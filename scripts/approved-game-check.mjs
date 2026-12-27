@@ -1,3 +1,4 @@
+import {writeThumbnail} from './thumbnail-image.mjs';
 import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
 import {PC98,DOM_CODE_MAP} from '../public/engine/dist/index.js';
@@ -59,5 +60,6 @@ for(const e of entries.filter(x=>known[x.id])){
  else if(e.id==='gets'){for(let i=0;i<3;i++){pc.pressKey('ENTER');run(180)}}
  else {pc.pressKey('Z');run(300);pc.pressKey('Z');run(600)}
  const after=pc.screen();assert.ok(pixels(after)>3500,e.id+' game screen is blank');assert.ok(changed(t,after.rgba)>(e.id==='jwc'?10:1000),e.id+' game did not react to input');
+ assert.ok(writeThumbnail(e.id,e.id==='jwc'?title:after)||writeThumbnail(e.id,title),e.id+' thumbnail is blank');
  console.log(e.id,'graphical boot and input verified',pixels(title),pixels(after),changed(t,after.rgba));
 }

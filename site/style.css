@@ -198,3 +198,5 @@ body:not(.playing) main{padding-top:12px}
 #catalog-groups .origin-label{align-self:flex-start;font-size:11px;line-height:1.35;font-weight:700;margin:0 0 8px;padding:2px 6px;border-radius:4px}
 #catalog-groups .origin-default .origin-label{background:#dbeaf9;color:#245e93}
 #catalog-groups .origin-manual .origin-label{background:#f5dfba;color:#78470c}
+
+#catalog-groups .catalog-thumb{display:block;width:100%;max-width:144px;aspect-ratio:8/5;object-fit:contain;background:#090c12;image-rendering:pixelated;border-radius:5px;margin:0 auto 9px}
