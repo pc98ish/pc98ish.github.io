@@ -1,8 +1,8 @@
 <!doctype html>
 <html lang="ja">
-<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="theme-color" content="#172235"><title>PC98ish — PC-98 レトロゲームプレイヤー</title><meta name="description" content="PC-98のフリーゲームをスマートフォンで楽しむためのブラウザプレイヤー。タッチ・傾斜操作に対応。"><link rel="manifest" href="manifest.webmanifest"><link rel="stylesheet" href="style.css?v=0.1.14"></head>
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content"><meta name="theme-color" content="#172235"><title>PC98ish — PC-98 レトロゲームプレイヤー</title><meta name="description" content="PC-98のフリーゲームをスマートフォンで楽しむためのブラウザプレイヤー。タッチ・傾斜操作に対応。"><link rel="manifest" href="manifest.webmanifest"><link rel="stylesheet" href="style.css?v=0.1.15"></head>
 <body>
-<header><a class="brand" href="./"><span class="brand-box">98</span>PC98ish</a><span class="version">Preview 0.1.14</span></header>
+<header><a class="brand" href="./"><span class="brand-box">98</span>PC98ish</a><span class="version">Preview 0.1.15</span></header>
 <main>
 <section id="library" class="library">
 <p id="global-status" class="status" role="status"></p>
@@ -46,7 +46,7 @@
 <div class="settings-heading"><strong id="settings-title">操作設定</strong><button id="options-close">✕ ゲームに戻る</button></div>
 <div class="settings-body">
 <label>画面の向き <select id="orientation-select"><option value="landscape">横画面</option><option value="portrait">縦画面</option></select></label>
-<label>操作方法 <select id="controls-select"><option value="game">ゲームキー</option><option value="keyboard">文字キーボード</option><option value="mouse">マウス・タッチパッド</option><option value="screen">画面のみ</option></select></label>
+<label>操作方法 <select id="controls-select"><option value="game">ゲームキー</option><option value="keyboard">スマホのキーボード</option><option value="mouse">マウス・タッチパッド</option><option value="screen">画面のみ</option></select></label>
 <label><input id="screen-mouse" type="checkbox"> 画面上でもマウスを操作</label>
 <label>マウス感度 <input type="range" id="mouse-speed" min="0.5" max="3" step="0.25" value="1.5"><span id="mouse-speed-value">1.5</span></label>
 <label><input id="tap-click" type="checkbox" checked> タップで左クリック</label>
@@ -57,7 +57,48 @@
 </div>
 </div>
 <div id="function-keys" class="function-keys" hidden aria-label="DOS補助キー"><button data-key="F1">F1</button><button data-key="F2">F2</button><button data-key="F3">F3</button><button data-key="F4">F4</button><button data-key="F5">F5</button><button data-key="F6">F6</button><button data-key="F7">F7</button><button data-key="F8">F8</button><button data-key="F9">F9</button><button data-key="F10">F10</button><button data-key="Tab">TAB</button><button data-key="Backspace">BS</button><button data-key="Delete">DEL</button><button data-key="Insert">INS</button><button data-key="Home">HOME</button><button data-key="End">HELP</button><button data-key="PageUp">ROLL ↓</button><button data-key="PageDown">ROLL ↑</button></div>
-<div id="text-keyboard" class="text-keyboard" aria-label="文字入力キーボード" hidden></div>
+<div id="native-controls" class="native-controls" hidden>
+<form id="native-form" class="native-form"><input id="native-input" type="text" inputmode="text" enterkeyhint="enter" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" maxlength="256" placeholder="タップして文字入力" aria-label="スマホのキーボードで文字入力"><button type="submit">ENTER</button></form>
+<div class="native-special" aria-label="PC-98特殊キー">
+<div class="native-key-row">
+<button type="button" data-native-key="ArrowLeft">◀</button>
+<button type="button" data-native-key="ArrowUp">▲</button>
+<button type="button" data-native-key="ArrowDown">▼</button>
+<button type="button" data-native-key="ArrowRight">▶</button>
+<button type="button" data-native-key="Escape">ESC</button>
+</div>
+<div class="native-key-row">
+<button type="button" data-native-char="z">Z</button>
+<button type="button" data-native-char="x">X</button>
+<button type="button" data-native-char="c">C</button>
+<button type="button" data-native-char=" ">SPACE</button>
+<button type="button" data-native-key="Tab">TAB</button>
+<button type="button" data-native-key="Backspace">BS</button>
+<button type="button" data-native-key="Delete">DEL</button>
+</div>
+<div class="native-key-row native-fkeys">
+<button type="button" data-native-key="F1">F1</button>
+<button type="button" data-native-key="F2">F2</button>
+<button type="button" data-native-key="F3">F3</button>
+<button type="button" data-native-key="F4">F4</button>
+<button type="button" data-native-key="F5">F5</button>
+<button type="button" data-native-key="F6">F6</button>
+<button type="button" data-native-key="F7">F7</button>
+<button type="button" data-native-key="F8">F8</button>
+<button type="button" data-native-key="F9">F9</button>
+<button type="button" data-native-key="F10">F10</button>
+</div>
+<div class="native-key-row">
+<button type="button" data-native-key="Insert">INS</button>
+<button type="button" data-native-key="Home">HOME</button>
+<button type="button" data-native-key="End">HELP</button>
+<button type="button" data-native-key="PageUp">ROLL↓</button>
+<button type="button" data-native-key="PageDown">ROLL↑</button>
+<button type="button" data-native-key="Pause">STOP</button>
+<button type="button" id="native-ctrl" aria-pressed="false">CTRL</button>
+</div>
+</div>
+</div>
 <div id="mouse-controls" class="mouse-controls" hidden>
 <div id="mouse-pad" class="mouse-pad" aria-label="タッチパッド"><span>タッチパッド</span></div>
 <div class="mouse-buttons"><button data-mouse-button="1">左クリック</button><button data-mouse-button="2">右クリック</button></div>
@@ -104,6 +145,6 @@
 
 </main>
 <footer>PC98ish · Retro computing, rediscovered.</footer>
-<script type="module" src="app.js?v=0.1.14"></script>
-<script type="module" src="archive-view.js?v=0.1.14"></script>
+<script type="module" src="app.js?v=0.1.15"></script>
+<script type="module" src="archive-view.js?v=0.1.15"></script>
 </body></html>

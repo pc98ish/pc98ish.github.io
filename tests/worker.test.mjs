@@ -19,7 +19,7 @@ test('guest frames, input and forced termination are isolated from host',async()
    export class PC98{
     static async create(){return new PC98()}
     frames=0;isPowered=true;screenVersion=0;sampleRate=44100;
-    insertDisk(){}reset(){}releaseAllKeys(){} keyUp(){} typeText(){} readDisk(){return new Uint8Array([42])}
+    insertDisk(){}reset(){}releaseAllKeys(){} keyUp(){} typeText(text){postMessage({type:'native-text',text})} readDisk(){return new Uint8Array([42])}
     pressKey(code,opts){postMessage({type:'typed',code,opts})}
     mouseMove(dx,dy){postMessage({type:'mouse-move',dx,dy})}
     mouseButtons(left,right){postMessage({type:'mouse-buttons',left,right})}
@@ -40,6 +40,7 @@ test('guest frames, input and forced termination are isolated from host',async()
   next=waitFor('audio');w.postMessage({type:'audio',enabled:true});const audio=await next;assert.equal(audio.sampleRate,44100);assert.deepEqual(audio.samples,new Int16Array([0,123,-123,0]));
   next=waitFor('disk-saved');w.postMessage({type:'saveDisk'});assert.deepEqual((await next).bytes,new Uint8Array([42]));
   next=waitFor('typed');w.postMessage({type:'tap',char:'A'});assert.deepEqual(await next,{type:'typed',code:29,opts:{shift:true,ctrl:false}});
+  next=waitFor('native-text');w.postMessage({type:'text',text:'10 PRINT A'});assert.equal((await next).text,'10 PRINT A');
   next=waitFor('typed');w.postMessage({type:'tap',code:'Enter'});assert.deepEqual(await next,{type:'typed',code:28,opts:{shift:false,ctrl:false}});
   next=waitFor('mouse-move');w.postMessage({type:'mouseMove',dx:9,dy:-3});assert.deepEqual(await next,{type:'mouse-move',dx:9,dy:-3});
   next=waitFor('mouse-buttons');w.postMessage({type:'mouseButtons',buttons:2});assert.deepEqual(await next,{type:'mouse-buttons',left:false,right:true});

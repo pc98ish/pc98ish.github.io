@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {keyboardRows,keyboardTap,preferTextMode} from '../site/text-keyboard.js';
+import {readFileSync} from 'node:fs';
+import {nativeText,keyboardTap,preferTextMode} from '../site/text-keyboard.js';
 test('BASIC and utilities default to explicit text mode; games remain game-first',()=>{
  assert.equal(preferTextMode('basic'),true);
  assert.equal(preferTextMode('freedos'),true);
@@ -8,13 +9,12 @@ test('BASIC and utilities default to explicit text mode; games remain game-first
  assert.equal(preferTextMode('superdepth'),false);
  assert.equal(preferTextMode('microef'),false);
 });
-test('touch keyboard contains letters, BASIC punctuation, function and editing keys',()=>{
- const normal=keyboardRows().flat(),symbols=keyboardRows({symbols:true}).flat(),lower=keyboardRows({lower:true}).flat();
- for(const c of 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789":;=+-*/(),. ')assert.ok(normal.some(k=>k.char===c),c);
- for(const c of 'abcdefghijklmnopqrstuvwxyz')assert.ok(lower.some(k=>k.char===c),c);
- for(const c of '!@#$%&\'^~\\[]<>{}|_?`')assert.ok(symbols.some(k=>k.char===c),c);
- for(const c of ['F1','F10','Enter','Escape','Home','Backspace','Tab','Delete','ArrowLeft','ArrowRight','ArrowUp','ArrowDown','Pause'])assert.ok(normal.some(k=>k.code===c),c);
- assert.equal(keyboardRows().length,8);
+test('native text preserves ASCII and converts full-width ASCII, rejects other IME scripts',()=>{
+ assert.equal(nativeText('10 PRINT "HELLO"'), '10 PRINT "HELLO"');
+ assert.equal(nativeText('１０　ＰＲＩＮＴ　＂Ａ＂'), '10 PRINT "A"');
+ assert.equal(nativeText('あ'),null);
+ assert.equal(nativeText('A\nB'),null);
+ assert.equal(nativeText('x'.repeat(257)),null);
 });
 test('text keys use emulator character map and ordered modifier-aware taps',()=>{
  const engine={strokeForChar:c=>c==='+'?{code:38,shift:true}:c==='C'?{code:43,shift:true}:undefined,DOM_CODE_MAP:{Enter:28,Escape:0}};
@@ -24,4 +24,14 @@ test('text keys use emulator character map and ordered modifier-aware taps',()=>
  assert.deepEqual(keyboardTap({code:'Escape'},engine),{code:0,shift:false,ctrl:false});
  assert.equal(keyboardTap({char:'あ'},engine),null);
  assert.equal(keyboardTap({code:'invalid'},engine),null);
+});
+
+test('native keyboard view retains PC-98 and landscape special keys',()=>{
+ const html=readFileSync(new URL('../site/index.html',import.meta.url),'utf8');
+ const block=html.split('id="native-controls"')[1].split('id="mouse-controls"')[0];
+ for(const code of ['ArrowLeft','ArrowRight','ArrowUp','ArrowDown','Escape','Tab','Backspace','Delete','Insert','Home','End','PageUp','PageDown','Pause',...Array.from({length:10},(_,i)=>'F'+(i+1))])assert.ok(block.includes('data-native-key="'+code+'"'),code);
+ for(const char of ['z','x','c',' '])assert.ok(block.includes('data-native-char="'+char+'"'),char);
+ assert.ok(block.includes('type="submit">ENTER'));
+ assert.ok(block.includes('inputmode="text"'));
+ assert.ok(!html.includes('id="text-keyboard"'));
 });

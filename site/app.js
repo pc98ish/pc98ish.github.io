@@ -7,8 +7,8 @@ const $=id=>document.getElementById(id);
 const status=(s,play=false)=>$(play?'play-status':'global-status').textContent=s;
 import {allCatalog,names,recognize,chooseCommand,flatNames,isUtility} from './game-catalog.js?v=0.1.9';
 import {takeSharedFiles,validateFiles} from './share-inbox.js';
-import {keyboardRows} from './text-keyboard.js?v=0.1.11';
-import {defaultProfile,normalizeProfile,mouseDelta} from './control-profile.js?v=0.1.14';
+import {nativeText} from './text-keyboard.js?v=0.1.15';
+import {defaultProfile,normalizeProfile,mouseDelta} from './control-profile.js?v=0.1.15';
 for(const g of allCatalog){
  const a=document.createElement('article');a.className='card';a.id=g.id;
  const h=document.createElement('h2');h.textContent=g.title;
@@ -23,7 +23,7 @@ for(const g of allCatalog){
 const canvas=$('screen'),ctx=canvas.getContext('2d',{alpha:false});
 let worker=null,playing=false,demo=false,current=null,importName='',boot=null,db=null,raf=0,epoch=0,ready=false,download=null,watchdog=0;
 let pendingGame=null,setupGame='',fileBusy=false,bootBusy=false,builtinBoot=null,saveTimer=0;
-let textMode=false,keyboardState={lower:false,symbols:false,ctrl:false};
+let textMode=false,nativeComposing=false,nativeCtrl=false;
 let profileId='demo',profile=defaultProfile('demo');const profiles=new Map();
 const mousePointers=new Map(),mouseHeld=new Map();
 let tilt=false,zero=null,filtered=0,tiltDir=0,angle=null,threshold=10,demoX=320,demoY=200;
@@ -34,33 +34,52 @@ function setKey(src,key,on){
  else {key=active.get(src);if(!key)return;active.delete(src);const n=Math.max(0,(held.get(key)||1)-1);if(n)held.set(key,n);else {held.delete(key);send('key',{key,on:false})}}
  document.querySelectorAll('[data-key]').forEach(b=>b.classList.toggle('active',held.has(b.dataset.key)));
 }
-function renderTextKeys(){
- const rows=keyboardRows(keyboardState);
- $('text-keyboard').replaceChildren();
- for(const [i,row] of rows.entries()){
-  const r=document.createElement('div');r.className='text-key-row';if(i===0)r.classList.add('fkey-row');
-  for(const spec of row){
-   const b=document.createElement('button');b.type='button';b.textContent=spec.label;b.style.flex=String(spec.weight||1);
-   if(spec.action){b.className='text-mod';b.setAttribute('aria-pressed',String(spec.action==='case'?keyboardState.lower:spec.action==='symbols'?keyboardState.symbols:keyboardState.ctrl))}
-   if(spec.code==='Enter')b.classList.add('text-enter');
-   if(spec.char===' ')b.classList.add('text-space');
-   b.onpointerdown=e=>e.preventDefault();
-   b.onclick=()=>{
-    if(!textMode||!playing)return;
-    touchFeedback();
-    if(spec.action){
-     const k=spec.action==='case'?'lower':spec.action;
-     keyboardState[k]=!keyboardState[k];renderTextKeys();return;
-    }
-    if(!worker||!ready)return;
-    send('tap',{char:spec.char,code:spec.code,ctrl:keyboardState.ctrl});
-    if(keyboardState.ctrl){keyboardState.ctrl=false;renderTextKeys()}
-   };
-   r.append(b);
-  }
-  $('text-keyboard').append(r);
- }
+const nativeInput=$('native-input');
+function setNativeCtrl(value){nativeCtrl=value;$('native-ctrl').setAttribute('aria-pressed',String(value))}
+function nativeTap(key){
+ if(!playing||!textMode||!ready)return;
+ const ctrl=nativeCtrl;setNativeCtrl(false);send('tap',{...key,ctrl});touchFeedback();
 }
+function flushNativeInput(){
+ if(nativeComposing||!playing||!textMode||!ready)return false;
+ const text=nativeText(nativeInput.value);
+ if(text===null){status('半角英数字・記号で入力してください。',true);return false}
+ if(!text)return true;
+ nativeInput.value='';
+ if(nativeCtrl){nativeTap({char:text[0]});if(text.length>1)send('text',{text:text.slice(1)})}
+ else {send('text',{text});touchFeedback()}
+ return true;
+}
+nativeInput.addEventListener('compositionstart',()=>{nativeComposing=true});
+nativeInput.addEventListener('compositionend',()=>{nativeComposing=false;flushNativeInput()});
+nativeInput.addEventListener('input',e=>{if(!e.isComposing)flushNativeInput()});
+nativeInput.addEventListener('beforeinput',e=>{
+ if(!nativeComposing&&!e.isComposing&&e.inputType==='deleteContentBackward'&&!nativeInput.value){if(e.cancelable)e.preventDefault();nativeTap({code:'Backspace'})}
+});
+nativeInput.addEventListener('keydown',e=>{
+ if(nativeComposing||e.isComposing)return;
+ if(e.key==='Enter'){e.preventDefault();if(flushNativeInput())nativeTap({code:'Enter'});return}
+ if(!nativeInput.value&&['Backspace','Delete','Escape','ArrowLeft','ArrowRight','ArrowUp','ArrowDown','Home','End','PageUp','PageDown'].includes(e.code)){e.preventDefault();nativeTap({code:e.code})}
+});
+$('native-form').addEventListener('submit',e=>{e.preventDefault();if(flushNativeInput())nativeTap({code:'Enter'})});
+for(const b of document.querySelectorAll('[data-native-key],[data-native-char],#native-ctrl')){
+ // Preserve the phone keyboard when a special key is tapped.
+ b.addEventListener('pointerdown',e=>e.preventDefault());
+ b.addEventListener('click',()=>{
+  if(b.id==='native-ctrl'){setNativeCtrl(!nativeCtrl);touchFeedback();return}
+  if(!flushNativeInput())return;
+  nativeTap(b.hasAttribute('data-native-char')?{char:b.dataset.nativeChar}:{code:b.dataset.nativeKey});
+ });
+}
+$('native-form').querySelector('button').addEventListener('pointerdown',e=>e.preventDefault());
+function syncNativeViewport(){
+ const player=$('player'),view=window.visualViewport;
+ if(view&&textMode&&playing){player.style.setProperty('--native-height',view.height+'px');player.style.setProperty('--native-top',view.offsetTop+'px')}
+ else {player.style.removeProperty('--native-height');player.style.removeProperty('--native-top')}
+}
+window.visualViewport?.addEventListener('resize',syncNativeViewport);
+window.visualViewport?.addEventListener('scroll',syncNativeViewport);
+window.addEventListener('resize',syncNativeViewport);
 function loadProfile(id){
  const defaults=defaultProfile(id,isUtility(id));let saved=profiles.get(id);
  if(!saved)try{saved=JSON.parse(localStorage.getItem('pc98ish-controls:'+id))}catch{}
@@ -93,10 +112,10 @@ function applyProfile({close=true,lock=false}={}){
  releaseAll();textMode=profile.controls==='keyboard';const game=profile.controls==='game',mouse=profile.controls==='mouse',screenOnly=profile.controls==='screen';
  if(!game)setTiltState(false);setFunctionKeys(false);
  const p=$('player');p.classList.toggle('text-mode',textMode);p.classList.toggle('mouse-mode',mouse);p.classList.toggle('screen-mode',screenOnly);p.classList.toggle('screen-mouse',mouse||profile.screenMouse);
- $('text-keyboard').hidden=!textMode;$('mouse-controls').hidden=!mouse;$('text-options-toggle').hidden=game;$('text-reset').hidden=game;
+ $('native-controls').hidden=!textMode;$('mouse-controls').hidden=!mouse;$('text-options-toggle').hidden=game;$('text-reset').hidden=game;
  $('function-toggle').hidden=!game;$('tilt').hidden=!game;$('zero').hidden=!game;$('sensitivity').parentElement.hidden=!game;
  if(close)showSettings(false);
- keyboardState={lower:false,symbols:false,ctrl:false};if(textMode)renderTextKeys();syncSettings();
+ nativeComposing=false;nativeInput.value='';setNativeCtrl(false);syncNativeViewport();syncSettings();
  if(lock)lockSelectedOrientation();
 }
 function changeProfile(patch,opts={}){
@@ -278,7 +297,7 @@ async function enterFullscreen(){
  try{if(!document.fullscreenElement&&$('player').requestFullscreen)await $('player').requestFullscreen();await lockSelectedOrientation()}catch{}
 }
 function closePlayer(){
- showSettings(false);epoch++;download?.abort();download=null;launching=false;fileBusy=false;playing=false;cancelAnimationFrame(raf);stopWorker();releaseAll();setTiltState(false);syncAudioState();clearAudioQueue();audio?.suspend().catch(()=>{});
+ nativeInput.blur();showSettings(false);epoch++;download?.abort();download=null;launching=false;fileBusy=false;playing=false;cancelAnimationFrame(raf);stopWorker();releaseAll();setTiltState(false);syncAudioState();clearAudioQueue();audio?.suspend().catch(()=>{});
  if(document.fullscreenElement)document.exitFullscreen().catch(()=>{});try{screen.orientation?.unlock?.()}catch{}
  document.body.classList.remove('playing');$('player').hidden=true;$('library').hidden=false;current=null;demo=false;refresh()
 }
@@ -286,7 +305,7 @@ function setFunctionKeys(enabled){releaseAll();$('function-keys').hidden=!enable
 $('function-toggle').onclick=()=>{setFunctionKeys($('function-keys').hidden);showSettings(false)};
 function startWorker(item){
  stopWorker();releaseAll();current=item;ready=false;$('save-disk').hidden=!items.has(item.id);status('起動中…',true);
- const w=new Worker(new URL('./player-worker.js?v=0.1.14',import.meta.url),{type:'module'});worker=w;
+ const w=new Worker(new URL('./player-worker.js?v=0.1.15',import.meta.url),{type:'module'});worker=w;
  let lastMessage=performance.now();
  const check=()=>{if(worker!==w)return;if(performance.now()-lastMessage>12000&&!document.hidden){status('応答がありません。再起動または強制終了できます。',true)}watchdog=setTimeout(check,4000)};
  watchdog=setTimeout(check,4000);
@@ -319,7 +338,7 @@ document.addEventListener('fullscreenchange',()=>{$('full').textContent=document
 function toggleOptions(){$('text-reset').disabled=$('reset').disabled;showSettings($('options').hidden)}
 $('options-toggle').onclick=toggleOptions;$('text-options-toggle').onclick=toggleOptions;$('options-close').onclick=()=>showSettings(false);
 $('mode-switch').onclick=()=>{releaseAll();profile.orientation=profile.orientation==='portrait'?'landscape':'portrait';saveProfile();syncSettings();enterFullscreen()};
-$('keyboard').onclick=()=>changeProfile({controls:'keyboard'});
+$('keyboard').onclick=()=>{changeProfile({controls:'keyboard'});nativeInput.focus({preventScroll:true})};
 $('orientation-select').onchange=e=>{releaseAll();profile.orientation=e.target.value;saveProfile();syncSettings();enterFullscreen()};
 $('controls-select').onchange=e=>changeProfile({controls:e.target.value},{close:false});
 $('screen-mouse').onchange=e=>changeProfile({screenMouse:e.target.checked},{close:false});
@@ -464,7 +483,7 @@ let installPrompt=null;
 window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();installPrompt=e;$('install').hidden=false});
 $('install').onclick=async()=>{const p=installPrompt;if(!p)return;installPrompt=null;$('install').hidden=true;await p.prompt()};
 window.addEventListener('appinstalled',()=>{$('install').hidden=true;installPrompt=null});
-if('serviceWorker' in navigator)navigator.serviceWorker.register('./sw.js?v=0.1.14',{type:'module'}).catch(()=>{});
+if('serviceWorker' in navigator)navigator.serviceWorker.register('./sw.js?v=0.1.15',{type:'module'}).catch(()=>{});
 refresh().then(async()=>{
  const url=new URL(location.href),token=url.searchParams.get('shared'),err=url.searchParams.get('shareError');
  if(!token&&!err)return;

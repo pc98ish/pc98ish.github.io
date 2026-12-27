@@ -1,7 +1,7 @@
 // All guest execution lives here; terminating this Worker never calls into a frozen guest.
 import {startupCommand} from './bundled.js';
-import {keyboardTap} from './text-keyboard.js?v=0.1.11';
-import {MouseButtons,SOUND_BOARDS} from './control-profile.js?v=0.1.14';
+import {keyboardTap} from './text-keyboard.js?v=0.1.15';
+import {MouseButtons,SOUND_BOARDS} from './control-profile.js?v=0.1.15';
 const mouse=new MouseButtons();let lastMouse=0;
 function applyMouse(mask){if(pc&&mask!==lastMouse){lastMouse=mask;pc.mouseButtons(!!(mask&1),!!(mask&2))}}
 let pc,core,current,timer,last=0,debt=0,lastVersion=-1,visible=true,audioEnabled=false,screenReady=true,heartbeat=0;
