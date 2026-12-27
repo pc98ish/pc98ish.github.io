@@ -2,7 +2,35 @@
 set -euo pipefail
 dest=public/bundled
 mkdir -p "$dest"
-get() { curl --fail --location --retry 3 --silent --show-error "$1" -o "$2"; }
+# A temporary outage on raw.githubusercontent.com must not block UI updates.
+# Fetch the exact same pinned Git object through Git when raw delivery fails.
+tmp=$(mktemp -d)
+trap 'rm -rf "$tmp"' EXIT
+get() {
+  local url="$1" output="$2" owner repo sha file cache
+  if curl --fail --location --retry 2 --silent --show-error "$url" -o "$output"; then return; fi
+  if [[ "$url" =~ ^https://raw.githubusercontent.com/([^/]+)/([^/]+)/([0-9a-f]{40})/(.+)$ ]]; then
+    owner="${BASH_REMATCH[1]}"; repo="${BASH_REMATCH[2]}"; sha="${BASH_REMATCH[3]}"; file="${BASH_REMATCH[4]}"
+    cache="$tmp/$owner-$repo-$sha"
+    if [[ ! -d "$cache/.git" ]]; then
+      git init -q "$cache"
+      git -C "$cache" fetch --depth=1 "https://github.com/$owner/$repo.git" "$sha"
+      test "$(git -C "$cache" rev-parse FETCH_HEAD)" = "$sha"
+    fi
+    git -C "$cache" show "$sha:$file" > "$output"
+  elif [[ "$url" =~ ^https://github.com/([^/]+)/([^/]+)/archive/([0-9a-f]{40})\.tar\.gz$ ]]; then
+    owner="${BASH_REMATCH[1]}"; repo="${BASH_REMATCH[2]}"; sha="${BASH_REMATCH[3]}"
+    cache="$tmp/$owner-$repo-$sha"
+    if [[ ! -d "$cache/.git" ]]; then
+      git init -q "$cache"
+      git -C "$cache" fetch --depth=1 "https://github.com/$owner/$repo.git" "$sha"
+      test "$(git -C "$cache" rev-parse FETCH_HEAD)" = "$sha"
+    fi
+    git -C "$cache" archive --format=tar.gz --prefix="$repo-$sha/" "$sha" > "$output"
+  else
+    return 1
+  fi
+}
 # Only the pinned, openly licensed operating system and two verified source
 # projects are included. No candidate game archives are downloaded.
 elks=c49f2cf8c6da91fd178d54ecd250a8a09590382c
