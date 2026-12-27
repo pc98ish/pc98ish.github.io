@@ -2,8 +2,9 @@
 
 Smartphone-friendly PC-98 freeware player. Independent project; not affiliated with NEC or Bio_100%.
 
-## Preview 0.1.4
+## Preview 0.1.5
 
+- Lower down arrow, unchanged landscape up/left/right positions, and reordered right-side keys with larger Enter and Space at the bottom.
 - Landscape-first, full-viewport player with large left arrows, right-hand keys, and fullscreen on launch where supported. The guest runs in a Web Worker; force quit terminates it even when the guest loop stops responding.
 - Two original, bootable PC-98 test games (Star Chase and Number Dash) built from assembly source with GNU binutils.
 - Original responsive interface with a local library and game candidates (no protected assets or game files bundled).

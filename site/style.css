@@ -47,3 +47,16 @@ body.playing main{padding:0;max-width:none}
  .dpad,.right-controls{width:100%;max-width:185px}
  .right-controls{justify-self:end}
 }
+
+
+/* Preserve the existing up/left/right grid positions; move only down. */
+.right-controls .enter-row{grid-template-columns:minmax(0,2fr) minmax(0,3fr)}
+.right-controls .enter-key{min-height:44px;font-size:15px;font-weight:750}
+@media(orientation:portrait){
+ .dpad{grid-template-rows:repeat(3,clamp(50px,13vw,70px))}
+ .dpad .down{grid-row:3}
+}
+@media(orientation:landscape){
+ .dpad .down{transform:translateY(min(calc(100% + 3px),max(0px,calc(50dvh - 35px - clamp(48px,20dvh,90px)))))}
+ .right-controls .enter-key{min-height:clamp(40px,14dvh,60px);font-size:clamp(12px,3.6dvh,16px)}
+}
