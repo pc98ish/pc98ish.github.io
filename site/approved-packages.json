@@ -13,19 +13,7 @@
       "audioRights": "SC.MAN requests BGM collaboration; existing PC98 gameplay is sound-effects only. https://www.nicozon.net/watch/sm5069876",
       "source": "https://tansubeya.x0.to/bio100/SC100.LZH"
     },
-    {
-      "id": "nyahax93",
-      "title": "NyaHaX'93",
-      "type": "archive",
-      "path": "approved/NX93_100.LZH",
-      "size": 0,
-      "sha256": "要計算",
-      "command": "NX93.EXE",
-      "permission": "NX93.DOC: unchanged archive redistribution permitted.",
-      "audioRights": "Music credited to fin, NEW and CLAUDE.",
-      "source": "User-supplied NX93_100.LZH"
-    },
-
+    
     {
       "id": "nyahax93",
       "title": "NyaHaX'93",
@@ -37,8 +25,7 @@
       "permission": "NX93.DOC: unchanged archive redistribution permitted.",
       "audioRights": "Music credited to fin, NEW and CLAUDE.",
       "source": "User-supplied NX93_110.LZH"
-   },
-
+     },
     
     {
       "id": "twins",
