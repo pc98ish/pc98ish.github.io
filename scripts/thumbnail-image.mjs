@@ -1,5 +1,5 @@
 import {mkdirSync,writeFileSync} from 'node:fs';
-import {deflateSync} from 'node:zlib';
+import {deflateSync,inflateSync} from 'node:zlib';
 import {thumbnailPixels,THUMB_WIDTH,THUMB_HEIGHT,thumbId} from '../site/thumbnail.js';
 const u32=n=>{const b=Buffer.alloc(4);b.writeUInt32BE(n>>>0);return b};
 function crc32(b){let c=0xffffffff;for(const v of b){c^=v;for(let j=0;j<8;j++)c=(c>>>1)^((c&1)?0xedb88320:0)}return (c^0xffffffff)>>>0}
@@ -15,4 +15,14 @@ export function writeThumbnail(id,screen){
  const rgba=thumbnailPixels(screen);if(!rgba)return false;
  const dir=new URL('../public/thumbnails/',import.meta.url);mkdirSync(dir,{recursive:true});
  writeFileSync(new URL(id+'.png',dir),pngThumbnail(rgba));return true;
+}
+
+// Read only the small, filter-0 RGBA PNGs created by this module (build artifacts).
+export function readGeneratedThumbnail(png){
+ if(png.length<33||png.readUInt32BE(16)!==THUMB_WIDTH||png.readUInt32BE(20)!==THUMB_HEIGHT)return null;
+ const chunks=[];let off=8;
+ while(off+12<=png.length){const n=png.readUInt32BE(off),end=off+12+n;if(end>png.length)return null;const type=png.toString('ascii',off+4,off+8);if(type==='IDAT')chunks.push(png.subarray(off+8,off+8+n));off=end;if(type==='IEND')break}
+ const stride=THUMB_WIDTH*4,scan=inflateSync(Buffer.concat(chunks),{maxOutputLength:(stride+1)*THUMB_HEIGHT});if(scan.length!==(stride+1)*THUMB_HEIGHT)return null;
+ const rgba=new Uint8Array(stride*THUMB_HEIGHT);
+ for(let y=0;y<THUMB_HEIGHT;y++){if(scan[y*(stride+1)]!==0)return null;rgba.set(scan.subarray(y*(stride+1)+1,(y+1)*(stride+1)),y*stride)}return rgba;
 }

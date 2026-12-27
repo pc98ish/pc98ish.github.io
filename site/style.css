@@ -231,3 +231,13 @@ body:not(.playing) main{padding-top:12px}
 .dpad .left,.dpad .right{width:130%;min-width:0;max-width:none}
 .dpad .left{justify-self:start}
 .dpad .right{justify-self:end}
+
+/* Deliberately favor the two primary action buttons, keeping C accessible. */
+.right-controls .fire{grid-template-columns:minmax(0,1.2fr) minmax(0,1.2fr) minmax(min(30px,25%),.6fr);aspect-ratio:3.15;grid-template-rows:minmax(0,1fr)}
+.right-controls .fire button{height:100%;min-width:0;min-height:0;aspect-ratio:auto;max-height:none}
+@media(orientation:landscape){
+ .right-controls{--fire-shift:clamp(0px,calc((100dvh - 240px)*.15),31px);--space-shift:calc(var(--fire-shift) + clamp(0px,calc((100dvh - 240px)*.04),9px))}
+ .right-controls .fire{transform:translateY(var(--fire-shift))}
+ .right-controls .space{transform:translateY(var(--space-shift))}
+}
+/* Portrait controls already touch the bottom edge; preserve their vertical positions. */
