@@ -241,3 +241,12 @@ body:not(.playing) main{padding-top:12px}
  .right-controls .space{transform:translateY(var(--space-shift))}
 }
 /* Portrait controls already touch the bottom edge; preserve their vertical positions. */
+
+/* Keep the emergency controls visible in every layout and near the player header. */
+.player-head{position:relative;z-index:3}
+#quick-controls{background:#37658a;border-color:#779aba;font-weight:750;flex:none}
+#quick-controls[aria-expanded="true"]{background:#a75220;border-color:#e4a175}
+.quick-control-menu{position:absolute;top:100%;right:5px;z-index:5;display:flex;gap:5px;padding:6px;background:#172133;border:1px solid #728ca8;border-radius:8px;box-shadow:0 5px 15px #0008;max-width:calc(100% - 10px)}
+.quick-control-menu button{min-width:0;min-height:38px;font-size:13px;padding:6px 9px;flex:1}
+.quick-control-menu button[aria-pressed="true"]{background:#37658a;border-color:#94c2ef}
+@media(max-width:440px){.player-head{flex-wrap:wrap;gap:3px}.player-head strong{flex:1 1 48px;min-width:0}.player-head button{padding-left:5px;padding-right:5px}.quick-control-menu{left:auto;right:3px}.quick-control-menu button{padding:6px 9px}}

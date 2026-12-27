@@ -1,20 +1,20 @@
-import {validateAutoManifest,fetchAutoFile} from './auto-library.js?v=0.1.34';
-import {parseFile} from './import-file.js?v=0.1.34';
+import {validateAutoManifest,fetchAutoFile} from './auto-library.js?v=0.1.35';
+import {parseFile} from './import-file.js?v=0.1.35';
 import {makeFat12} from './fat.js';
 import {lateral,direction} from './input.js';
 import {bundled} from './bundled.js';
 import {TWO_HD} from './disk-import.js';
 const $=id=>document.getElementById(id);
 const status=(s,play=false)=>$(play?'play-status':'global-status').textContent=s;
-import {pcatArchive,PCAT_ID} from './pcat-support.js?v=0.1.34';
-import {names,recognize,isUtility} from './game-catalog.js?v=0.1.34';
-import {takeSharedFiles,validateFiles} from './share-inbox.js?v=0.1.34';
-import {nativeText} from './text-keyboard.js?v=0.1.34';
-import {defaultProfile,normalizeProfile,mouseDelta} from './control-profile.js?v=0.1.34';
-import {playableCatalog,removeManualRegistration} from './catalog-view.js?v=0.1.34';
-import {initialZoom,constrainZoom,gestureZoom,guestPoint,directButton} from './screen-zoom.js?v=0.1.34';
-import {guestCell} from './cursor-tap.js?v=0.1.34';
-import {THUMB_WIDTH,THUMB_HEIGHT,thumbId,validateThumbManifest,playThumbSession,beginPlayThumb,notePlayThumb,samplePlayThumb} from './thumbnail.js?v=0.1.34';
+import {pcatArchive,PCAT_ID} from './pcat-support.js?v=0.1.35';
+import {names,recognize,isUtility} from './game-catalog.js?v=0.1.35';
+import {takeSharedFiles,validateFiles} from './share-inbox.js?v=0.1.35';
+import {nativeText} from './text-keyboard.js?v=0.1.35';
+import {defaultProfile,normalizeProfile,mouseDelta} from './control-profile.js?v=0.1.35';
+import {playableCatalog,removeManualRegistration} from './catalog-view.js?v=0.1.35';
+import {initialZoom,constrainZoom,gestureZoom,guestPoint,directButton} from './screen-zoom.js?v=0.1.35';
+import {guestCell} from './cursor-tap.js?v=0.1.35';
+import {THUMB_WIDTH,THUMB_HEIGHT,thumbId,validateThumbManifest,playThumbSession,beginPlayThumb,notePlayThumb,samplePlayThumb} from './thumbnail.js?v=0.1.35';
 const canvas=$('screen'),ctx=canvas.getContext('2d',{alpha:false});
 const localThumbs=new Map();let defaultThumbs=new Set();
 const thumbKey=id=>'pc98ish-play-thumb-v2:'+id;
@@ -30,7 +30,7 @@ function saveLocalThumb(id,rgba){
 let worker=null,playing=false,demo=false,current=null,boot=null,db=null,raf=0,epoch=0,ready=false,download=null,watchdog=0;
 let fileBusy=false,builtinBoot=null,saveTimer=0;
 let textMode=false,nativeComposing=false,nativeCtrl=false;
-let profileId='demo',profile=defaultProfile('demo');const profiles=new Map();
+let profileId='demo',profile=defaultProfile('demo'),quickOriginalControls=null;const profiles=new Map();
 const mousePointers=new Map(),mouseHeld=new Map();
 let tilt=false,zero=null,filtered=0,tiltDir=0,angle=null,threshold=10,demoX=320,demoY=200;
 let audio=null,audioGain=null,audioAt=0,audioOn=false,lastHaptic=-Infinity;const audioSources=new Set();const held=new Map(),active=new Map();
@@ -134,9 +134,26 @@ for(const event of ['pointerup','pointercancel','lostpointercapture'])zoomWrap.a
 });
 $('zoom-reset').addEventListener('pointerdown',e=>e.preventDefault());
 $('zoom-reset').onclick=resetScreenZoom;
-function syncDirectMode(){const b=$('direct-click-mode');b.hidden=profileId!=='jwc'||!directTouch();b.textContent=directRight?'タップ:R':'タップ:L';b.setAttribute('aria-pressed',String(directRight));$('cad-keyboard').hidden=profileId!=='jwc';$('cad-keyboard').textContent=textMode?'マウス':'キー'}
+function syncDirectMode(){const b=$('direct-click-mode');b.hidden=profileId!=='jwc'||!directTouch();b.textContent=directRight?'タップ:R':'タップ:L';b.setAttribute('aria-pressed',String(directRight))}
 $('direct-click-mode').onclick=()=>{directRight=!directRight;syncDirectMode();touchFeedback()};
-$('cad-keyboard').onclick=()=>{if(textMode)nativeInput.blur();changeProfile({controls:textMode?'mouse':'keyboard',screenMouse:true});if(textMode)nativeInput.focus({preventScroll:true})};
+function showQuickControls(open){
+ const menu=$('quick-control-menu');menu.hidden=!open;$('quick-controls').setAttribute('aria-expanded',String(open));
+ if(open){releaseAll();for(const b of menu.querySelectorAll('[data-quick-controls]'))b.setAttribute('aria-pressed',String(b.dataset.quickControls===profile.controls))}
+}
+function switchQuickControls(mode){
+ if(!['game','keyboard','mouse'].includes(mode)||!playing)return;
+ showQuickControls(false);
+ if(mode!==profile.controls){
+  if(textMode){flushNativeInput();nativeInput.blur()}
+  if(quickOriginalControls===null)quickOriginalControls=profile.controls;
+  profile={...profile,controls:mode};applyProfile();
+ }
+ if(mode==='keyboard')nativeInput.focus({preventScroll:true});else $('quick-controls').focus({preventScroll:true});
+}
+$('quick-controls').onclick=()=>showQuickControls($('quick-control-menu').hidden);
+for(const b of $('quick-control-menu').querySelectorAll('[data-quick-controls]'))b.onclick=()=>switchQuickControls(b.dataset.quickControls);
+document.addEventListener('pointerdown',e=>{if(!$('quick-control-menu').hidden&&!e.target.closest('#quick-controls,#quick-control-menu'))showQuickControls(false)},{capture:true});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('quick-control-menu').hidden){e.preventDefault();e.stopImmediatePropagation();showQuickControls(false);$('quick-controls').focus({preventScroll:true})}},{capture:true});
 new ResizeObserver(()=>{renderZoom();startZoomGesture()}).observe(zoomWrap);
 function syncNativeViewport(){
  const player=$('player'),view=window.visualViewport;
@@ -152,7 +169,7 @@ function loadProfile(id){
  return normalizeProfile(saved,defaults);
 }
 function saveProfile(){
- profiles.set(profileId,{...profile});try{localStorage.setItem('pc98ish-controls:'+profileId,JSON.stringify(profile))}catch{}
+ const saved={...profile,controls:quickOriginalControls??profile.controls};profiles.set(profileId,saved);try{localStorage.setItem('pc98ish-controls:'+profileId,JSON.stringify(saved))}catch{}
 }
 async function lockSelectedOrientation(){
  if(!document.fullscreenElement||!screen.orientation?.lock)return;
@@ -167,7 +184,7 @@ function syncSettings(){
 }
 function showSettings(open){
  const panel=$('options'),wasOpen=!panel.hidden;
- if(open&&!wasOpen){releaseAll();panel.querySelector('.settings-body').scrollTop=0}
+ if(open&&!wasOpen){showQuickControls(false);releaseAll();panel.querySelector('.settings-body').scrollTop=0}
  panel.hidden=!open;for(const id of ['options-toggle','text-options-toggle'])$(id).setAttribute('aria-expanded',String(open));
  // Keep controls behind the settings panel inactive, including keyboard focus.
  for(const el of $('player').children)if(el!==panel)el.inert=open;
@@ -185,6 +202,7 @@ function applyProfile({close=true,lock=false}={}){
  if(lock)lockSelectedOrientation();
 }
 function changeProfile(patch,opts={}){
+ if(Object.hasOwn(patch,'controls'))quickOriginalControls=null;
  profile=normalizeProfile({...profile,...patch},defaultProfile(profileId,isUtility(profileId)));saveProfile();applyProfile(opts);
 }
 function mouseMask(){let mask=0;for(const value of mouseHeld.values())mask|=value;send('mouseButtons',{buttons:mask});document.querySelectorAll('[data-mouse-button]').forEach(b=>b.classList.toggle('active',!!(mask&Number(b.dataset.mouseButton))))}
@@ -358,7 +376,7 @@ function tick(){if(!playing)return;raf=requestAnimationFrame(tick);if(document.h
 function stopWorker(){if(thumbSession?.best&&current?.id)saveLocalThumb(current.id,thumbSession.best);thumbSession=null;clearAudioQueue();clearTimeout(saveTimer);$('save-disk').disabled=true;clearTimeout(watchdog);worker?.terminate();worker=null;ready=false}
 function showPlayer(title,isDemo=false,id='demo'){
  playing=true;demo=isDemo;document.body.classList.add('playing');$('library').hidden=true;$('player').hidden=false;$('game-title').textContent=title;$('overlay').hidden=!isDemo;$('reset').disabled=isDemo;
- profileId=id;directRight=false;profile=loadProfile(id);saveProfile();resetScreenZoom();showSymbolBank(true);applyProfile();$('save-disk').hidden=true;clearAudioQueue();syncAudioState();if(profile.sound&&!isDemo)requestAudio();
+ profileId=id;quickOriginalControls=null;showQuickControls(false);directRight=false;profile=loadProfile(id);saveProfile();resetScreenZoom();showSymbolBank(true);applyProfile();$('save-disk').hidden=true;clearAudioQueue();syncAudioState();if(profile.sound&&!isDemo)requestAudio();
  canvas.width=640;canvas.height=400;ctx.fillStyle='#000';ctx.fillRect(0,0,640,400);
  cancelAnimationFrame(raf);raf=requestAnimationFrame(tick);
 }
@@ -366,7 +384,7 @@ async function enterFullscreen(){
  try{if(!document.fullscreenElement&&$('player').requestFullscreen)await $('player').requestFullscreen();await lockSelectedOrientation()}catch{}
 }
 function closePlayer(){
- nativeInput.blur();resetScreenZoom();showSettings(false);epoch++;download?.abort();download=null;launching=false;fileBusy=false;playing=false;cancelAnimationFrame(raf);stopWorker();releaseAll();setTiltState(false);syncAudioState();clearAudioQueue();audio?.suspend().catch(()=>{});
+ showQuickControls(false);nativeInput.blur();resetScreenZoom();showSettings(false);epoch++;download?.abort();download=null;launching=false;fileBusy=false;playing=false;cancelAnimationFrame(raf);stopWorker();releaseAll();setTiltState(false);syncAudioState();clearAudioQueue();audio?.suspend().catch(()=>{});
  if(document.fullscreenElement)document.exitFullscreen().catch(()=>{});try{screen.orientation?.unlock?.()}catch{}
  document.body.classList.remove('playing');$('player').hidden=true;$('library').hidden=false;current=null;demo=false;refresh().then(runAutoLibrary)
 }
@@ -375,7 +393,7 @@ $('function-toggle').onclick=()=>{setFunctionKeys($('function-keys').hidden);sho
 function startWorker(item){
  stopWorker();releaseAll();current=item;ready=false;$('save-disk').hidden=!items.has(item.id);status('起動中…',true);
  const pcat=item.engine==='pcat';thumbSession=thumbId(item.id)&&!getLocalThumb(item.id)?playThumbSession():null;$('sound-board').parentElement.hidden=pcat;
- const w=pcat?new Worker(new URL('./pcat-worker.js?v=0.1.34',import.meta.url)):new Worker(new URL('./player-worker.js?v=0.1.34',import.meta.url),{type:'module'});worker=w;
+ const w=pcat?new Worker(new URL('./pcat-worker.js?v=0.1.35',import.meta.url)):new Worker(new URL('./player-worker.js?v=0.1.35',import.meta.url),{type:'module'});worker=w;
  let lastMessage=performance.now();
  const check=()=>{if(worker!==w)return;if(performance.now()-lastMessage>12000&&!document.hidden){status('応答がありません。再起動または強制終了できます。',true)}watchdog=setTimeout(check,4000)};
  watchdog=setTimeout(check,4000);
@@ -414,7 +432,7 @@ document.addEventListener('fullscreenchange',()=>{$('full').textContent=document
 function toggleOptions(){$('text-reset').disabled=$('reset').disabled;showSettings($('options').hidden)}
 $('options-toggle').onclick=toggleOptions;$('text-options-toggle').onclick=toggleOptions;$('options-close').onclick=()=>showSettings(false);
 $('mode-switch').onclick=()=>{releaseAll();profile.orientation=profile.orientation==='portrait'?'landscape':'portrait';saveProfile();syncSettings();enterFullscreen()};
-$('keyboard').onclick=()=>{changeProfile({controls:'keyboard'});nativeInput.focus({preventScroll:true})};
+$('keyboard').onclick=()=>switchQuickControls('keyboard');
 $('orientation-select').onchange=e=>{releaseAll();profile.orientation=e.target.value;saveProfile();syncSettings();enterFullscreen()};
 $('controls-select').onchange=e=>changeProfile({controls:e.target.value},{close:false});
 $('screen-mouse').onchange=e=>changeProfile({screenMouse:e.target.checked},{close:false});
@@ -423,7 +441,7 @@ $('tap-click').onchange=e=>{profile.tapClick=e.target.checked;saveProfile();sync
 $('volume').oninput=e=>{profile.volume=Number(e.target.value);saveProfile();syncSettings();syncAudioState()};
 $('sound-board').onchange=e=>{profile.soundBoard=e.target.value;saveProfile();status('音源の変更は再起動すると反映されます。',true)};
 $('haptic').onchange=e=>{profile.haptic=e.target.checked;saveProfile();if(profile.haptic)touchFeedback()};
-$('profile-defaults').onclick=()=>{profile=defaultProfile(profileId,isUtility(profileId));saveProfile();applyProfile({close:false,lock:true});if(profile.sound)requestAudio();else{syncAudioState();audio?.suspend().catch(()=>{})}};
+$('profile-defaults').onclick=()=>{quickOriginalControls=null;profile=defaultProfile(profileId,isUtility(profileId));saveProfile();applyProfile({close:false,lock:true});if(profile.sound)requestAudio();else{syncAudioState();audio?.suspend().catch(()=>{})}};
 $('text-reset').onclick=()=>{$('reset').click()};
 async function getDB(){if(db)return db;db=await new Promise((res,rej)=>{let q=indexedDB.open('pc98ish-v1',1);q.onupgradeneeded=()=>q.result.createObjectStore('files',{keyPath:'id'});q.onsuccess=()=>res(q.result);q.onerror=()=>rej(q.error)});return db}
 async function dbOp(mode,method,...arg){const d=await getDB();return new Promise((res,rej)=>{const t=d.transaction('files',mode),q=t.objectStore('files')[method](...arg);t.oncomplete=()=>res(q.result);t.onerror=()=>rej(t.error);t.onabort=()=>rej(t.error)})}
@@ -477,7 +495,7 @@ function renderCatalog(){
   for(const row of rows){
    const card=document.createElement('article');card.className='card origin-'+row.origin;card.id=row.id;
    const local=getLocalThumb(row.id);
-   const standard=defaultThumbs.has(row.id)?'./thumbnails/'+row.id+'.png?v=0.1.34':'';
+   const standard=defaultThumbs.has(row.id)?'./thumbnails/'+row.id+'.png?v=0.1.35':'';
    const thumb=local||standard;
    if(thumb){const img=document.createElement('img');img.className='catalog-thumb';img.src=thumb;img.alt=row.title+'の起動画面';img.loading='lazy';img.onerror=()=>{if(img.getAttribute('src')===standard){defaultThumbs.delete(row.id);img.remove()}else if(standard)img.src=standard;else img.remove()};card.append(img)}
    const title=document.createElement('h3');title.textContent=row.title;card.append(title);
@@ -531,9 +549,9 @@ async function refresh(){
 }
 async function initAutoLibrary(){
  await Promise.all([
-  (async()=>{try{const reply=await fetch('./auto-library.json?v=0.1.34',{cache:'no-store'});if(reply.ok)autoEntries=validateAutoManifest(await reply.json())}catch{}})(),
-  (async()=>{try{const reply=await fetch('./bundled/boot-status.json?v=0.1.34',{cache:'no-store'});if(reply.ok)bootResults=await reply.json()}catch{}})(),
-  (async()=>{try{const reply=await fetch('./thumbnails.json?v=0.1.34',{cache:'no-store'});if(reply.ok)defaultThumbs=validateThumbManifest(await reply.json())}catch{}})()
+  (async()=>{try{const reply=await fetch('./auto-library.json?v=0.1.35',{cache:'no-store'});if(reply.ok)autoEntries=validateAutoManifest(await reply.json())}catch{}})(),
+  (async()=>{try{const reply=await fetch('./bundled/boot-status.json?v=0.1.35',{cache:'no-store'});if(reply.ok)bootResults=await reply.json()}catch{}})(),
+  (async()=>{try{const reply=await fetch('./thumbnails.json?v=0.1.35',{cache:'no-store'});if(reply.ok)defaultThumbs=validateThumbManifest(await reply.json())}catch{}})()
  ]);
  renderCatalog();$('edit-library').disabled=false;if($('registration-dialog').open)renderRegistrationEditor();runAutoLibrary();
 }
@@ -603,7 +621,7 @@ async function launch(item,entry=null){
  }finally{if(token===epoch){launching=false;download=null}}
 }
 // Browser installation is handled by the browser, not an extra library action.
-if('serviceWorker' in navigator)navigator.serviceWorker.register('./sw.js?v=0.1.34',{type:'module'}).catch(()=>{});
+if('serviceWorker' in navigator)navigator.serviceWorker.register('./sw.js?v=0.1.35',{type:'module'}).catch(()=>{});
 refresh().then(async()=>{
  $('catalog-loading').hidden=true;$('open').disabled=false;
  const url=new URL(location.href),token=url.searchParams.get('shared'),err=url.searchParams.get('shareError');
