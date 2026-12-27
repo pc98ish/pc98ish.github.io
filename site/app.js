@@ -7,6 +7,7 @@ const $=id=>document.getElementById(id);
 const status=(s,play=false)=>$(play?'play-status':'global-status').textContent=s;
 import {allCatalog,names,recognize,chooseCommand,flatNames,isUtility} from './game-catalog.js?v=0.1.9';
 import {takeSharedFiles,validateFiles} from './share-inbox.js';
+import {keyboardRows,preferTextMode} from './text-keyboard.js?v=0.1.10';
 for(const g of allCatalog){
  const a=document.createElement('article');a.className='card';a.id=g.id;
  const h=document.createElement('h2');h.textContent=g.title;
@@ -21,6 +22,7 @@ for(const g of allCatalog){
 const canvas=$('screen'),ctx=canvas.getContext('2d',{alpha:false});
 let worker=null,playing=false,demo=false,current=null,importName='',boot=null,db=null,raf=0,epoch=0,ready=false,download=null,watchdog=0;
 let pendingGame=null,setupGame='',fileBusy=false,bootBusy=false,builtinBoot=null,saveTimer=0;
+let textMode=false,keyboardState={lower:false,symbols:false,ctrl:false};
 let tilt=false,zero=null,filtered=0,tiltDir=0,angle=null,threshold=10,demoX=320,demoY=200;
 let audio=null,audioAt=0,audioOn=false;const held=new Map(),active=new Map();
 const send=(type,data={})=>worker?.postMessage({type,...data});
@@ -28,6 +30,45 @@ function setKey(src,key,on){
  if(on){if(active.has(src))return;active.set(src,key);const was=held.get(key)||0;held.set(key,was+1);if(!was)send('key',{key,on:true})}
  else {key=active.get(src);if(!key)return;active.delete(src);const n=Math.max(0,(held.get(key)||1)-1);if(n)held.set(key,n);else {held.delete(key);send('key',{key,on:false})}}
  document.querySelectorAll('[data-key]').forEach(b=>b.classList.toggle('active',held.has(b.dataset.key)));
+}
+function renderTextKeys(){
+ const rows=keyboardRows(keyboardState);
+ $('text-keyboard').replaceChildren();
+ for(const [i,row] of rows.entries()){
+  const r=document.createElement('div');r.className='text-key-row';if(i===0)r.classList.add('fkey-row');
+  for(const spec of row){
+   const b=document.createElement('button');b.type='button';b.textContent=spec.label;b.style.flex=String(spec.weight||1);
+   if(spec.action){b.className='text-mod';b.setAttribute('aria-pressed',String(spec.action==='case'?keyboardState.lower:spec.action==='symbols'?keyboardState.symbols:keyboardState.ctrl))}
+   if(spec.code==='Enter')b.classList.add('text-enter');
+   if(spec.char===' ')b.classList.add('text-space');
+   b.onpointerdown=e=>e.preventDefault();
+   b.onclick=()=>{
+    if(!textMode||!playing)return;
+    if(spec.action){
+     const k=spec.action==='case'?'lower':spec.action;
+     keyboardState[k]=!keyboardState[k];renderTextKeys();return;
+    }
+    if(!worker||!ready)return;
+    send('tap',{char:spec.char,code:spec.code,ctrl:keyboardState.ctrl});
+    if(keyboardState.ctrl){keyboardState.ctrl=false;renderTextKeys()}
+   };
+   r.append(b);
+  }
+  $('text-keyboard').append(r);
+ }
+}
+async function lockSelectedOrientation(){
+ if(!document.fullscreenElement||!screen.orientation?.lock)return;
+ try{screen.orientation.unlock?.();await screen.orientation.lock(textMode?'portrait':'landscape')}catch{}
+}
+function setTextMode(enabled,lock=true){
+ textMode=!!enabled;releaseAll();if(textMode)setTiltState(false);setFunctionKeys(false);
+ $('player').classList.toggle('text-mode',textMode);
+ $('text-keyboard').hidden=!textMode;$('text-options-toggle').hidden=!textMode;$('text-reset').hidden=!textMode;
+ $('mode-switch').textContent=textMode?'横画面':'縦画面';$('function-toggle').hidden=textMode;$('tilt').hidden=textMode;$('zero').hidden=textMode;$('sensitivity').parentElement.hidden=textMode;
+ $('options').hidden=true;$('options-toggle').setAttribute('aria-expanded','false');$('text-options-toggle').setAttribute('aria-expanded','false');
+ keyboardState={lower:false,symbols:false,ctrl:false};if(textMode)renderTextKeys();
+ if(lock)lockSelectedOrientation();
 }
 function releaseAll(){active.clear();held.clear();send('release');document.querySelectorAll('[data-key]').forEach(b=>b.classList.remove('active'));tiltDir=0}
 function releaseTilt(){setKey('tilt-left','ArrowLeft',false);setKey('tilt-right','ArrowRight',false);tiltDir=0}
@@ -58,7 +99,15 @@ for(const b of document.querySelectorAll('[data-key]')){
  b.addEventListener('contextmenu',e=>e.preventDefault());
 }
 window.addEventListener('keydown',e=>{
- if(!playing||e.target.matches('input,textarea,select')||e.ctrlKey||e.metaKey||e.altKey)return;
+ if(!playing||e.target.matches('input,textarea,select')||e.metaKey||e.altKey)return;
+ if(textMode&&ready){
+  const printable=e.key.length===1&&/^[\x20-\x7e]$/.test(e.key);
+  const special=/^(F(?:[1-9]|10)|Escape|Tab|Backspace|Delete|Insert|Home|End|PageUp|PageDown|Pause|Enter|Arrow(?:Up|Down|Left|Right))$/.test(e.code);
+  if((!e.ctrlKey&&(printable||special))||(e.ctrlKey&&/^[cCxXzZ]$/.test(e.key))){
+   e.preventDefault();send('tap',{char:printable?e.key:undefined,code:special?e.code:undefined,ctrl:e.ctrlKey});return;
+  }
+ }
+ if(e.ctrlKey)return;
  if(/^(Arrow|Key[A-Z]$|Digit[0-9]$|Numpad|F[0-9]+$|Space$|Enter$|Escape$|Backspace$|Tab$|Shift|Control|Delete$|Home$|End$|Page|Minus$|Equal$|Comma$|Period$|Slash$|Semicolon$|Quote$|Bracket|Backslash$)/.test(e.code)){e.preventDefault();setKey('key:'+e.code,e.code,true)}
 });
 window.addEventListener('keyup',e=>{if(active.has('key:'+e.code)){e.preventDefault();setKey('key:'+e.code,e.code,false)}});
@@ -85,14 +134,14 @@ function drawDemo(){canvas.width=640;canvas.height=400;ctx.fillStyle='#0c1422';c
 }
 function tick(){if(!playing)return;raf=requestAnimationFrame(tick);if(document.hidden)return;if(tilt&&sensorSeen&&performance.now()-sensorSeen>1000)releaseTilt();if(demo)drawDemo()}
 function stopWorker(){clearTimeout(saveTimer);$('save-disk').disabled=true;clearTimeout(watchdog);worker?.terminate();worker=null;ready=false}
-function showPlayer(title,isDemo=false){
+function showPlayer(title,isDemo=false,asText=false){
  playing=true;demo=isDemo;document.body.classList.add('playing');$('library').hidden=true;$('player').hidden=false;$('game-title').textContent=title;$('overlay').hidden=!isDemo;$('reset').disabled=isDemo;
- $('options').hidden=true;$('options-toggle').setAttribute('aria-expanded','false');$('typing').hidden=true;setFunctionKeys(false);$('save-disk').hidden=true;
+ $('options').hidden=true;$('options-toggle').setAttribute('aria-expanded','false');setTextMode(asText,false);$('save-disk').hidden=true;
  canvas.width=640;canvas.height=400;ctx.fillStyle='#000';ctx.fillRect(0,0,640,400);
  cancelAnimationFrame(raf);raf=requestAnimationFrame(tick);
 }
 async function enterFullscreen(){
- try{if(!document.fullscreenElement&&$('player').requestFullscreen)await $('player').requestFullscreen();if(document.fullscreenElement)await screen.orientation?.lock?.('landscape').catch(()=>{})}catch{}
+ try{if(!document.fullscreenElement&&$('player').requestFullscreen)await $('player').requestFullscreen();await lockSelectedOrientation()}catch{}
 }
 function closePlayer(){
  epoch++;download?.abort();download=null;launching=false;fileBusy=false;playing=false;cancelAnimationFrame(raf);stopWorker();releaseAll();setTiltState(false);audioOn=false;audio?.suspend().catch(()=>{});$('sound').textContent='音声 OFF';
@@ -103,7 +152,7 @@ function setFunctionKeys(enabled){releaseAll();$('function-keys').hidden=!enable
 $('function-toggle').onclick=()=>{setFunctionKeys($('function-keys').hidden);$('options').hidden=true;$('options-toggle').setAttribute('aria-expanded','false')};
 function startWorker(item){
  stopWorker();releaseAll();current=item;ready=false;$('save-disk').hidden=!items.has(item.id);status('起動中…',true);
- const w=new Worker(new URL('./player-worker.js?v=0.1.9',import.meta.url),{type:'module'});worker=w;
+ const w=new Worker(new URL('./player-worker.js?v=0.1.10',import.meta.url),{type:'module'});worker=w;
  let lastMessage=performance.now();
  const check=()=>{if(worker!==w)return;if(performance.now()-lastMessage>12000&&!document.hidden){status('応答がありません。再起動または強制終了できます。',true)}watchdog=setTimeout(check,4000)};
  watchdog=setTimeout(check,4000);
@@ -130,12 +179,14 @@ $('save-disk').onclick=()=>{
 };
 $('back').onclick=closePlayer;$('force').onclick=closePlayer;
 $('demo').onclick=()=>{stopWorker();releaseAll();demoX=320;demoY=200;showPlayer('操作確認',true);enterFullscreen();status('方向キーで四角を動かす操作確認',true)};
-$('reset').onclick=()=>{if(current){audio?.suspend().catch(()=>{});audioOn=false;$('sound').textContent='音声 OFF';showPlayer(current.title);startWorker(current)}};
+$('reset').onclick=()=>{if(current){audio?.suspend().catch(()=>{});audioOn=false;$('sound').textContent='音声 OFF';showPlayer(current.title,false,textMode);startWorker(current)}};
 $('full').onclick=()=>{if(document.fullscreenElement)document.exitFullscreen().catch(()=>{});else enterFullscreen()};
 document.addEventListener('fullscreenchange',()=>{$('full').textContent=document.fullscreenElement?'全画面解除':'全画面'});
-$('options-toggle').onclick=()=>{const v=$('options').hidden;$('options').hidden=!v;$('options-toggle').setAttribute('aria-expanded',String(v))};
-$('keyboard').onclick=()=>{$('typing').hidden=!$('typing').hidden;if(!$('typing').hidden)$('command').focus()};
-$('typing').onsubmit=e=>{e.preventDefault();if(worker&&ready){send('text',{text:$('command').value+'\n'});$('command').value='';$('typing').hidden=true;canvas.focus()}};
+function toggleOptions(){$('text-reset').disabled=$('reset').disabled;const v=$('options').hidden;$('options').hidden=!v;$('options-toggle').setAttribute('aria-expanded',String(v));$('text-options-toggle').setAttribute('aria-expanded',String(v))}
+$('options-toggle').onclick=toggleOptions;$('text-options-toggle').onclick=toggleOptions;
+$('mode-switch').onclick=()=>{setTextMode(!textMode,false);enterFullscreen()};
+$('keyboard').onclick=()=>{setTextMode(true,false);enterFullscreen()};
+$('text-reset').onclick=()=>{$('reset').click()};
 async function getDB(){if(db)return db;db=await new Promise((res,rej)=>{let q=indexedDB.open('pc98ish-v1',1);q.onupgradeneeded=()=>q.result.createObjectStore('files',{keyPath:'id'});q.onsuccess=()=>res(q.result);q.onerror=()=>rej(q.error)});return db}
 async function dbOp(mode,method,...arg){const d=await getDB();return new Promise((res,rej)=>{const t=d.transaction('files',mode),q=t.objectStore('files')[method](...arg);t.oncomplete=()=>res(q.result);t.onerror=()=>rej(t.error);t.onabort=()=>rej(t.error)})}
 const items=new Map();
@@ -235,7 +286,7 @@ async function loadBundled(id){
  if(launching||fileBusy||bootBusy)return;
  const app=bundled[id];if(!app)return;fileBusy=true;
  const token=++epoch;download=new AbortController();const signal=download.signal;
- showPlayer(app.title);$('reset').disabled=true;enterFullscreen();status('起動ファイルを読み込んでいます…',true);
+ showPlayer(app.title,false,preferTextMode(id));$('reset').disabled=true;enterFullscreen();status('起動ファイルを読み込んでいます…',true);
  try{
   const response=await fetch('./bundled/'+app.disk,{signal});if(!response.ok)throw Error('起動データがありません');
   const bytes=new Uint8Array(await response.arrayBuffer());if(bytes.length!==1261568)throw Error('起動データのサイズが正しくありません');
@@ -248,7 +299,7 @@ for(const b of document.querySelectorAll('[data-bundled]'))b.onclick=()=>loadBun
 async function launch(item){
  if(launching)return;launching=true;const token=++epoch;
  try{
-  showPlayer(item.title);enterFullscreen();
+  showPlayer(item.title,false,preferTextMode(item.id,isUtility(item.id)));enterFullscreen();
   if(item.archive&&!boot&&!builtinBoot){
    $('reset').disabled=true;status('内蔵FreeDOSを読み込んでいます…',true);
    download=new AbortController();
@@ -269,7 +320,7 @@ let installPrompt=null;
 window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();installPrompt=e;$('install').hidden=false});
 $('install').onclick=async()=>{const p=installPrompt;if(!p)return;installPrompt=null;$('install').hidden=true;await p.prompt()};
 window.addEventListener('appinstalled',()=>{$('install').hidden=true;installPrompt=null});
-if('serviceWorker' in navigator)navigator.serviceWorker.register('./sw.js?v=0.1.9',{type:'module'}).catch(()=>{});
+if('serviceWorker' in navigator)navigator.serviceWorker.register('./sw.js?v=0.1.10',{type:'module'}).catch(()=>{});
 refresh().then(async()=>{
  const url=new URL(location.href),token=url.searchParams.get('shared'),err=url.searchParams.get('shareError');
  if(!token&&!err)return;

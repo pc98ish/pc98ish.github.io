@@ -1,5 +1,6 @@
 // All guest execution lives here; terminating this Worker never calls into a frozen guest.
 import {startupCommand} from './bundled.js';
+import {keyboardTap} from './text-keyboard.js?v=0.1.10';
 let pc,core,current,timer,last=0,debt=0,lastVersion=-1,visible=true,audioEnabled=false,screenReady=true,heartbeat=0;
 const held=new Map(),pending=new Map();
 const fallback={ArrowUp:0x3a,ArrowLeft:0x3b,ArrowRight:0x3c,ArrowDown:0x3d,Space:0x34,Enter:0x1c,Escape:0x00,KeyZ:0x29,KeyX:0x2a,KeyC:0x2b};
@@ -46,6 +47,9 @@ self.onmessage=async({data:m})=>{try{
    if(bytes.length!==current.bytes.length)throw Error('ディスクのサイズが変わりました');
    postMessage({type:'disk-saved',bytes},[bytes.buffer]);
   }catch(e){send('disk-save-error',{message:e.message})}
+ }else if(m.type==='tap'){
+  if(!pc||!core)return;
+  const stroke=keyboardTap(m,core);if(stroke)pc.pressKey(stroke.code,{shift:stroke.shift,ctrl:stroke.ctrl});
  }else if(m.type==='key')key(m.key,m.on);
  else if(m.type==='release')releaseAll();
  else if(m.type==='text')pc?.typeText(m.text);

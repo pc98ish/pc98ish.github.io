@@ -92,3 +92,35 @@ body.playing main{padding:0;max-width:none}
 @media(orientation:landscape){.function-keys{grid-template-columns:repeat(18,minmax(0,1fr))}.function-keys button{font-size:clamp(9px,1.35vw,13px)}}
 .section-link{border:1px solid var(--line);border-radius:10px;background:#fff;padding:10px 14px;font-weight:650}
 #games,#utilities{scroll-margin-top:12px}
+
+/* Text mode is selected explicitly; rotation never changes the chosen mode. */
+.player.text-mode{display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr) minmax(0,1.13fr) auto}
+.player.text-mode .player-head{grid-column:1;grid-row:1;min-width:0}
+.player.text-mode .player-head #reset{display:none}
+.player.text-mode #mode-switch{background:#37658a;border-color:#779aba}
+.player.text-mode .play-area{grid-column:1;grid-row:2;display:flex;min-height:0;padding:0}
+.player.text-mode .screen-wrap{flex:1;height:100%;width:100%;min-width:0;min-height:0}
+.player.text-mode .dpad,.player.text-mode .right-controls,.player.text-mode .function-keys{display:none!important}
+.player.text-mode .play-status{grid-column:1;grid-row:4}
+.text-keyboard{grid-column:1;grid-row:3;min-width:0;min-height:0;display:grid;grid-template-rows:repeat(8,minmax(0,1fr));gap:4px;background:#172133;padding:5px 4px;user-select:none;-webkit-user-select:none;touch-action:manipulation}
+.text-key-row{display:flex;min-width:0;min-height:0;gap:4px}
+.text-key-row button{min-width:0;padding:0 1px;border-radius:6px;font:650 clamp(11px,4.3vw,23px)/1 system-ui,sans-serif;color:#f1f6ff;background:#33445b;border-color:#586b84;touch-action:manipulation;white-space:nowrap;overflow:hidden}
+.text-key-row .fkey-row button,.text-key-row button.text-mod,.text-key-row .text-enter,.text-key-row .text-space{font-size:clamp(10px,2.9vw,16px)}
+.fkey-row button{font-size:clamp(10px,2.9vw,16px);background:#24344c}
+.text-key-row button.text-mod[aria-pressed=true]{color:#132337;background:#e9bd76;border-color:#ffe1aa}
+.text-key-row button.text-enter{background:#226a9c;border-color:#83bde3}
+.text-key-row button.text-space{background:#46566a}
+.text-key-row button:active{background:#dfe8f6;color:#152238}
+.player.text-mode .options{top:36px}
+.player.text-mode #play-status{grid-column:1/-1;grid-row:4}
+@media(max-width:440px){.player-head button{padding:5px 5px;font-size:11px}.player.text-mode .player-head{gap:3px}.text-key-row{gap:3px}.text-keyboard{gap:3px;padding-left:3px;padding-right:3px}}
+/* If a browser cannot lock portrait, the same keyboard remains usable sideways. */
+@media(orientation:landscape){
+ .player.text-mode{grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);grid-template-rows:auto minmax(0,1fr) auto}
+ .player.text-mode .player-head{grid-column:1/-1;grid-row:1}
+ .player.text-mode .play-area{grid-column:1;grid-row:2}
+ .player.text-mode .text-keyboard{grid-column:2;grid-row:2;padding:3px;gap:3px}
+ .player.text-mode #play-status{grid-column:1/-1;grid-row:3}
+ .text-key-row button{font-size:clamp(10px,3.8dvh,20px)}
+ .fkey-row button,.text-key-row button.text-mod,.text-key-row .text-enter,.text-key-row .text-space{font-size:clamp(9px,2.8dvh,14px)}
+}

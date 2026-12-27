@@ -12,13 +12,15 @@ test('guest frames, input and forced termination are isolated from host',async()
  try{
   await mkdir(join(dir,'engine/dist'),{recursive:true});
   await writeFile(join(dir,'package.json'),'{"type":"module"}');
-  for(const file of ['player-worker.js','bundled.js'])await copyFile(join(source,file),join(dir,file));
+  for(const file of ['player-worker.js','bundled.js','text-keyboard.js'])await copyFile(join(source,file),join(dir,file));
   await writeFile(join(dir,'engine/dist/index.js'),`
-   export const DOM_CODE_MAP={ArrowLeft:1,KeyZ:2};
+   export const DOM_CODE_MAP={ArrowLeft:1,KeyZ:2,Enter:28};
+   export const strokeForChar=ch=>ch==='A'?{code:29,shift:true}:undefined;
    export class PC98{
     static async create(){return new PC98()}
     frames=0;isPowered=true;screenVersion=0;sampleRate=44100;
     insertDisk(){}reset(){}releaseAllKeys(){} keyUp(){} typeText(){} readDisk(){return new Uint8Array([42])}
+    pressKey(code,opts){postMessage({type:'typed',code,opts})}
     keyDown(k){if(k===2){postMessage({type:'frozen'});while(true){}}}
     runFrames(n){this.frames+=n;this.screenVersion++}
     screen(){return {width:2,height:2,version:this.screenVersion,rgba:new Uint8ClampedArray(16)}}
@@ -34,6 +36,8 @@ test('guest frames, input and forced termination are isolated from host',async()
   let next=waitFor('ready');w.postMessage({type:'init',item:{kind:'fdd',filename:'test.hdm',bytes:new Uint8Array(1)}});await next;
   const frame=await waitFor('screen');assert.equal(frame.rgba.length,16);w.postMessage({type:'screenAck'});
   next=waitFor('disk-saved');w.postMessage({type:'saveDisk'});assert.deepEqual((await next).bytes,new Uint8Array([42]));
+  next=waitFor('typed');w.postMessage({type:'tap',char:'A'});assert.deepEqual(await next,{type:'typed',code:29,opts:{shift:true,ctrl:false}});
+  next=waitFor('typed');w.postMessage({type:'tap',code:'Enter'});assert.deepEqual(await next,{type:'typed',code:28,opts:{shift:false,ctrl:false}});
   next=waitFor('frozen');w.postMessage({type:'key',key:'KeyZ',on:true});await next;
   const code=await w.terminate();assert.equal(typeof code,'number');w=null;
  }finally{if(w)await w.terminate();await rm(dir,{recursive:true,force:true})}
