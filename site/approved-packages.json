@@ -13,6 +13,19 @@
       "audioRights": "SC.MAN requests BGM collaboration; existing PC98 gameplay is sound-effects only. https://www.nicozon.net/watch/sm5069876",
       "source": "https://tansubeya.x0.to/bio100/SC100.LZH"
     },
+
+    {
+  "id": "superdepth",
+  "title": "Super Depth",
+  "type": "archive",
+  "path": "approved/DEPTH100.LZH",
+  "size": 75268,
+  "sha256": "888cd5690e0157ec2337b73445b3f9eefb2b1872dd3cdde09a25f431dc8ae424",
+  "command": "DEPTH.EXE",
+  "permission": "DEPTH.DOC: unchanged noncommercial redistribution permitted.",
+  "audioRights": "Music copyright belongs to FIN and CLAUDE; rights described in DEPTHBGM.DOC.",
+  "source": "User-supplied DEPTH100.LZH"
+    }
     {
       "id": "twins",
       "title": "TWINS",
