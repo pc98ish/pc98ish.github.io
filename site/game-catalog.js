@@ -24,6 +24,7 @@ export const catalog=[
  ['dada','夕゛夕゛','Bio_100% · テキストアドベンチャー',['DADA'],['DADA.EXE'],'dada'],
  ['eforth','eFORTH','Bio_100% · 3Dシューティング試作',['EFORTH07'],['EFORTH.COM','EFORTH.BAT'],'ef'],
  ['f1gp','Folmura-1 GrandPrix ’92','Bio_100% · レース',['F1GP083'],['F1GP.EXE'],'folmura1'],
+ ['finalty-at','Super Depth 2 “Finalty” (PC/AT)','Bio_100% · PC/AT版 / 個人所有ファイルのみ',['FINAT100'],['FINALTYB.BAT'],'finalty'],
  ['finalty','Super Depth 2 “Finalty”','Bio_100% · シューティング',['FINAL100'],[],'finalty'],
  ['flixx','FLIXX','Bio_100% · アクション',['FLIXX100'],['FLIXX.EXE'],'flixx'],
  ['geminisnake','Gemini Snake','Bio_100% · 対戦パズル',['GS100'],['GSNAKE.EXE'],'gemini-snake'],

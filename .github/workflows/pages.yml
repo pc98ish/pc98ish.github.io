@@ -62,6 +62,13 @@ jobs:
           tar -xzf fflate-0.8.2.tgz
           cp package/esm/browser.js "$GITHUB_WORKSPACE/public/deps/fflate.js"
           cp package/LICENSE "$GITHUB_WORKSPACE/public/licenses/fflate.txt"
+          rm -rf package
+          npm pack emulators@8.5.3
+          tar -xzf emulators-8.5.3.tgz
+          mkdir -p "$GITHUB_WORKSPACE/public/deps/dosbox"
+          cp package/dist/{emulators.js,wdosbox.js,wdosbox.wasm,wlibzip.js,wlibzip.wasm} "$GITHUB_WORKSPACE/public/deps/dosbox/"
+          cp package/LICENSE "$GITHUB_WORKSPACE/public/licenses/DOSBox-GPL.txt"
+          printf '%s\n' '{"type":"commonjs"}' > "$GITHUB_WORKSPACE/public/deps/dosbox/package.json"
           cd "$GITHUB_WORKSPACE"
           touch public/.nojekyll
           test -s public/engine/wasm/np2.wasm
@@ -81,6 +88,7 @@ jobs:
           node scripts/freedos-check.mjs
           node scripts/disk-save-check.mjs
           node scripts/text-keyboard-check.mjs
+          node scripts/pcat-check.mjs
           node scripts/audio-check.mjs
       - name: Prepare automatic library and offline asset list
         run: node scripts/prepare-auto-library.mjs

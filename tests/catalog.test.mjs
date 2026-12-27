@@ -11,7 +11,7 @@ test('known archive names match exact versions, case and download duplicates',()
  assert.equal(recognize('STB120.LZH'),'sengokuturb');
  assert.equal(recognize('POY100.LZH'),'poy');
  assert.equal(recognize('NX93_110.LZH'),'nyahax93');
- assert.equal(recognize('FINAT100.LZH'),'');
+ assert.equal(recognize('FINAT100.LZH'),'finalty-at');
  assert.equal(recognize('TWINS110.LZH'),'twins');
  assert.equal(recognize('TW212.LZH'),'twins2');
  assert.equal(recognize('C2ED100.LZH'),'c2ed');
@@ -46,7 +46,7 @@ test('share/import file validation',()=>{
 });
 
 test('game-first catalog and exact utility recognition',()=>{
- assert.equal(catalog.length,37);
+ assert.equal(catalog.length,38);
  assert.equal(utilities.length,11);
  assert.equal(new Set(allCatalog.map(g=>g.id)).size,allCatalog.length);
  assert.equal(recognize('fd98_313 (2).lzh'),'fd');
