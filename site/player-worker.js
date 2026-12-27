@@ -1,7 +1,7 @@
 // All guest execution lives here; terminating this Worker never calls into a frozen guest.
 import {startupCommand} from './bundled.js';
 import {keyboardTap} from './text-keyboard.js?v=0.1.11';
-import {MouseButtons} from './control-profile.js?v=0.1.11';
+import {MouseButtons,SOUND_BOARDS} from './control-profile.js?v=0.1.12';
 const mouse=new MouseButtons();let lastMouse=0;
 function applyMouse(mask){if(pc&&mask!==lastMouse){lastMouse=mask;pc.mouseButtons(!!(mask&1),!!(mask&2))}}
 let pc,core,current,timer,last=0,debt=0,lastVersion=-1,visible=true,audioEnabled=false,screenReady=true,heartbeat=0;
@@ -39,7 +39,8 @@ function tick(){
 self.onmessage=async({data:m})=>{try{
  if(m.type==='init'){
   current={...m.item,commandSent:false};core=await import('./engine/dist/index.js');
-  pc=await core.PC98.create({config:{cpu:'i286',clockMultiple:4}});
+  pc=await core.PC98.create({config:{cpu:'i286',clockMultiple:4,soundBoard:SOUND_BOARDS.includes(m.soundBoard)?m.soundBoard:'86'}});
+  audioEnabled=m.audioEnabled===true;
   if(current.archive){pc.insertDisk('fdd',0,m.boot.filename,m.boot.bytes);pc.insertDisk('fdd',1,current.filename,current.bytes)}
   else {pc.insertDisk(current.kind,0,current.filename,current.bytes);if(current.dataDisk)pc.insertDisk('fdd',1,'microef.hdm',current.dataDisk)}
   pc.reset();send('ready');tick();

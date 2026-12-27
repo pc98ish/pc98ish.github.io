@@ -26,7 +26,7 @@ test('guest frames, input and forced termination are isolated from host',async()
     keyDown(k){if(k===2){postMessage({type:'frozen'});while(true){}}}
     runFrames(n){this.frames+=n;this.screenVersion++}
     screen(){return {width:2,height:2,version:this.screenVersion,rgba:new Uint8ClampedArray(16)}}
-    drainAudio(){return new Int16Array(0)} textScreen(){return ''}
+    drainAudio(){return new Int16Array([0,123,-123,0])} textScreen(){return ''}
    }`);
   await writeFile(join(dir,'wrapper.js'),`
    import {parentPort} from 'node:worker_threads';
@@ -37,6 +37,7 @@ test('guest frames, input and forced termination are isolated from host',async()
   const waitFor=type=>new Promise((resolve,reject)=>{const timeout=setTimeout(()=>{w.off('message',listener);reject(Error('timeout: '+type))},3000);function listener(m){if(m.type===type){clearTimeout(timeout);w.off('message',listener);resolve(m)}else if(m.type==='error'){clearTimeout(timeout);w.off('message',listener);reject(Error(m.message))}}w.on('message',listener)});
   let next=waitFor('ready');w.postMessage({type:'init',item:{kind:'fdd',filename:'test.hdm',bytes:new Uint8Array(1)}});await next;
   const frame=await waitFor('screen');assert.equal(frame.rgba.length,16);w.postMessage({type:'screenAck'});
+  next=waitFor('audio');w.postMessage({type:'audio',enabled:true});const audio=await next;assert.equal(audio.sampleRate,44100);assert.deepEqual(audio.samples,new Int16Array([0,123,-123,0]));
   next=waitFor('disk-saved');w.postMessage({type:'saveDisk'});assert.deepEqual((await next).bytes,new Uint8Array([42]));
   next=waitFor('typed');w.postMessage({type:'tap',char:'A'});assert.deepEqual(await next,{type:'typed',code:29,opts:{shift:true,ctrl:false}});
   next=waitFor('typed');w.postMessage({type:'tap',code:'Enter'});assert.deepEqual(await next,{type:'typed',code:28,opts:{shift:false,ctrl:false}});

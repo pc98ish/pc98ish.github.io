@@ -46,6 +46,7 @@ entry:
  mov si,offset help
  mov di,480
  call print
+ call beep_ok
 .if MODE == 0
  mov word ptr [pos], 1640
  mov byte ptr [score],0
@@ -118,6 +119,7 @@ moved:
  cmp bx,[target]
  jne game
  inc byte ptr [score]
+ call beep_ok
  cmp byte ptr [score],9
  jne nexttarget
  mov si,offset win
@@ -204,7 +206,8 @@ overflow:
 check:
  mov al,[value]
  cmp al,[target]
- jne game
+ jne wrong
+ call beep_ok
  inc byte ptr [score]
  cmp byte ptr [score],100
  jb scoreok
@@ -217,6 +220,10 @@ scoreok:
  sub al,100
 save:
  mov [target],al
+ jmp game
+wrong:
+ mov dx,4800
+ call beep
  jmp game
 number:
  xor ah,ah
@@ -239,6 +246,32 @@ value: .byte 0
 target: .byte 42
 score: .byte 0
 .endif
+/* Brief original PC-98 motherboard speaker effect, no melody. */
+beep_ok:
+ push dx
+ mov dx,1900
+ call beep
+ pop dx
+ ret
+beep:
+ push ax
+ push cx
+ mov al,0x76
+ out 0x77,al
+ mov al,dl
+ out 0x73,al
+ mov al,dh
+ out 0x73,al
+ mov al,0x06
+ out 0x37,al
+ mov cx,0xffff
+beep_wait:
+ loop beep_wait
+ mov al,0x07
+ out 0x37,al
+ pop cx
+ pop ax
+ ret
 print:
  lodsb
  test al,al

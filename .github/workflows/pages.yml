@@ -81,6 +81,7 @@ jobs:
           node scripts/freedos-check.mjs
           node scripts/disk-save-check.mjs
           node scripts/text-keyboard-check.mjs
+          node scripts/audio-check.mjs
       - uses: actions/upload-pages-artifact@v3
         with:
           path: public

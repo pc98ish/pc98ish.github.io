@@ -157,3 +157,5 @@ body.playing main{padding:0;max-width:none}
  .player.mouse-mode .mouse-controls{grid-column:2;grid-row:2}
  .player.mouse-mode #play-status{grid-column:1/-1;grid-row:3}
 }
+#sound-quick{min-width:35px;color:#b7e9ce}
+#sound-quick.audio-wait{background:#795b30;color:#fff0ba;border-color:#bd9455}

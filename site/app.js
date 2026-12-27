@@ -8,7 +8,7 @@ const status=(s,play=false)=>$(play?'play-status':'global-status').textContent=s
 import {allCatalog,names,recognize,chooseCommand,flatNames,isUtility} from './game-catalog.js?v=0.1.9';
 import {takeSharedFiles,validateFiles} from './share-inbox.js';
 import {keyboardRows} from './text-keyboard.js?v=0.1.11';
-import {defaultProfile,normalizeProfile,mouseDelta} from './control-profile.js?v=0.1.11';
+import {defaultProfile,normalizeProfile,mouseDelta} from './control-profile.js?v=0.1.12';
 for(const g of allCatalog){
  const a=document.createElement('article');a.className='card';a.id=g.id;
  const h=document.createElement('h2');h.textContent=g.title;
@@ -27,7 +27,7 @@ let textMode=false,keyboardState={lower:false,symbols:false,ctrl:false};
 let profileId='demo',profile=defaultProfile('demo');const profiles=new Map();
 const mousePointers=new Map(),mouseHeld=new Map();
 let tilt=false,zero=null,filtered=0,tiltDir=0,angle=null,threshold=10,demoX=320,demoY=200;
-let audio=null,audioAt=0,audioOn=false;const held=new Map(),active=new Map();
+let audio=null,audioGain=null,audioAt=0,audioOn=false,lastHaptic=-Infinity;const audioSources=new Set();const held=new Map(),active=new Map();
 const send=(type,data={})=>worker?.postMessage({type,...data});
 function setKey(src,key,on){
  if(on){if(active.has(src))return;active.set(src,key);const was=held.get(key)||0;held.set(key,was+1);if(!was)send('key',{key,on:true})}
@@ -47,6 +47,7 @@ function renderTextKeys(){
    b.onpointerdown=e=>e.preventDefault();
    b.onclick=()=>{
     if(!textMode||!playing)return;
+    touchFeedback();
     if(spec.action){
      const k=spec.action==='case'?'lower':spec.action;
      keyboardState[k]=!keyboardState[k];renderTextKeys();return;
@@ -77,6 +78,7 @@ function syncSettings(){
  $('screen-mouse').checked=profile.screenMouse||profile.controls==='mouse';$('screen-mouse').disabled=profile.controls==='mouse';
  $('mouse-speed').value=profile.mouseSpeed;$('mouse-speed-value').textContent=profile.mouseSpeed.toFixed(2).replace(/0+$/,'').replace(/\.$/,'');$('tap-click').checked=profile.tapClick;
  $('mode-switch').textContent=profile.orientation==='portrait'?'横画面':'縦画面';
+ $('volume').value=profile.volume;$('volume-value').textContent=profile.volume+'%';$('sound-board').value=profile.soundBoard;$('haptic').checked=profile.haptic;syncSoundButtons();
 }
 function showSettings(open){
  $('options').hidden=!open;for(const id of ['options-toggle','text-options-toggle'])$(id).setAttribute('aria-expanded',String(open));
@@ -133,7 +135,7 @@ function bindMouseSurface(el){
 }
 bindMouseSurface(canvas);bindMouseSurface($('mouse-pad'));
 for(const b of document.querySelectorAll('[data-mouse-button]')){
- b.addEventListener('pointerdown',e=>{if(!playing||!ready)return;e.preventDefault();b.setPointerCapture(e.pointerId);mouseHeld.set('button:'+e.pointerId,Number(b.dataset.mouseButton));mouseMask()});
+ b.addEventListener('pointerdown',e=>{if(!playing||!ready)return;e.preventDefault();b.setPointerCapture(e.pointerId);if(e.pointerType!=='mouse')touchFeedback();mouseHeld.set('button:'+e.pointerId,Number(b.dataset.mouseButton));mouseMask()});
  for(const ev of ['pointerup','pointercancel','lostpointercapture'])b.addEventListener(ev,e=>{if(mouseHeld.delete('button:'+e.pointerId))mouseMask()});
  b.addEventListener('click',e=>{if(e.detail===0&&playing&&ready)send('mouseTap',{button:Number(b.dataset.mouseButton)})});
  b.addEventListener('contextmenu',e=>e.preventDefault());
@@ -161,7 +163,7 @@ $('zero').onclick=()=>{zero=null;releaseTilt();status('現在の持ち方でゼ�
 $('sensitivity').oninput=e=>{threshold=Number(e.target.value);$('sensitivity-value').textContent=threshold+'°'};
 for(const b of document.querySelectorAll('[data-key]')){
  const stop=e=>{e.preventDefault();setKey('pointer:'+e.pointerId,b.dataset.key,false)};
- b.addEventListener('pointerdown',e=>{e.preventDefault();b.setPointerCapture(e.pointerId);setKey('pointer:'+e.pointerId,b.dataset.key,true)});
+ b.addEventListener('pointerdown',e=>{e.preventDefault();b.setPointerCapture(e.pointerId);if(e.pointerType!=='mouse')touchFeedback();setKey('pointer:'+e.pointerId,b.dataset.key,true)});
  for(const ev of ['pointerup','pointercancel','lostpointercapture'])b.addEventListener(ev,stop);
  b.addEventListener('contextmenu',e=>e.preventDefault());
 }
@@ -179,19 +181,76 @@ window.addEventListener('keydown',e=>{
 });
 window.addEventListener('keyup',e=>{if(active.has('key:'+e.code)){e.preventDefault();setKey('key:'+e.code,e.code,false)}});
 window.addEventListener('blur',releaseAll);
-document.addEventListener('visibilitychange',()=>{releaseAll();send('visible',{visible:!document.hidden});zero=null; if(audio)audioAt=audio.currentTime;if(document.hidden)audio?.suspend();else if(audioOn)audio?.resume().catch(()=>{})});
+function touchFeedback(){
+ if(!profile.haptic||!navigator.vibrate)return;
+ const now=performance.now();if(now-lastHaptic<45)return;lastHaptic=now;
+ try{navigator.vibrate(10)}catch{}
+}
+function syncSoundButtons(){
+ const enabled=!!profile.sound,actual=enabled&&audioOn;
+ $('sound-quick').textContent=actual?'音ON':enabled?'音開始':'音OFF';
+ $('sound-quick').setAttribute('aria-label',actual?'ゲーム音を消す':enabled?'ゲーム音を開始':'ゲーム音を有効にする');
+ $('sound-quick').classList.toggle('audio-wait',enabled&&!actual);
+ $('sound').textContent=actual?'音声 ON':enabled?'音声を開始':'音声 OFF';
+}
+function clearAudioQueue(){
+ for(const source of audioSources){try{source.stop()}catch{}}audioSources.clear();audioAt=audio?.currentTime||0;
+}
+function syncAudioState(){
+ const active=!!(playing&&!demo&&!document.hidden&&profile.sound&&audio?.state==='running');
+ if(active!==audioOn){
+  audioOn=active;clearAudioQueue();send('audio',{enabled:audioOn});
+ }
+ if(audioGain)audioGain.gain.value=profile.volume/100;
+ syncSoundButtons();
+}
+function requestAudio(){
+ if(!playing||demo||!profile.sound||document.hidden){syncAudioState();return Promise.resolve(false)}
+ try{
+  if(!audio){
+   const Audio=window.AudioContext||window.webkitAudioContext;
+   if(!Audio)throw Error('Web Audioに対応していません');
+   audio=new Audio({latencyHint:'interactive'});audioGain=audio.createGain();audioGain.connect(audio.destination);
+   audio.addEventListener('statechange',syncAudioState);
+  }
+  // resume() must be invoked directly from the user gesture, not after a fetch.
+  const resumed=audio.state==='running'?Promise.resolve():audio.resume();
+  syncAudioState();
+  return Promise.resolve(resumed).then(()=>{syncAudioState();return audioOn}).catch(()=>{syncAudioState();return false});
+ }catch(e){syncAudioState();return Promise.resolve(false)}
+}
+function retryAudio(e){if(e.target?.closest?.('#sound-quick,#sound,#audio-test'))return;if(playing&&!demo&&profile.sound&&!audioOn)requestAudio()}
+document.addEventListener('click',retryAudio,true);document.addEventListener('pointerup',retryAudio,true);
+document.addEventListener('visibilitychange',()=>{
+ releaseAll();send('visible',{visible:!document.hidden});zero=null;
+ if(document.hidden){syncAudioState();clearAudioQueue();audio?.suspend().catch(()=>{})}
+ else if(playing&&profile.sound)requestAudio();
+});
 function playAudio(samples,sampleRate){
- if(!audioOn||!audio||audio.state!=='running'||!samples.length)return;
- if(audioAt>audio.currentTime+.18){return}
+ if(!audioOn||!audio||audio.state!=='running'||!(samples instanceof Int16Array)||samples.length<2||!Number.isFinite(sampleRate)||sampleRate<8000||sampleRate>96000)return;
+ // Bound latency rather than letting stale samples accumulate on slower phones.
+ if(audioAt>audio.currentTime+.28)return;
  const n=samples.length>>1,buffer=audio.createBuffer(2,n,sampleRate);
  for(let channel=0;channel<2;channel++){let dst=buffer.getChannelData(channel);for(let i=0;i<n;i++)dst[i]=samples[i*2+channel]/32768}
- const source=audio.createBufferSource();source.buffer=buffer;source.connect(audio.destination);
- audioAt=Math.max(audioAt,audio.currentTime+.025);source.start(audioAt);audioAt+=buffer.duration;
+ const source=audio.createBufferSource();source.buffer=buffer;source.connect(audioGain);
+ audioSources.add(source);source.onended=()=>audioSources.delete(source);
+ audioAt=Math.max(audioAt,audio.currentTime+.035);source.start(audioAt);audioAt+=buffer.duration;
 }
-$('sound').onclick=async()=>{
- if(audioOn){audioOn=false;send('audio',{enabled:false});await audio?.suspend();$('sound').textContent='音声 OFF';return}
- if(!worker){status('ゲームの起動後に音声を有効化できます。',true);return}
- try{audio??=new AudioContext();await audio.resume();audioAt=audio.currentTime;audioOn=true;send('audio',{enabled:true});$('sound').textContent='音声 ON'}catch(e){status('音声を開始できません: '+e.message,true)}
+function toggleAudio(){
+ if(demo)return;
+ if(profile.sound&&audioOn){profile.sound=false;saveProfile();syncAudioState();clearAudioQueue();audio?.suspend().catch(()=>{});return}
+ profile.sound=true;saveProfile();requestAudio();
+}
+$('sound').onclick=toggleAudio;$('sound-quick').onclick=toggleAudio;
+$('audio-test').onclick=async()=>{
+ if(demo)return;
+ profile.sound=true;saveProfile();if(!await requestAudio())return;
+ if(!audioOn)return;
+ // A brief non-musical host test tone distinguishes browser output from guest audio.
+ const oscillator=audio.createOscillator(),gain=audio.createGain(),t=audio.currentTime;
+ oscillator.frequency.value=660;gain.gain.setValueAtTime(.001,t);gain.gain.linearRampToValueAtTime(.15,t+.01);gain.gain.exponentialRampToValueAtTime(.001,t+.12);
+ oscillator.connect(gain);gain.connect(audioGain);oscillator.start(t);oscillator.stop(t+.13);
+ audioSources.add(oscillator);oscillator.onended=()=>audioSources.delete(oscillator);
 };
 function drawDemo(){canvas.width=640;canvas.height=400;ctx.fillStyle='#0c1422';ctx.fillRect(0,0,640,400);
  ctx.strokeStyle='#33475c';for(let x=0;x<640;x+=40){ctx.beginPath();ctx.moveTo(x,0);ctx.lineTo(x,400);ctx.stroke()}
@@ -200,10 +259,10 @@ function drawDemo(){canvas.width=640;canvas.height=400;ctx.fillStyle='#0c1422';c
  ctx.fillStyle='#96def3';ctx.fillRect(demoX-18,demoY-18,36,36);ctx.font='20px monospace';ctx.fillText('PC98ish INPUT TEST',18,32);ctx.font='16px monospace';ctx.fillText('ARROWS  |  '+[...held.keys()].join(' '),18,375);
 }
 function tick(){if(!playing)return;raf=requestAnimationFrame(tick);if(document.hidden)return;if(tilt&&sensorSeen&&performance.now()-sensorSeen>1000)releaseTilt();if(demo)drawDemo()}
-function stopWorker(){clearTimeout(saveTimer);$('save-disk').disabled=true;clearTimeout(watchdog);worker?.terminate();worker=null;ready=false}
+function stopWorker(){clearAudioQueue();clearTimeout(saveTimer);$('save-disk').disabled=true;clearTimeout(watchdog);worker?.terminate();worker=null;ready=false}
 function showPlayer(title,isDemo=false,id='demo'){
  playing=true;demo=isDemo;document.body.classList.add('playing');$('library').hidden=true;$('player').hidden=false;$('game-title').textContent=title;$('overlay').hidden=!isDemo;$('reset').disabled=isDemo;
- profileId=id;profile=loadProfile(id);applyProfile();$('save-disk').hidden=true;
+ profileId=id;profile=loadProfile(id);applyProfile();$('save-disk').hidden=true;clearAudioQueue();syncAudioState();if(profile.sound&&!isDemo)requestAudio();
  canvas.width=640;canvas.height=400;ctx.fillStyle='#000';ctx.fillRect(0,0,640,400);
  cancelAnimationFrame(raf);raf=requestAnimationFrame(tick);
 }
@@ -211,7 +270,7 @@ async function enterFullscreen(){
  try{if(!document.fullscreenElement&&$('player').requestFullscreen)await $('player').requestFullscreen();await lockSelectedOrientation()}catch{}
 }
 function closePlayer(){
- epoch++;download?.abort();download=null;launching=false;fileBusy=false;playing=false;cancelAnimationFrame(raf);stopWorker();releaseAll();setTiltState(false);audioOn=false;audio?.suspend().catch(()=>{});$('sound').textContent='音声 OFF';
+ epoch++;download?.abort();download=null;launching=false;fileBusy=false;playing=false;cancelAnimationFrame(raf);stopWorker();releaseAll();setTiltState(false);syncAudioState();clearAudioQueue();audio?.suspend().catch(()=>{});
  if(document.fullscreenElement)document.exitFullscreen().catch(()=>{});try{screen.orientation?.unlock?.()}catch{}
  document.body.classList.remove('playing');$('player').hidden=true;$('library').hidden=false;current=null;demo=false;refresh()
 }
@@ -219,7 +278,7 @@ function setFunctionKeys(enabled){releaseAll();$('function-keys').hidden=!enable
 $('function-toggle').onclick=()=>{setFunctionKeys($('function-keys').hidden);showSettings(false)};
 function startWorker(item){
  stopWorker();releaseAll();current=item;ready=false;$('save-disk').hidden=!items.has(item.id);status('起動中…',true);
- const w=new Worker(new URL('./player-worker.js?v=0.1.11',import.meta.url),{type:'module'});worker=w;
+ const w=new Worker(new URL('./player-worker.js?v=0.1.12',import.meta.url),{type:'module'});worker=w;
  let lastMessage=performance.now();
  const check=()=>{if(worker!==w)return;if(performance.now()-lastMessage>12000&&!document.hidden){status('応答がありません。再起動または強制終了できます。',true)}watchdog=setTimeout(check,4000)};
  watchdog=setTimeout(check,4000);
@@ -237,7 +296,7 @@ function startWorker(item){
   else if(m.type==='error'){stopWorker();releaseAll();status('実行エラー: '+m.message+'。再起動または強制終了できます。',true)}
  };
  w.onerror=e=>{if(worker!==w)return;stopWorker();releaseAll();status('エンジンの起動に失敗: '+e.message,true)};
- w.postMessage({type:'init',item,boot:boot||builtinBoot});
+ w.postMessage({type:'init',item,boot:boot||builtinBoot,soundBoard:profile.soundBoard,audioEnabled:audioOn});
 }
 $('save-disk').onclick=()=>{
  if(!worker||!ready||!current||!items.has(current.id))return;
@@ -246,7 +305,7 @@ $('save-disk').onclick=()=>{
 };
 $('back').onclick=closePlayer;$('force').onclick=closePlayer;
 $('demo').onclick=()=>{stopWorker();releaseAll();demoX=320;demoY=200;showPlayer('操作確認',true);enterFullscreen();status('方向キーで四角を動かす操作確認',true)};
-$('reset').onclick=()=>{if(current){audio?.suspend().catch(()=>{});audioOn=false;$('sound').textContent='音声 OFF';showPlayer(current.title,false,current.id);startWorker(current)}};
+$('reset').onclick=()=>{if(current){showPlayer(current.title,false,current.id);startWorker(current)}};
 $('full').onclick=()=>{if(document.fullscreenElement)document.exitFullscreen().catch(()=>{});else enterFullscreen()};
 document.addEventListener('fullscreenchange',()=>{$('full').textContent=document.fullscreenElement?'全画面解除':'全画面'});
 function toggleOptions(){$('text-reset').disabled=$('reset').disabled;showSettings($('options').hidden)}
@@ -258,7 +317,10 @@ $('controls-select').onchange=e=>changeProfile({controls:e.target.value},{close:
 $('screen-mouse').onchange=e=>changeProfile({screenMouse:e.target.checked},{close:false});
 $('mouse-speed').oninput=e=>{profile.mouseSpeed=Number(e.target.value);saveProfile();syncSettings()};
 $('tap-click').onchange=e=>{profile.tapClick=e.target.checked;saveProfile();syncSettings()};
-$('profile-defaults').onclick=()=>{profile=defaultProfile(profileId,isUtility(profileId));saveProfile();applyProfile({close:false,lock:true})};
+$('volume').oninput=e=>{profile.volume=Number(e.target.value);saveProfile();syncSettings();syncAudioState()};
+$('sound-board').onchange=e=>{profile.soundBoard=e.target.value;saveProfile();status('音源の変更は再起動すると反映されます。',true)};
+$('haptic').onchange=e=>{profile.haptic=e.target.checked;saveProfile();if(profile.haptic)touchFeedback()};
+$('profile-defaults').onclick=()=>{profile=defaultProfile(profileId,isUtility(profileId));saveProfile();applyProfile({close:false,lock:true});if(profile.sound)requestAudio();else{syncAudioState();audio?.suspend().catch(()=>{})}};
 $('text-reset').onclick=()=>{$('reset').click()};
 async function getDB(){if(db)return db;db=await new Promise((res,rej)=>{let q=indexedDB.open('pc98ish-v1',1);q.onupgradeneeded=()=>q.result.createObjectStore('files',{keyPath:'id'});q.onsuccess=()=>res(q.result);q.onerror=()=>rej(q.error)});return db}
 async function dbOp(mode,method,...arg){const d=await getDB();return new Promise((res,rej)=>{const t=d.transaction('files',mode),q=t.objectStore('files')[method](...arg);t.oncomplete=()=>res(q.result);t.onerror=()=>rej(t.error);t.onabort=()=>rej(t.error)})}
@@ -393,7 +455,7 @@ let installPrompt=null;
 window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();installPrompt=e;$('install').hidden=false});
 $('install').onclick=async()=>{const p=installPrompt;if(!p)return;installPrompt=null;$('install').hidden=true;await p.prompt()};
 window.addEventListener('appinstalled',()=>{$('install').hidden=true;installPrompt=null});
-if('serviceWorker' in navigator)navigator.serviceWorker.register('./sw.js?v=0.1.11',{type:'module'}).catch(()=>{});
+if('serviceWorker' in navigator)navigator.serviceWorker.register('./sw.js?v=0.1.12',{type:'module'}).catch(()=>{});
 refresh().then(async()=>{
  const url=new URL(location.href),token=url.searchParams.get('shared'),err=url.searchParams.get('shareError');
  if(!token&&!err)return;
