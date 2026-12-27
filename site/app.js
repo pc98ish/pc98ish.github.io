@@ -1,22 +1,21 @@
 import {makeFat12,CAPACITY,dosName} from './fat.js';
 import {lateral,direction} from './input.js';
-import {bundled,startupCommand} from './bundled.js';
+import {bundled} from './bundled.js';
 const $=id=>document.getElementById(id);
 const status=(s,play=false)=>$(play?'play-status':'global-status').textContent=s;
 const names={superdepth:'Super Depth',car2:'Car II GRANDPRIX',train:'GO!GO! うさちゃん列車',blocken:"BLOCKEN'S SPECTER"};
 const canvas=$('screen'),ctx=canvas.getContext('2d',{alpha:false});
-let pc=null,core=null,playing=false,demo=false,current=null,importName='',boot=null,db=null,raf=0,last=0,debt=0,lastVersion=-1;
+let worker=null,playing=false,demo=false,current=null,importName='',boot=null,db=null,raf=0,epoch=0,ready=false,download=null,watchdog=0;
 let pendingGame=null,setupGame='',fileBusy=false,bootBusy=false;
-let tilt=false,zero=null,filtered=0,tiltDir=0,angle=null,threshold=10,demoX=320;
-let audio=null,audioAt=0,audioOn=false;const held=new Map(), active=new Map(), pending=new Map(), keys=new Map();
-const fallback={ArrowUp:0x3a,ArrowLeft:0x3b,ArrowRight:0x3c,ArrowDown:0x3d,Space:0x34,Enter:0x1c,Escape:0x00,KeyZ:0x29,KeyX:0x2a,KeyC:0x2b};
-function scan(k){const mapped=current?.keys?.[k]??k;return core?.DOM_CODE_MAP[mapped]??fallback[mapped]}
+let tilt=false,zero=null,filtered=0,tiltDir=0,angle=null,threshold=10,demoX=320,demoY=200;
+let audio=null,audioAt=0,audioOn=false;const held=new Map(),active=new Map();
+const send=(type,data={})=>worker?.postMessage({type,...data});
 function setKey(src,key,on){
- if(on){if(active.has(src))return;active.set(src,key);const was=held.get(key)||0;held.set(key,was+1);pending.delete(key);if(!was){const code=scan(key);if(pc&&code!==undefined){pc.keyDown(code);keys.set(key,pc.frames)}}}
- else {key=active.get(src);if(!key)return;active.delete(src);const n=Math.max(0,(held.get(key)||1)-1);if(n)held.set(key,n);else {held.delete(key);const code=scan(key);if(pc&&code!==undefined){const frame=keys.get(key)??pc.frames;if(pc.frames-frame<3)pending.set(key,frame+3);else {pc.keyUp(code);keys.delete(key)}}}}
+ if(on){if(active.has(src))return;active.set(src,key);const was=held.get(key)||0;held.set(key,was+1);if(!was)send('key',{key,on:true})}
+ else {key=active.get(src);if(!key)return;active.delete(src);const n=Math.max(0,(held.get(key)||1)-1);if(n)held.set(key,n);else {held.delete(key);send('key',{key,on:false})}}
  document.querySelectorAll('[data-key]').forEach(b=>b.classList.toggle('active',held.has(b.dataset.key)));
 }
-function releaseAll(){active.clear();held.clear();pending.clear();keys.clear();pc?.releaseAllKeys();document.querySelectorAll('[data-key]').forEach(b=>b.classList.remove('active'));tiltDir=0}
+function releaseAll(){active.clear();held.clear();send('release');document.querySelectorAll('[data-key]').forEach(b=>b.classList.remove('active'));tiltDir=0}
 function releaseTilt(){setKey('tilt-left','ArrowLeft',false);setKey('tilt-right','ArrowRight',false);tiltDir=0}
 function setTiltState(v){tilt=v;releaseTilt();zero=null;filtered=0;$('tilt').textContent='傾斜操作 '+(v?'ON':'OFF');$('tilt').setAttribute('aria-pressed',String(v))}
 let sensorSeen=0;
@@ -45,57 +44,71 @@ for(const b of document.querySelectorAll('[data-key]')){
  b.addEventListener('contextmenu',e=>e.preventDefault());
 }
 window.addEventListener('keydown',e=>{
- if(!playing||e.target.matches('input,textarea,select,button')||e.ctrlKey||e.metaKey||e.altKey)return;
- if(scan(e.code)!==undefined){e.preventDefault();setKey('key:'+e.code,e.code,true)}
+ if(!playing||e.target.matches('input,textarea,select')||e.ctrlKey||e.metaKey||e.altKey)return;
+ if(/^(Arrow|Key[A-Z]$|Digit[0-9]$|Numpad|F[0-9]+$|Space$|Enter$|Escape$|Backspace$|Tab$|Shift|Control|Delete$|Home$|End$|Page|Minus$|Equal$|Comma$|Period$|Slash$|Semicolon$|Quote$|Bracket|Backslash$)/.test(e.code)){e.preventDefault();setKey('key:'+e.code,e.code,true)}
 });
 window.addEventListener('keyup',e=>{if(active.has('key:'+e.code)){e.preventDefault();setKey('key:'+e.code,e.code,false)}});
 window.addEventListener('blur',releaseAll);
-document.addEventListener('visibilitychange',()=>{releaseAll();last=0;debt=0;zero=null; if(audio)audioAt=audio.currentTime;if(document.hidden)audio?.suspend();else if(audioOn)audio?.resume().catch(()=>{})});
-async function playAudio(samples){
+document.addEventListener('visibilitychange',()=>{releaseAll();send('visible',{visible:!document.hidden});zero=null; if(audio)audioAt=audio.currentTime;if(document.hidden)audio?.suspend();else if(audioOn)audio?.resume().catch(()=>{})});
+function playAudio(samples,sampleRate){
  if(!audioOn||!audio||audio.state!=='running'||!samples.length)return;
  if(audioAt>audio.currentTime+.18){return}
- const n=samples.length>>1,buffer=audio.createBuffer(2,n,pc.sampleRate);
+ const n=samples.length>>1,buffer=audio.createBuffer(2,n,sampleRate);
  for(let channel=0;channel<2;channel++){let dst=buffer.getChannelData(channel);for(let i=0;i<n;i++)dst[i]=samples[i*2+channel]/32768}
  const source=audio.createBufferSource();source.buffer=buffer;source.connect(audio.destination);
  audioAt=Math.max(audioAt,audio.currentTime+.025);source.start(audioAt);audioAt+=buffer.duration;
 }
 $('sound').onclick=async()=>{
- if(audioOn){audioOn=false;await audio?.suspend();$('sound').textContent='音声 OFF';return}
- if(!pc){status('ゲームの起動後に音声を有効化できます。',true);return}
- try{audio??=new AudioContext();await audio.resume();audioAt=audio.currentTime;audioOn=true;$('sound').textContent='音声 ON'}catch(e){status('音声を開始できません: '+e.message,true)}
+ if(audioOn){audioOn=false;send('audio',{enabled:false});await audio?.suspend();$('sound').textContent='音声 OFF';return}
+ if(!worker){status('ゲームの起動後に音声を有効化できます。',true);return}
+ try{audio??=new AudioContext();await audio.resume();audioAt=audio.currentTime;audioOn=true;send('audio',{enabled:true});$('sound').textContent='音声 ON'}catch(e){status('音声を開始できません: '+e.message,true)}
 };
 function drawDemo(){canvas.width=640;canvas.height=400;ctx.fillStyle='#0c1422';ctx.fillRect(0,0,640,400);
  ctx.strokeStyle='#33475c';for(let x=0;x<640;x+=40){ctx.beginPath();ctx.moveTo(x,0);ctx.lineTo(x,400);ctx.stroke()}
  for(let y=0;y<400;y+=40){ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(640,y);ctx.stroke()}
- if(held.has('ArrowLeft'))demoX-=5;if(held.has('ArrowRight'))demoX+=5;demoX=Math.max(25,Math.min(615,demoX));
- ctx.fillStyle='#96def3';ctx.fillRect(demoX-18,190,36,36);ctx.font='20px monospace';ctx.fillText('PC98ish INPUT TEST',18,32);ctx.font='16px monospace';ctx.fillText('LEFT / RIGHT  |  '+[...held.keys()].join(' '),18,375);
+ if(held.has('ArrowLeft'))demoX-=5;if(held.has('ArrowRight'))demoX+=5;if(held.has('ArrowUp'))demoY-=5;if(held.has('ArrowDown'))demoY+=5;demoX=Math.max(25,Math.min(615,demoX));demoY=Math.max(50,Math.min(345,demoY));
+ ctx.fillStyle='#96def3';ctx.fillRect(demoX-18,demoY-18,36,36);ctx.font='20px monospace';ctx.fillText('PC98ish INPUT TEST',18,32);ctx.font='16px monospace';ctx.fillText('ARROWS  |  '+[...held.keys()].join(' '),18,375);
 }
-function tick(ts){
- if(!playing)return;raf=requestAnimationFrame(tick);if(document.hidden)return;
- if(tilt&&sensorSeen&&performance.now()-sensorSeen>1000)releaseTilt();
- if(demo){drawDemo();return}
- if(!pc||!pc.isPowered)return;
- if(!last)last=ts;debt+=Math.min(70,ts-last);last=ts;
- const n=Math.min(4,Math.floor(debt/17.7));if(n<1)return;
- debt-=n*17.7;
- try{
-  for(const [k,f] of pending){if(pc.frames>=f&&!held.has(k)){pc.keyUp(scan(k));pending.delete(k);keys.delete(k)}}
-  pc.runFrames(n);
-  if(pc.screenVersion!==lastVersion){const scr=pc.screen();if(canvas.width!==scr.width||canvas.height!==scr.height){canvas.width=scr.width;canvas.height=scr.height}ctx.putImageData(new ImageData(scr.rgba,scr.width,scr.height),0,0);lastVersion=scr.version}
-  const samples=pc.drainAudio();playAudio(samples);
-  if(current?.startup&&!current.startupDone&&pc.frames%30<n&&pc.frames>=(current.startupAfter||0)){
-   const command=startupCommand(current.startup,current.startupStage||0,pc.textScreen());if(command){current.startupStage=(current.startupStage||0)+1;current.startupAfter=pc.frames+command.length*12+180;pc.typeText(command);if(current.startup==='basic'&&current.startupStage===2||current.startup==='microef'&&current.startupStage===4){current.startupDone=true;status(current.startup==='microef'?'方向キーで移動・Zで攻撃・Xで終了。ENTERで開始。':'BASIC起動。キーボードを使えます。',true)}}
-  }
-  if(current?.archive&&!current.commandSent&&pc.frames%30<n){const screenText=pc.textScreen();if(/[A-Z]:\\>/i.test(screenText)){current.commandSent=true;status('DOS起動済み。ゲーム開始: '+current.command,true);pc.typeText('B:\n'+current.command+'\n')}}
- }catch(e){cancelAnimationFrame(raf);releaseAll();status('実行エラー: '+e.message,true)}
+function tick(){if(!playing)return;raf=requestAnimationFrame(tick);if(document.hidden)return;if(tilt&&sensorSeen&&performance.now()-sensorSeen>1000)releaseTilt();if(demo)drawDemo()}
+function stopWorker(){clearTimeout(watchdog);worker?.terminate();worker=null;ready=false}
+function showPlayer(title,isDemo=false){
+ playing=true;demo=isDemo;document.body.classList.add('playing');$('library').hidden=true;$('player').hidden=false;$('game-title').textContent=title;$('overlay').hidden=!isDemo;$('reset').disabled=isDemo;
+ $('options').hidden=true;$('options-toggle').setAttribute('aria-expanded','false');$('typing').hidden=true;
+ canvas.width=640;canvas.height=400;ctx.fillStyle='#000';ctx.fillRect(0,0,640,400);
+ cancelAnimationFrame(raf);raf=requestAnimationFrame(tick);
 }
-function showPlayer(title,isDemo=false){playing=true;demo=isDemo;document.body.classList.add('playing');$('library').hidden=true;$('player').hidden=false;$('game-title').textContent=title;$('overlay').hidden=!isDemo;$('reset').disabled=isDemo;last=0;debt=0;lastVersion=-1;cancelAnimationFrame(raf);raf=requestAnimationFrame(tick)}
-function closePlayer(){playing=false;cancelAnimationFrame(raf);releaseAll();setTiltState(false);audioOn=false;audio?.suspend().catch(()=>{});$('sound').textContent='音声 OFF';document.body.classList.remove('playing');$('player').hidden=true;$('library').hidden=false;pc=null;current=null;demo=false;refresh()}
-$('back').onclick=closePlayer;$('demo').onclick=()=>{pc=null;releaseAll();demoX=320;showPlayer('操作確認',true);status('傾斜操作または十字キーで四角を動かして確認してください。ゲームではありません。',true)};
-$('reset').onclick=()=>{if(pc){releaseAll();pc.reset();if(current){current.commandSent=false;current.startupStage=0;current.startupAfter=0;current.startupDone=false}lastVersion=-1}};
-$('full').onclick=async()=>{try{if(document.fullscreenElement)await document.exitFullscreen();else if($('player').requestFullscreen)await $('player').requestFullscreen();else status('このブラウザは全画面APIに未対応です。横向きにしてください。',true)}catch{status('全画面にできませんでした。',true)}};
+async function enterFullscreen(){
+ try{if(!document.fullscreenElement&&$('player').requestFullscreen)await $('player').requestFullscreen();if(document.fullscreenElement)await screen.orientation?.lock?.('landscape').catch(()=>{})}catch{}
+}
+function closePlayer(){
+ epoch++;download?.abort();download=null;launching=false;fileBusy=false;playing=false;cancelAnimationFrame(raf);stopWorker();releaseAll();setTiltState(false);audioOn=false;audio?.suspend().catch(()=>{});$('sound').textContent='音声 OFF';
+ if(document.fullscreenElement)document.exitFullscreen().catch(()=>{});try{screen.orientation?.unlock?.()}catch{}
+ document.body.classList.remove('playing');$('player').hidden=true;$('library').hidden=false;current=null;demo=false;refresh()
+}
+function startWorker(item){
+ stopWorker();releaseAll();current=item;ready=false;status('起動中…',true);
+ const w=new Worker(new URL('./player-worker.js?v=0.1.4',import.meta.url),{type:'module'});worker=w;
+ let lastMessage=performance.now();
+ const check=()=>{if(worker!==w)return;if(performance.now()-lastMessage>12000&&!document.hidden){status('応答がありません。再起動または強制終了できます。',true)}watchdog=setTimeout(check,4000)};
+ watchdog=setTimeout(check,4000);
+ w.onmessage=({data:m})=>{if(worker!==w)return;lastMessage=performance.now();
+  if(m.type==='ready'){ready=true;status('',true);send('audio',{enabled:audioOn});send('visible',{visible:!document.hidden});for(const k of held.keys())send('key',{key:k,on:true})}
+  else if(m.type==='screen'){if(canvas.width!==m.width||canvas.height!==m.height){canvas.width=m.width;canvas.height=m.height}ctx.putImageData(new ImageData(m.rgba,m.width,m.height),0,0);send('screenAck');}
+  else if(m.type==='audio'){try{playAudio(m.samples,m.sampleRate)}catch{}}
+  else if(m.type==='status')status(m.message,true);
+  else if(m.type==='error'){stopWorker();releaseAll();status('実行エラー: '+m.message+'。再起動または強制終了できます。',true)}
+ };
+ w.onerror=e=>{if(worker!==w)return;stopWorker();releaseAll();status('エンジンの起動に失敗: '+e.message,true)};
+ w.postMessage({type:'init',item,boot});
+}
+$('back').onclick=closePlayer;$('force').onclick=closePlayer;
+$('demo').onclick=()=>{stopWorker();releaseAll();demoX=320;demoY=200;showPlayer('操作確認',true);enterFullscreen();status('方向キーで四角を動かす操作確認',true)};
+$('reset').onclick=()=>{if(current){audio?.suspend().catch(()=>{});audioOn=false;$('sound').textContent='音声 OFF';showPlayer(current.title);startWorker(current)}};
+$('full').onclick=()=>{if(document.fullscreenElement)document.exitFullscreen().catch(()=>{});else enterFullscreen()};
+document.addEventListener('fullscreenchange',()=>{$('full').textContent=document.fullscreenElement?'全画面解除':'全画面'});
+$('options-toggle').onclick=()=>{const v=$('options').hidden;$('options').hidden=!v;$('options-toggle').setAttribute('aria-expanded',String(v))};
 $('keyboard').onclick=()=>{$('typing').hidden=!$('typing').hidden;if(!$('typing').hidden)$('command').focus()};
-$('typing').onsubmit=e=>{e.preventDefault();if(pc)try{pc.typeText($('command').value+'\n');$('command').value='';$('typing').hidden=true}catch(e){status(e.message,true)}};
+$('typing').onsubmit=e=>{e.preventDefault();if(worker&&ready){send('text',{text:$('command').value+'\n'});$('command').value='';$('typing').hidden=true;canvas.focus()}};
 async function getDB(){if(db)return db;db=await new Promise((res,rej)=>{let q=indexedDB.open('pc98ish-v1',1);q.onupgradeneeded=()=>q.result.createObjectStore('files',{keyPath:'id'});q.onsuccess=()=>res(q.result);q.onerror=()=>rej(q.error)});return db}
 async function dbOp(mode,method,...arg){const d=await getDB();return new Promise((res,rej)=>{const t=d.transaction('files',mode),q=t.objectStore('files')[method](...arg);t.oncomplete=()=>res(q.result);t.onerror=()=>rej(t.error);t.onabort=()=>rej(t.error)})}
 const items=new Map();
@@ -175,23 +188,20 @@ let launching=false;
 async function loadBundled(id){
  if(launching||fileBusy||bootBusy)return;
  const app=bundled[id];if(!app)return;fileBusy=true;
+ const token=++epoch;download=new AbortController();const signal=download.signal;
+ showPlayer(app.title);$('reset').disabled=true;enterFullscreen();status('起動ファイルを読み込んでいます…',true);
  try{
-  status('起動ファイルを読み込んでいます…');
-  const response=await fetch('./bundled/'+app.disk);if(!response.ok)throw Error('起動データがありません');
+  const response=await fetch('./bundled/'+app.disk,{signal});if(!response.ok)throw Error('起動データがありません');
   const bytes=new Uint8Array(await response.arrayBuffer());if(bytes.length!==1261568)throw Error('起動データのサイズが正しくありません');
-  let dataDisk;if(app.data){const resp=await fetch('./bundled/'+app.data);if(!resp.ok)throw Error('ゲームデータがありません');const data=new Uint8Array(await resp.arrayBuffer());dataDisk=makeFat12([{name:'MICROEF.BAS',data}])}
-  await launch({...app,id,bytes,filename:app.disk,kind:'fdd',dataDisk});
- }catch(e){status('起動できません: '+e.message)}finally{fileBusy=false}
+  let dataDisk;if(app.data){const resp=await fetch('./bundled/'+app.data,{signal});if(!resp.ok)throw Error('ゲームデータがありません');const data=new Uint8Array(await resp.arrayBuffer());dataDisk=makeFat12([{name:'MICROEF.BAS',data}])}
+  if(token!==epoch)return;
+  $('reset').disabled=false;startWorker({...app,id,bytes,filename:app.disk,kind:'fdd',dataDisk});
+ }catch(e){if(token===epoch)status('起動できません: '+e.message,true)}finally{if(token===epoch){fileBusy=false;download=null}}
 }
 for(const b of document.querySelectorAll('[data-bundled]'))b.onclick=()=>loadBundled(b.dataset.bundled);
 async function launch(item){
  if(launching)return;if(item.archive&&!boot){pendingGame=item;status('ゲームを登録しました。初回だけDOS起動ディスクを選んでください。');if(!$('boot-setup').open)$('boot-setup').showModal();return}
- launching=true;status('エミュレータを起動中…');try{
-  core??=await import('./engine/dist/index.js');
-  pc=await core.PC98.create({config:{cpu:'i286',clockMultiple:4}});
-  if(item.archive){pc.insertDisk('fdd',0,boot.filename,boot.bytes);pc.insertDisk('fdd',1,item.filename,item.bytes)}else {pc.insertDisk(item.kind,0,item.filename,item.bytes);if(item.dataDisk)pc.insertDisk('fdd',1,'microef.hdm',item.dataDisk)}
-  pc.reset();current={...item,commandSent:false};releaseAll();showPlayer(item.title);status('');status('起動中。ゲームが動作しない場合は互換性の確認が必要です。',true);
- }catch(e){pc=null;status('起動できません: '+e.message+'。エンジンの公開状況とディスク形式を確認してください。')}finally{launching=false}
+ launching=true;++epoch;try{showPlayer(item.title);enterFullscreen();startWorker(item);status('')}catch(e){status('起動できません: '+e.message,true)}finally{launching=false}
 }
 refresh();
 fetch('./bundled/boot-status.json').then(r=>r.ok?r.json():{}).then(results=>{

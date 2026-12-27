@@ -2,8 +2,10 @@
 
 Smartphone-friendly PC-98 freeware player. Independent project; not affiliated with NEC or Bio_100%.
 
-## Preview 0.1
+## Preview 0.1.4
 
+- Landscape-first, full-viewport player with large left arrows, right-hand keys, and fullscreen on launch where supported. The guest runs in a Web Worker; force quit terminates it even when the guest loop stops responding.
+- Two original, bootable PC-98 test games (Star Chase and Number Dash) built from assembly source with GNU binutils.
 - Original responsive interface with a local library and game candidates (no protected assets or game files bundled).
 - Touch arrows, Space, Z/X/C, Enter, Esc; multi-touch, keyboard, optional tilt control with neutral calibration/hysteresis.
 - Import user-owned disk images, and flat DOS 8.3 LZH/ZIP archives converted to a **data-only** PC-98 FAT12 floppy image. Archives need a user-provided boot floppy such as FreeDOS(98). The running guest never needs a network request.

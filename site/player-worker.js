@@ -1,0 +1,48 @@
+// All guest execution lives here; terminating this Worker never calls into a frozen guest.
+import {startupCommand} from './bundled.js';
+let pc,core,current,timer,last=0,debt=0,lastVersion=-1,visible=true,audioEnabled=false,screenReady=true,heartbeat=0;
+const held=new Map(),pending=new Map();
+const fallback={ArrowUp:0x3a,ArrowLeft:0x3b,ArrowRight:0x3c,ArrowDown:0x3d,Space:0x34,Enter:0x1c,Escape:0x00,KeyZ:0x29,KeyX:0x2a,KeyC:0x2b};
+const send=(type,extra={})=>postMessage({type,...extra});
+function scan(k){const mapped=current?.keys?.[k]??k;return core?.DOM_CODE_MAP[mapped]??fallback[mapped]}
+function releaseAll(){held.clear();pending.clear();pc?.releaseAllKeys()}
+function key(k,on){const code=scan(k);if(!pc||code===undefined)return;
+ if(on){if(held.has(k))return;pending.delete(k);held.set(k,pc.frames);pc.keyDown(code)}
+ else if(held.has(k)){const f=held.get(k);held.delete(k);if(pc.frames-f<3)pending.set(k,f+3);else pc.keyUp(code)}
+}
+function fail(e){clearTimeout(timer);send('error',{message:e?.message||String(e)})}
+function tick(){
+ try{
+  if(!visible){last=0;debt=0;timer=setTimeout(tick,40);return}
+  if(!pc?.isPowered){send('status',{message:'ゲストが停止しました。再起動または一覧へ戻れます。'});return}
+  const now=performance.now();if(now-heartbeat>2000){heartbeat=now;send('heartbeat')}if(!last)last=now;debt+=Math.min(70,now-last);last=now;
+  const n=Math.min(4,Math.floor(debt/17.7));
+  if(n>0){debt-=n*17.7;
+   for(const [k,f] of pending){if(pc.frames>=f&&!held.has(k)){pc.keyUp(scan(k));pending.delete(k)}}
+   pc.runFrames(n);
+   if(screenReady&&pc.screenVersion!==lastVersion){const s=pc.screen(),rgba=s.rgba;lastVersion=s.version;screenReady=false;postMessage({type:'screen',width:s.width,height:s.height,rgba},[rgba.buffer])}
+   const samples=pc.drainAudio();if(audioEnabled&&samples.length){postMessage({type:'audio',samples,sampleRate:pc.sampleRate},[samples.buffer])}
+   if(current?.startup&&!current.startupDone&&pc.frames%30<n&&pc.frames>=(current.startupAfter||0)){
+    const command=startupCommand(current.startup,current.startupStage||0,pc.textScreen());
+    if(command){current.startupStage=(current.startupStage||0)+1;current.startupAfter=pc.frames+command.length*12+180;pc.typeText(command);
+     if(current.startup==='basic'&&current.startupStage===2||current.startup==='microef'&&current.startupStage===4){current.startupDone=true;send('status',{message: current.startup==='microef'?'方向キーで移動・Zで攻撃・Xで終了。ENTERで開始。':'BASIC起動。文字入力を使えます。'})}}
+   }
+   if(current?.archive&&!current.commandSent&&pc.frames%30<n&&/[A-Z]:\\>/i.test(pc.textScreen())){current.commandSent=true;send('status',{message:'DOS起動済み。ゲーム開始: '+current.command});pc.typeText('B:\n'+current.command+'\n')}
+  }
+  timer=setTimeout(tick,8);
+ }catch(e){fail(e)}
+}
+self.onmessage=async({data:m})=>{try{
+ if(m.type==='init'){
+  current={...m.item,commandSent:false};core=await import('./engine/dist/index.js');
+  pc=await core.PC98.create({config:{cpu:'i286',clockMultiple:4}});
+  if(current.archive){pc.insertDisk('fdd',0,m.boot.filename,m.boot.bytes);pc.insertDisk('fdd',1,current.filename,current.bytes)}
+  else {pc.insertDisk(current.kind,0,current.filename,current.bytes);if(current.dataDisk)pc.insertDisk('fdd',1,'microef.hdm',current.dataDisk)}
+  pc.reset();send('ready');tick();
+ }else if(m.type==='key')key(m.key,m.on);
+ else if(m.type==='release')releaseAll();
+ else if(m.type==='text')pc?.typeText(m.text);
+ else if(m.type==='screenAck')screenReady=true;
+ else if(m.type==='visible'){visible=m.visible;if(!visible)releaseAll()}
+ else if(m.type==='audio')audioEnabled=m.enabled;
+}catch(e){fail(e)}};

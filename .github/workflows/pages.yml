@@ -69,7 +69,9 @@ jobs:
           test -s public/deps/lhats/index.js
           node --input-type=module -e 'import {PC98} from "./public/engine/dist/index.js"; const pc=await PC98.create({config:{cpu:"i286"}}); pc.runFrames(10); const s=pc.screen(); if(!s.width||!s.height)throw Error("No screen"); console.log("WASM screen:",s.width,s.height);'
       - name: Collect licensed PC-98 applications
-        run: bash scripts/bundled.sh
+        run: |
+          bash scripts/bundled.sh
+          bash scripts/original-games.sh
       - name: Probe built-in applications
         run: node scripts/boot-check.mjs
       - uses: actions/upload-pages-artifact@v3

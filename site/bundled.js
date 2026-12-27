@@ -3,6 +3,8 @@ export const bundled = {
  microef: {title:'Micro E-Forest', disk:'elks.hdm', data:'microef.bas', startup:'microef', keys:{ArrowUp:'Digit8',ArrowDown:'Digit2',ArrowLeft:'Digit4',ArrowRight:'Digit6',KeyZ:'KeyA',KeyX:'KeyQ',Space:'Enter'}},
  elks: {title:'ELKS PC-98',disk:'elks.hdm'},
  basic: {title:'ELKS BASIC',disk:'elks.hdm',startup:'basic'},
+ starchase: {title:'Star Chase', disk:'starchase.hdm'},
+ numberdash: {title:'Number Dash', disk:'numberdash.hdm'},
  hello98: {title:'HelloWorld-PC98',disk:'hello98.hdm'}
 };
 export function startupCommand(mode,stage,screen) {

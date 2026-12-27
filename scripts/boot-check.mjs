@@ -14,7 +14,11 @@ for(const id of Object.keys(bundled)){
   pc.reset();
   for(let i=0;i<4200;i+=30){
    pc.runFrames(30);pc.drainAudio();screen=pc.textScreen();
-   if(id==='hello98'&&/Hello world/i.test(screen)||id==='elks'&&/login:/i.test(screen)||id==='basic'&&/ELKS BASIC/i.test(screen)||id==='microef'&&/MICRO E-FOREST/i.test(screen)){result[id]=true;break;}
+   if(id==='starchase'&&/STAR CHASE/i.test(screen)||id==='numberdash'&&/NUMBER DASH/i.test(screen)||id==='hello98'&&/Hello world/i.test(screen)||id==='elks'&&/login:/i.test(screen)||id==='basic'&&/ELKS BASIC/i.test(screen)||id==='microef'&&/MICRO E-FOREST/i.test(screen)){
+    if(id==='starchase'||id==='numberdash'){
+     pc.runFrames(20);const before=pc.textScreen();pc.pressKey('RIGHT');pc.runFrames(30);screen=pc.textScreen();
+     result[id]=id==='starchase'?screen.lastIndexOf('@')===before.lastIndexOf('@')+1:/YOUR NUMBER:\s*01/.test(screen);
+    }else result[id]=true;break;}
    if(spec.startup&&pc.frames>=after){const cmd=startupCommand(spec.startup,stage,screen);if(cmd){console.log(id,'step',stage,JSON.stringify(cmd));pc.typeText(cmd);stage++;after=pc.frames+cmd.length*12+180}}
   }
   result[id]??=false;

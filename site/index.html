@@ -1,8 +1,8 @@
 <!doctype html>
 <html lang="ja">
-<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="theme-color" content="#172235"><title>PC98ish — PC-98 レトロゲームプレイヤー</title><meta name="description" content="PC-98のフリーゲームをスマートフォンで楽しむためのブラウザプレイヤー。タッチ・傾斜操作に対応。"><link rel="stylesheet" href="style.css?v=0.1.3"></head>
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="theme-color" content="#172235"><title>PC98ish — PC-98 レトロゲームプレイヤー</title><meta name="description" content="PC-98のフリーゲームをスマートフォンで楽しむためのブラウザプレイヤー。タッチ・傾斜操作に対応。"><link rel="stylesheet" href="style.css?v=0.1.4"></head>
 <body>
-<header><a class="brand" href="./"><span class="brand-box">98</span>PC98ish</a><span class="version">Preview 0.1.3</span><a class="subtle" href="#about">使い方</a></header>
+<header><a class="brand" href="./"><span class="brand-box">98</span>PC98ish</a><span class="version">Preview 0.1.4</span><a class="subtle" href="#about">使い方</a></header>
 <main>
 <section id="library" class="library">
 <h1>もう一度、98で遊ぼう。</h1><p class="intro">昔のフリーゲームを、今のスマートフォンで。</p>
@@ -15,6 +15,11 @@
 <article class="card" id="hello98"><button class="art violet" data-bundled="hello98" aria-label="HelloWorld-PC98を起動">HELLO<br><span>World!</span></button><h2>HelloWorld-PC98</h2><p>OS不要の起動テスト · MIT</p><button data-bundled="hello98">起動</button><a class="source" href="https://github.com/TakedaHiromasa/HelloWorld-PC98" target="_blank" rel="noopener noreferrer">作者・ソース ↗</a></article>
 </div>
 <p class="note">公開ライセンスの作品です。起動データを自動読込します。初回は通信と起動のため少し時間がかかります。<a href="licenses/">ライセンスとソース</a></p>
+<h2>PC98ish オリジナル（動作確認用）</h2>
+<div class="cards">
+<article class="card"><button class="art green" data-bundled="starchase">STAR CHASE<br><span>+ * o</span></button><h2>Star Chase</h2><p>方向キーで星を集める · OS不要</p><button data-bundled="starchase">起動</button></article>
+<article class="card"><button class="art violet" data-bundled="numberdash">NUMBER DASH<br><span>+ 42 -</span></button><h2>Number Dash</h2><p>数字を合わせるパズル · OS不要</p><button data-bundled="numberdash">起動</button></article>
+</div>
 <h2>持ち込みゲーム</h2>
 <div class="cards">
 <article class="card" id="superdepth"><button type="button" class="art" data-art="superdepth" aria-label="Super Depthを遊ぶ">SHIP<br><span>◇ ◇ ◇</span></button><h2>Super Depth</h2><p>Bio_100% · 1991</p><button data-import="superdepth">遊ぶ</button><a class="source unverified" href="https://tansubeya.x0.to/bio100/bio100.html" target="_blank" rel="noopener noreferrer">保存先（未検証） ↗</a></article>
@@ -27,14 +32,18 @@
 <h2>マイゲーム</h2><div id="saved" class="saved"><p class="note">登録したゲームがここに並びます。</p></div>
 </section>
 <section id="player" class="player" hidden>
-<div class="player-head"><button id="back">← 一覧</button><strong id="game-title">PC-98</strong><button id="full">全画面</button><button id="reset">再起動</button></div>
-<div class="screen-wrap"><canvas id="screen" width="640" height="400" tabindex="0" aria-label="PC-98画面"></canvas><div id="overlay" hidden>操作テスト</div></div>
-<div class="controller">
+<div class="player-head"><button id="back" aria-label="一覧に戻る">← 一覧</button><strong id="game-title">PC-98</strong><button id="full">全画面</button><button id="reset">再起動</button><button id="force">強制終了</button></div>
+<div class="play-area">
 <div class="dpad"><button data-key="ArrowUp" class="up" aria-label="上">▲</button><button data-key="ArrowLeft" class="left" aria-label="左">◀</button><button data-key="ArrowDown" class="down" aria-label="下">▼</button><button data-key="ArrowRight" class="right" aria-label="右">▶</button></div>
-<div class="middle"><button data-key="Space" class="space">SPACE</button><div class="minor"><button data-key="Enter">ENTER</button><button data-key="Escape">ESC</button></div><button id="tilt">傾斜操作 OFF</button></div>
+<div class="screen-wrap"><canvas id="screen" width="640" height="400" tabindex="0" aria-label="PC-98画面"></canvas><div id="overlay" hidden>操作テスト</div></div>
+<div class="right-controls">
 <div class="fire"><button data-key="KeyZ" class="z">Z</button><button data-key="KeyX" class="x">X</button><button data-key="KeyC" class="c">C</button></div>
+<button data-key="Space" class="space">SPACE</button>
+<div class="minor"><button data-key="Enter">ENTER</button><button data-key="Escape">ESC</button></div>
+<div class="minor"><button id="keyboard">文字入力</button><button id="options-toggle" aria-expanded="false">設定</button></div>
 </div>
-<div class="options"><button id="zero">傾斜ゼロ調整</button><label>感度 <input type="range" id="sensitivity" min="4" max="24" value="10"><span id="sensitivity-value">10°</span></label><button id="sound">音声 OFF</button><button id="keyboard">キーボード</button></div>
+</div>
+<div class="options" id="options" hidden><button id="tilt">傾斜操作 OFF</button><button id="zero">傾斜ゼロ調整</button><label>感度 <input type="range" id="sensitivity" min="4" max="24" value="10"><span id="sensitivity-value">10°</span></label><button id="sound">音声 OFF</button></div>
 <form id="typing" hidden><input id="command" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="DOSコマンド (例 DIR)"><button>入力</button></form>
 <p id="play-status" role="status" class="status"></p>
 </section>
@@ -60,5 +69,5 @@
 <input id="file" type="file" hidden accept=".lzh,.zip,.fdi,.d88,.hdm,.img,.hdi,.nhd,.hdd,.thd,.2hd"><input id="boot-file" type="file" hidden accept=".zip,.hdm,.img,.fdi,.d88,.2hd">
 </main>
 <footer>PC98ish · Retro computing, rediscovered.</footer>
-<script type="module" src="app.js?v=0.1.3"></script>
+<script type="module" src="app.js?v=0.1.4"></script>
 </body></html>
