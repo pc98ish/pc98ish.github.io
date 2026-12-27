@@ -2,7 +2,9 @@
 
 Smartphone-friendly PC-98 freeware player. Independent project; not affiliated with NEC or Bio_100%.
 
-## Preview 0.1.15
+## Preview 0.1.16
+
+- Show three immediately playable built-in games just below My Library, fix the original Star Chase game on the emulated 286 CPU, and add five publisher-distribution links for historical freeware (separate user download).
 
 - Native phone IME for committed ASCII input, with cursor, game, Enter, F1–F10 and other PC-98 special keys retained in text mode. Screen height follows the visible viewport.
 

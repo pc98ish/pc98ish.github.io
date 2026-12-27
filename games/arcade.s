@@ -4,6 +4,7 @@
  */
 .intel_syntax noprefix
 .code16
+.arch i8086
 .section .text
 .global _start
 _start:
@@ -136,9 +137,9 @@ nexttarget:
  mov [target],ax
  jmp game
 title: .asciz "STAR CHASE"
-help: .asciz "ARROW KEYS: MOVE @ TO *  |  COLLECT 9 STARS"
+help: .asciz "ARROWS: MOVE @ TO * (9 STARS)"
 scorelabel: .asciz "STARS: "
-win: .asciz "ALL STARS FOUND! PRESS ANY KEY TO RESTART."
+win: .asciz "ALL FOUND! PRESS ANY KEY."
 pos: .word 0
 target: .word 0
 score: .byte 0

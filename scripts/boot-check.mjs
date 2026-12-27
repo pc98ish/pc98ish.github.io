@@ -26,3 +26,6 @@ for(const id of Object.keys(bundled)){
  }catch(e){result[id]=false;console.log(id,e.message)}
 }
 writeFileSync(new URL('boot-status.json',root),JSON.stringify(result));
+
+// These original bundled games must be playable, not merely reach their title.
+if(!result.starchase||!result.numberdash)throw Error('Bundled game input check failed');
