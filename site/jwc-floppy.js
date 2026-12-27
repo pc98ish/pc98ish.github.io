@@ -22,6 +22,6 @@ export async function prepareJwc(outer,readAuxiliary){
  if(driver.length!==129496||hash!==driverHash)throw Error('マウスドライバ書庫の検証に失敗しました');
  const archive=await openArchive('CHING25.LZH',driver);
  try{files.push(...await pick(archive,['ZUMI.COM','MOUSE.DOC']))}finally{await archive.close()}
- files.push({name:JWC_COMMAND,data:new TextEncoder().encode('@echo off\r\nZUMI /x1 /y1 /a /0 /s\r\nJW_CAD\r\n')});
+ files.push({name:JWC_COMMAND,data:new TextEncoder().encode('@echo off\r\nZUMI /x1 /y1 /n /a /0 /s\r\nJW_CAD\r\n')});
  return {bytes:makeFat12(files),filename:'jwc.hdm',kind:'fdd',archive:true,command:JWC_COMMAND};
 }
