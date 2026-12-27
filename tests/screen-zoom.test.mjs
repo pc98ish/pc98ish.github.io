@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {initialZoom,constrainZoom,gestureZoom} from '../site/screen-zoom.js';
+import {initialZoom,constrainZoom,gestureZoom,guestPoint} from '../site/screen-zoom.js';
 test('pinch scales around midpoint and clamps to the visible guest image',()=>{
  const base=initialZoom();
  assert.deepEqual(gestureZoom(base,{x:0,y:0,distance:100},{x:0,y:0,distance:200},400,250,640,400),{scale:2,x:0,y:0});
@@ -11,4 +11,12 @@ test('pinch scales around midpoint and clamps to the visible guest image',()=>{
 test('one-finger pan after zoom respects aspect ratio and letterboxing',()=>{
  const state={scale:2,x:0,y:0};
  assert.deepEqual(gestureZoom(state,{x:0,y:0,distance:0},{x:999,y:999,distance:0},300,400,640,400),{scale:2,x:150,y:0});
+});
+
+test('direct touch coordinates respect letterbox, pinch and pan',()=>{
+ const rect={left:10,top:20,width:400,height:400};
+ assert.deepEqual(guestPoint({x:210,y:220},rect,initialZoom(),640,400),{x:320,y:200});
+ assert.equal(guestPoint({x:210,y:40},rect,initialZoom(),640,400),null);
+ assert.deepEqual(guestPoint({x:260,y:245},rect,{scale:2,x:50,y:25},640,400),{x:320,y:200});
+ assert.deepEqual(guestPoint({x:385,y:295},rect,{scale:2,x:50,y:25},640,400),{x:420,y:240});
 });

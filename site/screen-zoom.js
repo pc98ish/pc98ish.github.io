@@ -12,3 +12,14 @@ export function gestureZoom(start,from,to,width,height,imageWidth,imageHeight){
  const ratio=scale/start.scale;
  return constrainZoom({scale,x:to.x-ratio*(from.x-start.x),y:to.y-ratio*(from.y-start.y)},width,height,imageWidth,imageHeight);
 }
+
+ // Undo the canvas' object-fit letterboxing and the pinch/pan transform.
+export function guestPoint(point,rect,zoom,imageWidth,imageHeight){
+ if(!Number.isFinite(point.x)||!Number.isFinite(point.y)||rect.width<=0||rect.height<=0||imageWidth<=0||imageHeight<=0)return null;
+ const fit=Math.min(rect.width/imageWidth,rect.height/imageHeight)*zoom.scale;
+ if(!Number.isFinite(fit)||fit<=0)return null;
+ const x=(point.x-rect.left-rect.width/2-zoom.x)/fit+imageWidth/2;
+ const y=(point.y-rect.top-rect.height/2-zoom.y)/fit+imageHeight/2;
+ if(x<0||x>=imageWidth||y<0||y>=imageHeight)return null;
+ return {x:Math.floor(x),y:Math.floor(y)};
+}

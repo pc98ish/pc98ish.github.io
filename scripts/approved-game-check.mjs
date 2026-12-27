@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
 import {PC98,DOM_CODE_MAP} from '../public/engine/dist/index.js';
 import {parseFile} from '../public/import-file.js';
+import {readChingMouse,chingMouseStep} from '../public/ching-touch.js';
 import {validateAutoManifest,fetchAutoFile} from '../public/auto-library.js';
 const root=new URL('../public/',import.meta.url);
 const read=async path=>new Uint8Array(await readFile(new URL(path,root)));
@@ -24,7 +25,19 @@ for(const e of entries.filter(x=>known[x.id])){
  else if(e.id==='ching'){
   // START.BAT installs the original mouse driver before starting the game.
   for(let i=0;i<3;i++){pc.mouseButtons(true,false);run(30);pc.mouseButtons(false,false);run(210);pc.pressKey('ENTER');run(120)}
-  pc.mouseMove(80,45);run(60);pc.mouseButtons(true,false);run(30);pc.mouseButtons(false,false);run(300);
+  // Use the real guest driver position, then confirm alignment at two distant locations.
+  for(const target of [{x:120,y:100},{x:420,y:250}]){
+   let arrived=false;
+   for(let i=0;i<30;i++){
+    const step=chingMouseStep(pc,target);
+    assert.ok(step,'Ching original mouse driver not detected: '+JSON.stringify(readChingMouse(pc)));
+    if(step.arrived){arrived=true;break}
+    pc.mouseMove(step.dx,step.dy);pc.runFrames(3);pc.drainAudio();
+   }
+   assert.ok(arrived,'Ching direct touch did not reach '+JSON.stringify(target)+' actual '+JSON.stringify(readChingMouse(pc)));
+   console.log('ching direct touch verified',target,readChingMouse(pc));
+   pc.mouseButtons(true,false);run(30);pc.mouseButtons(false,false);run(120);
+  }
  }
  else if(e.id==='twins'){pc.pressKey('ENTER');run(600);pc.keyDown(DOM_CODE_MAP.Numpad6);run(90);pc.keyUp(DOM_CODE_MAP.Numpad6);run(60)}
  else if(e.id==='viper'){pc.pressKey('ENTER');run(60);pc.keyDown(DOM_CODE_MAP.Numpad6);run(120);pc.keyUp(DOM_CODE_MAP.Numpad6);run(30)}

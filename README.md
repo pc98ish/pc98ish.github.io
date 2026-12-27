@@ -2,7 +2,9 @@
 
 Smartphone-friendly PC-98 freeware player. Independent project; not affiliated with NEC or Bio_100%.
 
-## Preview 0.1.24
+## Preview 0.1.25
+
+- 青海: pinch to zoom up to 4×, drag to pan, tap a tile to move the guest cursor to that screen position and click. Direct touch reads the verified original ZUMI.COM driver's coordinates without modifying guest memory, checks cursor position after relative motion, and does not click if unreachable. Pinch never triggers a click. Existing touchpad and right-click remain available.
 
 - 青海 -その弐- (CHING25.LZH, Zumi, 1992) added as an approved original archive supplied by the user. The included README.DOC and UPMESS.DOC expressly permit redistribution; MOUSE.DOC permits redistribution of ZUMI.COM. Launch via START.BAT, mouse controls by default. Documentation identifies sound effects and graphics data, with no separate music assets identified.
 

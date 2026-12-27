@@ -12,7 +12,7 @@ test('guest frames, input and forced termination are isolated from host',async()
  try{
   await mkdir(join(dir,'engine/dist'),{recursive:true});
   await writeFile(join(dir,'package.json'),'{"type":"module"}');
-  for(const file of ['player-worker.js','bundled.js','text-keyboard.js','control-profile.js','cursor-tap.js'])await copyFile(join(source,file),join(dir,file));
+  for(const file of ['player-worker.js','bundled.js','text-keyboard.js','control-profile.js','cursor-tap.js','ching-touch.js'])await copyFile(join(source,file),join(dir,file));
   await writeFile(join(dir,'engine/dist/index.js'),`
    export const DOM_CODE_MAP={ArrowLeft:1,KeyZ:2,Enter:28};
    export const strokeForChar=ch=>ch==='A'?{code:29,shift:true}:undefined;
