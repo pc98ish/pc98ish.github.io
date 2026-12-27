@@ -1,5 +1,5 @@
-import {storeSharedFiles} from './share-inbox.js?v=0.1.30';
-const VERSION='0.1.30',CACHE='pc98ish-offline-'+VERSION,scope=self.registration.scope;
+import {storeSharedFiles} from './share-inbox.js?v=0.1.31';
+const VERSION='0.1.31',CACHE='pc98ish-offline-'+VERSION,scope=self.registration.scope;
 self.addEventListener('install',e=>e.waitUntil((async()=>{
  // Cache the release's engine and DOS disk so already registered games can start offline.
  // A cache failure must not disable the existing Android file share target.

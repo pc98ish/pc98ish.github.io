@@ -2,7 +2,9 @@
 
 Smartphone-friendly PC-98 freeware player. Independent project; not affiliated with NEC or Bio_100%.
 
-## Preview 0.1.30
+## Preview 0.1.31
+
+- Fix registration editor layout on narrow mobile screens: compact close and action buttons, normal horizontal game names, and no blank status gap.
 
 - Folmura-1 GrandPrix '92 (F1GP083.LZH) added as an unchanged user-supplied archive, with numeric keypad direction mapping and startup/drive checks. KANIMISO is recognized for local import; its original archive includes copyrighted BGM and is not part of the hosted packages.
 
