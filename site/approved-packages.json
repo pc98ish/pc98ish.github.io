@@ -1,0 +1,89 @@
+{
+  "schema": 1,
+  "entries": [
+    {
+      "id": "sc",
+      "title": "Stardust Chaser",
+      "type": "archive",
+      "path": "approved/SC100.LZH",
+      "size": 53033,
+      "sha256": "012b9d958f2c7b56a0e09ab7bfa023db40ad195e197a61ef7bdc684687b90722",
+      "command": "SC.EXE",
+      "permission": "SC.MAN: all files unchanged; no PDS-library registration; contact author if magazine coverage.",
+      "audioRights": "SC.MAN requests BGM collaboration; existing PC98 gameplay is sound-effects only. https://www.nicozon.net/watch/sm5069876",
+      "source": "https://tansubeya.x0.to/bio100/SC100.LZH"
+    },
+    {
+      "id": "twins",
+      "title": "TWINS",
+      "type": "archive",
+      "path": "approved/TWINS110.LZH",
+      "size": 91045,
+      "sha256": "9746653a1f38ded690d713bf53446a24e12484ad305126e58572924e5e1aa865",
+      "command": "TW1.BAT",
+      "permission": "TWINS.DOC: unchanged redistribution allowed; distributor handles support; notification appreciated.",
+      "audioRights": "TWINS.DOC explicitly states this 1.10 release has no BGM.",
+      "source": "https://tansubeya.x0.to/bio100/TWINS110.LZH"
+    },
+    {
+      "id": "sengokuturb",
+      "title": "戦国TURB",
+      "type": "archive",
+      "path": "approved/STB120.LZH",
+      "size": 169392,
+      "sha256": "32b41ce046098b1a9ede19647d93be85ff56e193e973b9ffa42e163aaf671465",
+      "command": "STB.BAT",
+      "permission": "STB.DOC: unchanged redistribution allowed; distributor handles support.",
+      "audioRights": "PC-98 version identified as having no BGM, distinct from Dreamcast: https://w.atwiki.jp/gamemusicbest100/pages/10127.html",
+      "source": "https://tansubeya.x0.to/bio100/STB120.LZH"
+    },
+    {
+      "id": "viper",
+      "title": "Viper",
+      "type": "archive",
+      "path": "approved/VIPER083.LZH",
+      "size": 13809,
+      "sha256": "565abbc6d802b013de0ab671c4b2c0e6d5c354442f04b3206e9aa1dbae2e8e72",
+      "command": "VIPER.EXE",
+      "permission": "VIPER.DOC: noncommercial unchanged redistribution allowed; no PDS-library registration.",
+      "audioRights": "Original archive contains executable, font and manual only; manual credits graphics and joystick libraries, no music or audio assets identified.",
+      "source": "https://tansubeya.x0.to/bio100/viper083.lzh"
+    },
+    {
+      "id": "gets",
+      "title": "GETS!",
+      "type": "archive",
+      "path": "approved/GETS.LZH",
+      "size": 33943,
+      "sha256": "753987e26c5f179efb52e5e92fa3667559abe6c71f01e7784ff2429f33c05e9d",
+      "command": "GETS.EXE",
+      "permission": "GETS.DOC: free redistribution, include original documentation; notification appreciated.",
+      "audioRights": "1990 release: executable and manual only; no music files or music credits identified in the release documentation.",
+      "source": "https://tansubeya.x0.to/bio100/GETS.LZH"
+    },
+    {
+      "id": "ching",
+      "title": "青海",
+      "type": "archive",
+      "path": "approved/CHING25.LZH",
+      "size": 129496,
+      "sha256": "88e1ce25ea7d743ee787044450d7dfb5e092d174225edd2bdb3e4460d85b4264",
+      "command": "START.BAT",
+      "permission": "README.DOC and UPMESS.DOC explicitly allow redistribution, modification and sale without author approval; MOUSE.DOC explicitly allows redistribution of ZUMI.COM. Original archive provided by user, unchanged.",
+      "audioRights": "README.DOC documents sound effects (nosound) and identifies all DAT files as graphics; no separate music assets or music credits identified in supplied archive.",
+      "source": "https://www.vector.co.jp/soft/dl/dos/game/se001370.html"
+    },
+    {
+      "id": "jwc",
+      "title": "Jw_cad 1.57a",
+      "type": "archive",
+      "path": "approved/JWC157A.LZH",
+      "size": 565565,
+      "sha256": "5752de82caee63901fdacf8fc1afc9528cda7c686df1abac0ff224fe31ebb90b",
+      "command": "JWCSTART.BAT",
+      "permission": "JW_CAD.DOC section 5: redistribution of the unchanged program together with all mandatory files is allowed. Original user-supplied archive preserved in full; working disk includes all mandatory files and an independently redistributable ZUMI.COM driver.",
+      "audioRights": "CAD program; no music assets in supplied archive.",
+      "source": "User-supplied JWC157A.LZH"
+    }
+  ]
+}
