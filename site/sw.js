@@ -1,10 +1,44 @@
 import {storeSharedFiles} from './share-inbox.js';
-self.addEventListener('install',e=>e.waitUntil(self.skipWaiting()));
-self.addEventListener('activate',e=>e.waitUntil(self.clients.claim()));
+const VERSION='0.1.17',CACHE='pc98ish-offline-'+VERSION,scope=self.registration.scope;
+self.addEventListener('install',e=>e.waitUntil((async()=>{
+ // Cache the release's engine and DOS disk so already registered games can start offline.
+ // A cache failure must not disable the existing Android file share target.
+ try{
+  const response=await fetch(new URL('offline-assets.json',scope),{cache:'reload'});
+  if(!response.ok)throw Error('Asset list unavailable');
+  const files=await response.json();
+  if(!Array.isArray(files)||files.some(p=>typeof p!=='string'||! /^[A-Za-z0-9_./-]+$/.test(p)||p.includes('..')||p.startsWith('/')))throw Error('Invalid offline list');
+  const cache=await caches.open(CACHE);
+  await cache.addAll(files.map(path=>new Request(new URL(path,scope),{cache:'reload'})));
+ }catch{}
+ await self.skipWaiting();
+})()));
+self.addEventListener('activate',e=>e.waitUntil((async()=>{
+ try{const cache=await caches.open(CACHE);
+ if(await cache.match(new URL('index.html',scope)))for(const name of await caches.keys())if(name.startsWith('pc98ish-offline-')&&name!==CACHE)await caches.delete(name)}catch{}
+ await self.clients.claim();
+})()));
 self.addEventListener('fetch',e=>{
- if(e.request.method!=='POST'||e.request.url!==new URL('share-target/',self.registration.scope).href)return;
+ if(e.request.method==='POST'&&e.request.url===new URL('share-target/',scope).href){
+  e.respondWith((async()=>{
+   try{const form=await e.request.formData(),files=form.getAll('games');const token=await storeSharedFiles(files);return Response.redirect(new URL('?shared='+token,scope),303)}
+   catch{return Response.redirect(new URL('?shareError=1',scope),303)}
+  })());return;
+ }
+ if(e.request.method!=='GET'||!e.request.url.startsWith(scope))return;
+ const url=new URL(e.request.url);
+ if(e.request.mode==='navigate'){
+  e.respondWith((async()=>{
+   try{return await fetch(e.request)}catch{
+    try{const cache=await caches.open(CACHE),page=await cache.match(new URL('index.html',scope));if(page)return page}catch{}
+    return new Response('オフラインのため起動できません。最初のアクセスは通信が必要です。',{status:503,headers:{'Content-Type':'text/plain; charset=utf-8'}});
+   }
+  })());return;
+ }
+ // An earlier worker must not return its old app.js to a newer release.
+ if(url.search&&url.search!=='?v='+VERSION)return;
  e.respondWith((async()=>{
-  try{const form=await e.request.formData(),files=form.getAll('games');const token=await storeSharedFiles(files);return Response.redirect(new URL('?shared='+token,self.registration.scope),303)}
-  catch{return Response.redirect(new URL('?shareError=1',self.registration.scope),303)}
+  try{const cache=await caches.open(CACHE);url.search='';const cached=await cache.match(url.href);if(cached)return cached}catch{}
+  return fetch(e.request);
  })());
 });

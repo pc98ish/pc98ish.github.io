@@ -1,14 +1,15 @@
-import {makeFat12,CAPACITY,dosName} from './fat.js';
+import {validateAutoManifest,fetchAutoFile,installAutoQueue} from './auto-library.js?v=0.1.17';
+import {parseFile} from './import-file.js?v=0.1.17';
+import {makeFat12} from './fat.js';
 import {lateral,direction} from './input.js';
 import {bundled} from './bundled.js';
-import {openArchive} from './archive-core.js';
-import {chooseBootEntry,isDisk,isHard,diskName,TWO_HD} from './disk-import.js';
+import {TWO_HD} from './disk-import.js';
 const $=id=>document.getElementById(id);
 const status=(s,play=false)=>$(play?'play-status':'global-status').textContent=s;
-import {allCatalog,names,recognize,chooseCommand,flatNames,isUtility} from './game-catalog.js?v=0.1.16';
+import {allCatalog,names,recognize,isUtility} from './game-catalog.js?v=0.1.17';
 import {takeSharedFiles,validateFiles} from './share-inbox.js';
-import {nativeText} from './text-keyboard.js?v=0.1.16';
-import {defaultProfile,normalizeProfile,mouseDelta} from './control-profile.js?v=0.1.16';
+import {nativeText} from './text-keyboard.js?v=0.1.17';
+import {defaultProfile,normalizeProfile,mouseDelta} from './control-profile.js?v=0.1.17';
 for(const g of allCatalog){
  const a=document.createElement('article');a.className='card';a.id=g.id;
  const h=document.createElement('h2');h.textContent=g.title;
@@ -299,13 +300,13 @@ async function enterFullscreen(){
 function closePlayer(){
  nativeInput.blur();showSettings(false);epoch++;download?.abort();download=null;launching=false;fileBusy=false;playing=false;cancelAnimationFrame(raf);stopWorker();releaseAll();setTiltState(false);syncAudioState();clearAudioQueue();audio?.suspend().catch(()=>{});
  if(document.fullscreenElement)document.exitFullscreen().catch(()=>{});try{screen.orientation?.unlock?.()}catch{}
- document.body.classList.remove('playing');$('player').hidden=true;$('library').hidden=false;current=null;demo=false;refresh()
+ document.body.classList.remove('playing');$('player').hidden=true;$('library').hidden=false;current=null;demo=false;refresh().then(runAutoLibrary)
 }
 function setFunctionKeys(enabled){releaseAll();$('function-keys').hidden=!enabled;$('function-toggle').setAttribute('aria-pressed',String(enabled));$('function-toggle').textContent='補助キー '+(enabled?'ON':'OFF')}
 $('function-toggle').onclick=()=>{setFunctionKeys($('function-keys').hidden);showSettings(false)};
 function startWorker(item){
  stopWorker();releaseAll();current=item;ready=false;$('save-disk').hidden=!items.has(item.id);status('起動中…',true);
- const w=new Worker(new URL('./player-worker.js?v=0.1.16',import.meta.url),{type:'module'});worker=w;
+ const w=new Worker(new URL('./player-worker.js?v=0.1.17',import.meta.url),{type:'module'});worker=w;
  let lastMessage=performance.now();
  const check=()=>{if(worker!==w)return;if(performance.now()-lastMessage>12000&&!document.hidden){status('応答がありません。再起動または強制終了できます。',true)}watchdog=setTimeout(check,4000)};
  watchdog=setTimeout(check,4000);
@@ -323,7 +324,8 @@ function startWorker(item){
   else if(m.type==='error'){stopWorker();releaseAll();status('実行エラー: '+m.message+'。再起動または強制終了できます。',true)}
  };
  w.onerror=e=>{if(worker!==w)return;stopWorker();releaseAll();status('エンジンの起動に失敗: '+e.message,true)};
- w.postMessage({type:'init',item,boot:boot||builtinBoot,soundBoard:profile.soundBoard,audioEnabled:audioOn});
+ const {originalArchive,...launchData}=item;
+ w.postMessage({type:'init',item:launchData,boot:boot||builtinBoot,soundBoard:profile.soundBoard,audioEnabled:audioOn});
 }
 $('save-disk').onclick=()=>{
  if(!worker||!ready||!current||!items.has(current.id))return;
@@ -352,12 +354,57 @@ $('text-reset').onclick=()=>{$('reset').click()};
 async function getDB(){if(db)return db;db=await new Promise((res,rej)=>{let q=indexedDB.open('pc98ish-v1',1);q.onupgradeneeded=()=>q.result.createObjectStore('files',{keyPath:'id'});q.onsuccess=()=>res(q.result);q.onerror=()=>rej(q.error)});return db}
 async function dbOp(mode,method,...arg){const d=await getDB();return new Promise((res,rej)=>{const t=d.transaction('files',mode),q=t.objectStore('files')[method](...arg);t.oncomplete=()=>res(q.result);t.onerror=()=>rej(t.error);t.onabort=()=>rej(t.error)})}
 const items=new Map();
+let autoEntries=[],autoRunning=false;
+const autoAttempted=new Set(),autoSkipped=new Set();
+try{for(const id of JSON.parse(localStorage.getItem('pc98ish-auto-skipped')||'[]'))autoSkipped.add(id)}catch{}
+function skipAuto(id){
+ autoSkipped.add(id);try{localStorage.setItem('pc98ish-auto-skipped',JSON.stringify([...autoSkipped]))}catch{}
+}
+async function addAuto(item){
+ const d=await getDB();
+ const added=await new Promise((resolve,reject)=>{
+  const t=d.transaction('files','readwrite'),store=t.objectStore('files'),q=store.get(item.id);let added=false;
+  q.onsuccess=()=>{if(!q.result&&!autoSkipped.has(item.id)&&!items.has(item.id)){store.add(item);added=true}};
+  t.oncomplete=()=>resolve(added);t.onerror=()=>reject(t.error);t.onabort=()=>reject(t.error);
+ });
+ if(added&&!items.has(item.id))items.set(item.id,item);
+ return added;
+}
+async function runAutoLibrary(){
+ if(autoRunning||!autoEntries.length||playing||fileBusy||launching||bootBusy)return;
+ autoRunning=true;let added=0,failed=0;
+ const progress=$('auto-progress');
+ try{
+  await installAutoQueue(autoEntries,{
+   has:id=>items.has(id),skipped:id=>autoSkipped.has(id),attempted:autoAttempted,
+   canContinue:()=>!playing&&!fileBusy&&!launching&&!bootBusy,
+   read:entry=>{progress.hidden=false;progress.textContent='自動登録中: '+entry.title;return fetchAutoFile(entry)},
+   prepare:async(entry,bytes)=>{
+    const file=new File([bytes],entry.path.split('/').pop());
+    const parsed=await parseFile(file,false,entry.id,entry.type==='archive'?entry.command:null);
+    if(entry.type==='archive'&&!parsed.archive)throw Error('書庫内にDOS実行ファイルがありません');
+    return entry.type==='archive'?{...parsed,originalArchive:bytes,originalName:file.name}:parsed;
+   },
+   add:addAuto,
+   onResult:(_entry,state)=>{if(state==='added')added++;if(state==='failed')failed++}
+  });
+  if(added)await refresh();
+  if(failed){progress.hidden=false;progress.textContent='一部の自動登録に失敗しました。次回の起動時に再試行します。'}
+  else progress.hidden=true;
+ }finally{autoRunning=false}
+}
+async function initAutoLibrary(){
+ try{const reply=await fetch('./auto-library.json?v=0.1.17');if(!reply.ok)return;
+  autoEntries=validateAutoManifest(await reply.json());await runAutoLibrary();
+ }catch{/* Manual registration remains available even if manifest is unavailable. */}
+}
 async function save(item){items.set(item.id,item);try{await dbOp('readwrite','put',item)}catch(e){status('端末への永続保存に失敗しました。このタブ内では利用できます。')}}
 async function refresh(){
  try{const all=await dbOp('readonly','getAll');for(const i of all)if(!items.has(i.id))items.set(i.id,i)}catch{}
  boot=items.get('boot')||null;$('boot-status').textContent=boot?'手動登録済み: '+boot.filename:'内蔵FreeDOSを自動使用します。';
- $('saved').replaceChildren();for(const item of items.values()){if(item.id==='boot')continue;const row=document.createElement('div');row.className='saved-row';const title=document.createElement('strong');title.textContent=item.title;const open=document.createElement('button');open.textContent=isUtility(item.id)?'起動':'遊ぶ';open.onclick=()=>launch(item);const del=document.createElement('button');del.textContent='削除';del.onclick=async()=>{if(!confirm('端末内の登録を削除しますか？'))return;items.delete(item.id);try{await dbOp('readwrite','delete',item.id)}catch{}refresh()};row.append(title,open,del);$('saved').append(row)}
+ $('saved').replaceChildren();for(const item of items.values()){if(item.id==='boot')continue;const row=document.createElement('div');row.className='saved-row';const title=document.createElement('strong');title.textContent=item.title;const open=document.createElement('button');open.textContent=isUtility(item.id)?'起動':'遊ぶ';open.onclick=()=>launch(item);const del=document.createElement('button');del.textContent='削除';del.onclick=async()=>{if(!confirm('端末内の登録を削除しますか？'))return;try{await dbOp('readwrite','delete',item.id);skipAuto(item.id);items.delete(item.id);await refresh()}catch{status('削除できませんでした。')}};row.append(title,open,del);$('saved').append(row)}
  $('saved-empty').hidden=!!$('saved').children.length;
+ for(const id of ['starchase','numberdash']){const card=document.querySelector('[data-bundled="'+id+'"]')?.closest('.card');if(card)card.hidden=items.has(id)}
  for(const b of document.querySelectorAll('[data-import]')){const item=items.get(b.dataset.import);b.textContent=isUtility(b.dataset.import)?(item?'起動':'登録して起動'):(item?'遊ぶ':'登録して遊ぶ');b.onclick=()=>{if(item)launch(item);else openSetup(b.dataset.import)}}
 }
 const setupStatus=message=>$('setup-status').textContent=message;
@@ -381,27 +428,6 @@ $('game-setup').addEventListener('cancel',e=>{if(fileBusy)e.preventDefault()});
 $('boot-setup-file').onclick=()=>{if(bootBusy)return;$('boot-file').value='';$('boot-file').click()};
 $('boot-setup-cancel').onclick=()=>{if(!bootBusy){pendingGame=null;$('boot-setup').close()}};
 $('boot-setup').addEventListener('cancel',e=>{if(bootBusy)e.preventDefault();else pendingGame=null});
-async function parseFile(file,isBoot=false,gameId=''){
- if(file.size>64*1024*1024)throw Error('64MB以下のファイルを選択してください');
- const bytes=new Uint8Array(await file.arrayBuffer()),filename=file.name;
- const disk=(name,data)=>({bytes:data,filename:diskName(name,data.length),kind:isHard(name)?'hdd':'fdd'});
- if(isDisk(filename)){if(isBoot&&isHard(filename))throw Error('フロッピー起動ディスクを選択してください');return disk(filename,bytes)}
- const archive=await openArchive(filename,bytes);
- try{
-  if(isBoot){const e=chooseBootEntry(archive.entries);return disk(e.name,await archive.get(e.id))}
-  const disks=archive.entries.filter(e=>isDisk(e.name));
-  if(disks.length===1)return disk(disks[0].name,await archive.get(disks[0].id));
-  if(disks.length>1)throw Error('書庫に複数のディスクがあります。「書庫を解凍・中を見る」で1枚を保存してから選択してください。');
-  if(archive.total>CAPACITY)throw Error('2HDディスク容量を超えました');
-  const files=[];
-  const paths=flatNames(archive.entries);
-  for(const [i,e] of archive.entries.entries()){const name=paths[i];dosName(name);files.push({name,data:await archive.get(e.id)})}
-  const commands=files.filter(f=>/\.(EXE|COM|BAT)$/i.test(f.name)).map(f=>f.name.toUpperCase());if(!commands.length)throw Error('実行ファイルが見つかりません');
-  let command=chooseCommand(commands,gameId);
-  if(!command){const val=prompt('実行ファイルを選択: '+commands.join(', '),commands[0]);if(val===null)throw Error('登録を中止しました');command=val.toUpperCase();if(!commands.includes(command))throw Error('書庫に含まれないファイル名です')}
-  return {bytes:makeFat12(files),filename:'game.hdm',kind:'fdd',archive:true,command};
- }finally{await archive.close()}
-}
 $('open').onclick=()=>{if(fileBusy||launching||playing)return;const f=$('register-file');f.value='';f.click()};
 $('register-file').onchange=e=>{const files=Array.from(e.target.files);e.target.value='';importGames(files)};
 $('boot-select').onclick=()=>{if(!bootBusy)openBootSetup()};
@@ -439,7 +465,7 @@ async function importGames(files,chosenId=''){
   if(files.length===1&&saved.length===1){$('game-setup').close();await launch(saved[0]);}
   else setupStatus('登録完了: '+saved.length+'件。マイゲーム・ソフトから起動できます。'+(errors.length?'\n'+errors.join('\n'):''));
  }catch(e){setupStatus(e.message)}
- finally{fileBusy=false;$('setup-file').disabled=false;$('setup-cancel').disabled=false}
+ finally{fileBusy=false;$('setup-file').disabled=false;$('setup-cancel').disabled=false;runAutoLibrary()}
 }
 $('file').onchange=e=>{const files=Array.from(e.target.files);e.target.value='';const id=importName;importName='';importGames(files,id)};
 window.addEventListener('dragover',e=>{if(!playing&&e.dataTransfer?.types?.includes('Files'))e.preventDefault()});
@@ -458,7 +484,7 @@ async function loadBundled(id){
   $('reset').disabled=false;startWorker({...app,id,bytes,filename:app.disk,kind:'fdd',dataDisk});
  }catch(e){if(token===epoch)status('起動できません: '+e.message,true)}finally{if(token===epoch){fileBusy=false;download=null}}
 }
-for(const b of document.querySelectorAll('[data-bundled]'))b.onclick=()=>loadBundled(b.dataset.bundled);
+for(const b of document.querySelectorAll('[data-bundled]'))b.onclick=()=>{const item=items.get(b.dataset.bundled);if(item)launch(item);else loadBundled(b.dataset.bundled)};
 async function launch(item){
  if(launching)return;launching=true;const token=++epoch;
  try{
@@ -483,14 +509,15 @@ let installPrompt=null;
 window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();installPrompt=e;$('install').hidden=false});
 $('install').onclick=async()=>{const p=installPrompt;if(!p)return;installPrompt=null;$('install').hidden=true;await p.prompt()};
 window.addEventListener('appinstalled',()=>{$('install').hidden=true;installPrompt=null});
-if('serviceWorker' in navigator)navigator.serviceWorker.register('./sw.js?v=0.1.16',{type:'module'}).catch(()=>{});
+if('serviceWorker' in navigator)navigator.serviceWorker.register('./sw.js?v=0.1.17',{type:'module'}).catch(()=>{});
 refresh().then(async()=>{
  const url=new URL(location.href),token=url.searchParams.get('shared'),err=url.searchParams.get('shareError');
- if(!token&&!err)return;
+ if(!token&&!err){await initAutoLibrary();return;}
  url.searchParams.delete('shared');url.searchParams.delete('shareError');history.replaceState(null,'',url);
  if(err){status('共有ファイルを読み込めませんでした。「ダウンロード済みファイルを登録」から選択してください。');return;}
  try{const files=await takeSharedFiles(token);if(!files.length)throw Error('共有ファイルが見つかりません');await importGames(files)}
  catch(e){status(e.message+'。「ダウンロード済みファイルを登録」から選択してください。')}
+ await initAutoLibrary();
 });
 fetch('./bundled/boot-status.json').then(r=>r.ok?r.json():{}).then(results=>{
  for(const button of document.querySelectorAll('[data-bundled]:not(.art)')){

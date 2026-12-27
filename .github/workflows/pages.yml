@@ -82,6 +82,10 @@ jobs:
           node scripts/disk-save-check.mjs
           node scripts/text-keyboard-check.mjs
           node scripts/audio-check.mjs
+      - name: Prepare automatic library and offline asset list
+        run: node scripts/prepare-auto-library.mjs
+      - name: Test automatic registration
+        run: node scripts/auto-library-check.mjs
       - uses: actions/upload-pages-artifact@v3
         with:
           path: public

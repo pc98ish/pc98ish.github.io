@@ -2,7 +2,9 @@
 
 Smartphone-friendly PC-98 freeware player. Independent project; not affiliated with NEC or Bio_100%.
 
-## Preview 0.1.16
+## Preview 0.1.17
+
+- Automatically save reviewed, project-hosted games to My Library on first access. Existing records and saved disk contents are not overwritten; deleting an auto-installed game opts that title out of future automatic installs. Original archives remain byte-for-byte unchanged. The first two automatic installs are PC98ish’s original games; historical archives require supplied files and recorded redistribution/audio permissions. Offline cache includes the app, engine and FreeDOS.
 
 - Show three immediately playable built-in games just below My Library, fix the original Star Chase game on the emulated 286 CPU, and add five publisher-distribution links for historical freeware (separate user download).
 
@@ -39,3 +41,11 @@ This is an early preview: real-game compatibility, archive booting on actual pho
 ## Games and preservation
 
 We welcome contact from original authors and rights holders to discuss authorized listings, thumbnails, redistribution and convenient play. The emulator loads authorized bundled software and user-supplied game files.
+
+
+### Adding approved original archives
+
+1. Obtain the original archive from the rights holder or from the user's authorized files. Confirm unchanged redistribution is permitted for the exact version and included assets (including audio); preserve all files and license documents. Do not fetch protected music or unapproved archives.
+2. Put that unchanged LZH/LHA/ZIP in `site/approved/`. Add its entry to `site/approved-packages.json`:
+   `{"id":"example","title":"Example","type":"archive","path":"approved/example.lzh","size":12345,"sha256":"<64 lowercase hex digits>","command":"RUN.EXE","permission":"source and exact distribution conditions","audioRights":"verified audio status"}`.
+3. Build checks the SHA-256, file size, usable FAT12 structure, and explicit executable. Test the actual title before publication. The browser fetches only project-hosted files listed in the manifest, verifies the hash, preserves the original archive and creates a local playable virtual disk. It does not download unlisted game files or start games automatically.
