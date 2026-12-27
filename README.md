@@ -2,7 +2,7 @@
 
 Smartphone-friendly PC-98 freeware player. Independent project; not affiliated with NEC or Bio_100%.
 
-## Preview 0.1.6
+## Preview 0.1.7
 
 - Standalone LZH/LHA/ZIP archive reader: browse paths and sizes, preview Shift-JIS/UTF-8 text or hex, save individual extracted files or a ZIP. Archives stay on-device and are decoded in a separate Worker (64 MB total, up to 512 files).
 - Lower down arrow, unchanged landscape up/left/right positions, and reordered right-side keys with larger Enter and Space at the bottom.
@@ -10,7 +10,7 @@ Smartphone-friendly PC-98 freeware player. Independent project; not affiliated w
 - Two original, bootable PC-98 test games (Star Chase and Number Dash) built from assembly source with GNU binutils.
 - Original responsive interface with a local library and game candidates (no protected assets or game files bundled).
 - Touch arrows, Space, Z/X/C, Enter, Esc; multi-touch, keyboard, optional tilt control with neutral calibration/hysteresis.
-- Import user-owned disk images, and flat DOS 8.3 LZH/ZIP archives converted to a **data-only** PC-98 FAT12 floppy image. Archives need a user-provided boot floppy such as FreeDOS(98). The running guest never needs a network request.
+- Import user-owned disk images, and flat DOS 8.3 LZH/ZIP archives converted to a **data-only** PC-98 FAT12 floppy image. Archives automatically use the bundled minimal FreeDOS(98) boot floppy (GPL, corresponding source downloads included). Manual 2HD import remains an optional fallback. The running guest never needs a network request.
 - User files are stored in browser IndexedDB, not uploaded; disk writes made while running are not yet persisted.
 - Names of historical games are catalog metadata only. One-tap downloads from hosted files and actual game artwork require verified permissions; no binaries, game audio or screenshots are fetched or distributed.
 - The visible input-test screen is a generic control demonstration, not a game.
@@ -18,10 +18,10 @@ Smartphone-friendly PC-98 freeware player. Independent project; not affiliated w
 ## Engine and publication
 
 GitHub Actions builds the pinned MIT/BSD PC-98 Web / NP2 engine and bundles the original PC98ish UI. Third-party license notices are copied into the published site.
-Set Settings → Pages → Source to GitHub Actions. Use the workflow “Publish PC98ish”. No backend, commercial ROM or DOS is included.
+Set Settings → Pages → Source to GitHub Actions. Use the workflow “Publish PC98ish”. No backend or commercial ROM/MS-DOS is included; FreeDOS(98) is included under GPL.
 
 This is an early preview: real-game compatibility, archive booting on actual phones, tilt orientation and audio timing require testing. Use the onscreen keys when sensors are not available.
 
 ## Games and preservation
 
-We welcome contact from original authors and rights holders to discuss authorized listings, thumbnails, redistribution and convenient play. The emulator loads only user-supplied files in this initial release.
+We welcome contact from original authors and rights holders to discuss authorized listings, thumbnails, redistribution and convenient play. The emulator loads authorized bundled software and user-supplied game files.

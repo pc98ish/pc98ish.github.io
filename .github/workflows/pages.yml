@@ -74,8 +74,11 @@ jobs:
         run: |
           bash scripts/bundled.sh
           bash scripts/original-games.sh
+          bash scripts/freedos.sh
       - name: Probe built-in applications
-        run: node scripts/boot-check.mjs
+        run: |
+          node scripts/boot-check.mjs
+          node scripts/freedos-check.mjs
       - uses: actions/upload-pages-artifact@v3
         with:
           path: public

@@ -1,12 +1,14 @@
 import {makeFat12,CAPACITY,dosName} from './fat.js';
 import {lateral,direction} from './input.js';
-import {bundled} from './bundled.js';
+import {bundled} from './bundled.js?v=0.1.7';
+import {openArchive} from './archive-core.js';
+import {chooseBootEntry,isDisk,isHard,diskName,TWO_HD} from './disk-import.js';
 const $=id=>document.getElementById(id);
 const status=(s,play=false)=>$(play?'play-status':'global-status').textContent=s;
 const names={superdepth:'Super Depth',car2:'Car II GRANDPRIX',train:'GO!GO! うさちゃん列車',blocken:"BLOCKEN'S SPECTER"};
 const canvas=$('screen'),ctx=canvas.getContext('2d',{alpha:false});
 let worker=null,playing=false,demo=false,current=null,importName='',boot=null,db=null,raf=0,epoch=0,ready=false,download=null,watchdog=0;
-let pendingGame=null,setupGame='',fileBusy=false,bootBusy=false;
+let pendingGame=null,setupGame='',fileBusy=false,bootBusy=false,builtinBoot=null;
 let tilt=false,zero=null,filtered=0,tiltDir=0,angle=null,threshold=10,demoX=320,demoY=200;
 let audio=null,audioAt=0,audioOn=false;const held=new Map(),active=new Map();
 const send=(type,data={})=>worker?.postMessage({type,...data});
@@ -87,19 +89,19 @@ function closePlayer(){
 }
 function startWorker(item){
  stopWorker();releaseAll();current=item;ready=false;status('起動中…',true);
- const w=new Worker(new URL('./player-worker.js?v=0.1.4',import.meta.url),{type:'module'});worker=w;
+ const w=new Worker(new URL('./player-worker.js?v=0.1.7',import.meta.url),{type:'module'});worker=w;
  let lastMessage=performance.now();
  const check=()=>{if(worker!==w)return;if(performance.now()-lastMessage>12000&&!document.hidden){status('応答がありません。再起動または強制終了できます。',true)}watchdog=setTimeout(check,4000)};
  watchdog=setTimeout(check,4000);
  w.onmessage=({data:m})=>{if(worker!==w)return;lastMessage=performance.now();
-  if(m.type==='ready'){ready=true;status('',true);send('audio',{enabled:audioOn});send('visible',{visible:!document.hidden});for(const k of held.keys())send('key',{key:k,on:true})}
+  if(m.type==='ready'){ready=true;status(current?.archive?'FreeDOS起動中… ゲームを自動実行します。':'',true);send('audio',{enabled:audioOn});send('visible',{visible:!document.hidden});for(const k of held.keys())send('key',{key:k,on:true})}
   else if(m.type==='screen'){if(canvas.width!==m.width||canvas.height!==m.height){canvas.width=m.width;canvas.height=m.height}ctx.putImageData(new ImageData(m.rgba,m.width,m.height),0,0);send('screenAck');}
   else if(m.type==='audio'){try{playAudio(m.samples,m.sampleRate)}catch{}}
   else if(m.type==='status')status(m.message,true);
   else if(m.type==='error'){stopWorker();releaseAll();status('実行エラー: '+m.message+'。再起動または強制終了できます。',true)}
  };
  w.onerror=e=>{if(worker!==w)return;stopWorker();releaseAll();status('エンジンの起動に失敗: '+e.message,true)};
- w.postMessage({type:'init',item,boot});
+ w.postMessage({type:'init',item,boot:boot||builtinBoot});
 }
 $('back').onclick=closePlayer;$('force').onclick=closePlayer;
 $('demo').onclick=()=>{stopWorker();releaseAll();demoX=320;demoY=200;showPlayer('操作確認',true);enterFullscreen();status('方向キーで四角を動かす操作確認',true)};
@@ -115,74 +117,77 @@ const items=new Map();
 async function save(item){items.set(item.id,item);try{await dbOp('readwrite','put',item)}catch(e){status('端末への永続保存に失敗しました。このタブ内では利用できます。')}}
 async function refresh(){
  try{const all=await dbOp('readonly','getAll');for(const i of all)if(!items.has(i.id))items.set(i.id,i)}catch{}
- boot=items.get('boot')||null;$('boot-status').textContent=boot?'登録済み: '+boot.filename:'起動ディスク未登録';
+ boot=items.get('boot')||null;$('boot-status').textContent=boot?'手動登録済み: '+boot.filename:'内蔵FreeDOSを自動使用します。';
  $('saved').replaceChildren();for(const item of items.values()){if(item.id==='boot')continue;const row=document.createElement('div');row.className='saved-row';const title=document.createElement('strong');title.textContent=item.title;const open=document.createElement('button');open.textContent='遊ぶ';open.onclick=()=>launch(item);const del=document.createElement('button');del.textContent='削除';del.onclick=async()=>{if(!confirm('端末内の登録を削除しますか？'))return;items.delete(item.id);try{await dbOp('readwrite','delete',item.id)}catch{}refresh()};row.append(title,open,del);$('saved').append(row)}
  if(!$('saved').children.length){const p=document.createElement('p');p.className='note';p.textContent='登録したゲームがここに並びます。';$('saved').append(p)}
  for(const b of document.querySelectorAll('[data-import]')){const item=items.get(b.dataset.import);b.textContent='遊ぶ';b.onclick=()=>{if(item)launch(item);else openSetup(b.dataset.import)}}
 }
-function openSetup(id){
+const setupStatus=message=>$('setup-status').textContent=message;
+const bootStatus=message=>$('boot-setup-status').textContent=message;
+function openSetup(id=''){
  if(fileBusy||launching)return;
- const card=document.getElementById(id),source=card?.querySelector('.source');if(!source)return;
- setupGame=id;$('setup-title').textContent=names[id];$('setup-source').href=source.href;$('setup-source').textContent=source.classList.contains('unverified')?'保存先を開く（未検証）':'配布ページを開く';
- $('game-setup').showModal();
+ const card=document.getElementById(id),source=card?.querySelector('.source');
+ setupGame=id;$('setup-title').textContent=id?names[id]:'ゲームファイルを選ぶ';
+ $('setup-source').hidden=!source;if(source){$('setup-source').href=source.href;$('setup-source').textContent=source.classList.contains('unverified')?'配布先を開く（未検証）':'配布ページを開く'}
+ setupStatus('LZHやZIPを解凍せずに選べます。FreeDOSは自動で起動します。');
+ if(!$('game-setup').open)$('game-setup').showModal();
+}
+function openBootSetup(message=''){
+ bootStatus(message||'公式のFreeDOS ZIPをダウンロードし、その同じZIPを選択します。');
+ if(!$('boot-setup').open)$('boot-setup').showModal();
 }
 for(const art of document.querySelectorAll('[data-art]'))art.onclick=()=>document.querySelector('[data-import="'+art.dataset.art+'"]')?.click();
-$('setup-file').onclick=()=>{importName=setupGame;$('game-setup').close();$('file').click()};
-$('setup-cancel').onclick=()=>$('game-setup').close();
-$('file').addEventListener('cancel',()=>{if(importName){const id=importName;importName='';openSetup(id)}});
-$('boot-setup-file').onclick=()=>{$('boot-setup').close();$('boot-file').click()};
-$('boot-setup-cancel').onclick=()=>{pendingGame=null;$('boot-setup').close()};
-$('boot-setup').addEventListener('cancel',()=>{pendingGame=null});
-$('boot-file').addEventListener('cancel',()=>{if(pendingGame&&!$('boot-setup').open)$('boot-setup').showModal()});
-const isDisk=name=>/\.(?:fdi|d88|hdm|img|hdi|nhd|hdd|thd|2hd)$/i.test(name);
-const isHard=name=>/\.(?:hdi|nhd|hdd|thd)$/i.test(name);
+$('setup-file').onclick=()=>{if(fileBusy)return;importName=setupGame;$('file').value='';$('file').click()};
+$('setup-cancel').onclick=()=>{if(!fileBusy)$('game-setup').close()};
+$('game-setup').addEventListener('cancel',e=>{if(fileBusy)e.preventDefault()});
+$('boot-setup-file').onclick=()=>{if(bootBusy)return;$('boot-file').value='';$('boot-file').click()};
+$('boot-setup-cancel').onclick=()=>{if(!bootBusy){pendingGame=null;$('boot-setup').close()}};
+$('boot-setup').addEventListener('cancel',e=>{if(bootBusy)e.preventDefault();else pendingGame=null});
 function validPath(name){if(name.includes('/')||name.includes('\\'))throw Error('初期版はフォルダ階層のない書庫のみ対応: '+name);return name}
-async function zipFiles(bytes,limit=64*1024*1024){
- const {unzipSync}=await import('./deps/fflate.js');let total=0,count=0;
- const out=unzipSync(bytes,{filter:f=>{if(f.name.endsWith('/'))return false;if(++count>192||f.originalSize>limit||(total+=f.originalSize)>limit)throw Error('書庫の容量制限を超えました');return true}});
- return Object.entries(out).map(([name,data])=>({name,data}));
-}
-async function lzhFiles(bytes){
- const {LhaReader,Uint8ArrayReader,Uint8ArrayWriter}=await import('./deps/lhats/index.js');
- const reader=new LhaReader(new Uint8ArrayReader(bytes),{filenameDecoder:b=>new TextDecoder('shift_jis').decode(b)});const out=[];let total=0;
- try{for(const e of await reader.getEntries()){if(e.directory)continue;if(out.length>=192||e.uncompressedSize>CAPACITY||(total+=e.uncompressedSize)>CAPACITY)throw Error('2HDディスク容量を超えました');out.push({name:validPath(e.filename),data:await e.getData(new Uint8ArrayWriter())})}}finally{await reader.close()}
- return out;
-}
 async function parseFile(file,isBoot=false){
  if(file.size>64*1024*1024)throw Error('64MB以下のファイルを選択してください');
- let bytes=new Uint8Array(await file.arrayBuffer()),filename=file.name;
- if(isDisk(filename))return {bytes,filename,kind:isHard(filename)?'hdd':'fdd'};
- let files=/\.zip$/i.test(filename)?await zipFiles(bytes):/\.lzh$/i.test(filename)?await lzhFiles(bytes):null;if(!files)throw Error('未対応形式');
- const disks=files.filter(f=>isDisk(f.name));if(disks.length===1)return {bytes:disks[0].data,filename:disks[0].name.split('/').pop(),kind:isHard(disks[0].name)?'hdd':'fdd'};
- if(isBoot||disks.length)throw Error('起動ディスクを1つ選択してください');
- files=files.map(f=>({name:validPath(f.name),data:f.data}));for(const f of files)dosName(f.name);
- const commands=files.filter(f=>/\.(EXE|COM|BAT)$/i.test(f.name)).map(f=>f.name.toUpperCase());if(!commands.length)throw Error('実行ファイルが見つかりません');
- let command=commands.find(s=>s==='DEPTH.EXE')??commands[0];
- if(commands.length>1&&!commands.includes('DEPTH.EXE')){const val=prompt('実行ファイルを選択: '+commands.join(', '),command);if(val===null)throw Error('登録を中止しました');command=val.toUpperCase();if(!commands.includes(command))throw Error('書庫に含まれないファイル名です')}
- return {bytes:makeFat12(files),filename:'game.hdm',kind:'fdd',archive:true,command};
+ const bytes=new Uint8Array(await file.arrayBuffer()),filename=file.name;
+ const disk=(name,data)=>({bytes:data,filename:diskName(name,data.length),kind:isHard(name)?'hdd':'fdd'});
+ if(isDisk(filename)){if(isBoot&&isHard(filename))throw Error('フロッピー起動ディスクを選択してください');return disk(filename,bytes)}
+ const archive=await openArchive(filename,bytes);
+ try{
+  if(isBoot){const e=chooseBootEntry(archive.entries);return disk(e.name,await archive.get(e.id))}
+  const disks=archive.entries.filter(e=>isDisk(e.name));
+  if(disks.length===1)return disk(disks[0].name,await archive.get(disks[0].id));
+  if(disks.length>1)throw Error('書庫に複数のディスクがあります。「書庫を解凍・中を見る」で1枚を保存してから選択してください。');
+  if(archive.total>CAPACITY)throw Error('2HDディスク容量を超えました');
+  const files=[];
+  for(const e of archive.entries){const name=validPath(e.name);dosName(name);files.push({name,data:await archive.get(e.id)})}
+  const commands=files.filter(f=>/\.(EXE|COM|BAT)$/i.test(f.name)).map(f=>f.name.toUpperCase());if(!commands.length)throw Error('実行ファイルが見つかりません');
+  let command=commands.find(s=>s==='DEPTH.EXE')??commands[0];
+  if(commands.length>1&&!commands.includes('DEPTH.EXE')){const val=prompt('実行ファイルを選択: '+commands.join(', '),command);if(val===null)throw Error('登録を中止しました');command=val.toUpperCase();if(!commands.includes(command))throw Error('書庫に含まれないファイル名です')}
+  return {bytes:makeFat12(files),filename:'game.hdm',kind:'fdd',archive:true,command};
+ }finally{await archive.close()}
 }
-$('open').onclick=()=>{if(fileBusy||launching)return;importName='';$('file').click()};
-$('boot-select').onclick=()=>{if(!bootBusy)$('boot-file').click()};
+$('open').onclick=()=>openSetup('');
+$('boot-select').onclick=()=>{if(!bootBusy)openBootSetup()};
 $('boot-file').onchange=async e=>{
  const f=e.target.files[0];e.target.value='';if(!f||bootBusy)return;bootBusy=true;
+ $('boot-setup-file').disabled=true;$('boot-setup-cancel').disabled=true;
  try{
-  status('DOS起動ディスクを確認中…');const item=await parseFile(f,true);
-  if(item.kind!=='fdd')throw Error('フロッピー起動ディスクを選択してください');
+  bootStatus('選択したファイル: '+f.name+'\n起動ディスクを確認しています…');const item=await parseFile(f,true);
   await save({...item,id:'boot',title:'DOS'});await refresh();
-  status('起動ディスクを登録しました。');
-  const next=pendingGame;pendingGame=null;if(next)await launch(next);
- }catch(e){status('起動ディスクを登録できません: '+e.message);pendingGame=null}
- finally{bootBusy=false}
+  bootStatus('登録完了: '+item.filename);status('起動ディスクを登録しました。');
+  const next=pendingGame;pendingGame=null;if(next){$('boot-setup').close();await launch(next)}
+ }catch(e){bootStatus('登録できません: '+e.message+'\nもう一度ファイルを選んでください。')}
+ finally{bootBusy=false;$('boot-setup-file').disabled=false;$('boot-setup-cancel').disabled=false}
 };
 $('file').onchange=async e=>{
- const f=e.target.files[0],id=importName||crypto.randomUUID();e.target.value='';importName='';
- if(!f||fileBusy||launching)return;fileBusy=true;
+ const f=e.target.files[0];e.target.value='';if(!f||fileBusy||launching)return;
+ const id=importName||crypto.randomUUID?.()||('game-'+Date.now()+'-'+Math.random().toString(36).slice(2));importName='';fileBusy=true;
+ $('setup-file').disabled=true;$('setup-cancel').disabled=true;
  try{
-  status('ファイルを解凍・確認中…');const parsed=await parseFile(f);
+  setupStatus('選択したファイル: '+f.name+'\n解凍・確認中…');const parsed=await parseFile(f);
   const item={...parsed,id,title:names[id]||f.name.replace(/\.[^.]+$/,'')};
-  await save(item);await refresh();await launch(item);
- }catch(e){status('登録できません: '+e.message)}
- finally{fileBusy=false}
+  await save(item);await refresh();
+  setupStatus('登録完了。起動します…');$('game-setup').close();await launch(item);
+ }catch(e){setupStatus('登録できません: '+e.message+'\nもう一度ファイルを選んでください。')}
+ finally{fileBusy=false;$('setup-file').disabled=false;$('setup-cancel').disabled=false}
 };
 let launching=false;
 async function loadBundled(id){
@@ -200,8 +205,24 @@ async function loadBundled(id){
 }
 for(const b of document.querySelectorAll('[data-bundled]'))b.onclick=()=>loadBundled(b.dataset.bundled);
 async function launch(item){
- if(launching)return;if(item.archive&&!boot){pendingGame=item;status('ゲームを登録しました。初回だけDOS起動ディスクを選んでください。');if(!$('boot-setup').open)$('boot-setup').showModal();return}
- launching=true;++epoch;try{showPlayer(item.title);enterFullscreen();startWorker(item);status('')}catch(e){status('起動できません: '+e.message,true)}finally{launching=false}
+ if(launching)return;launching=true;const token=++epoch;
+ try{
+  showPlayer(item.title);enterFullscreen();
+  if(item.archive&&!boot&&!builtinBoot){
+   $('reset').disabled=true;status('内蔵FreeDOSを読み込んでいます…',true);
+   download=new AbortController();
+   const response=await fetch('./bundled/freedos.hdm',{signal:download.signal});if(!response.ok)throw Error('内蔵FreeDOSを取得できません');
+   const bytes=new Uint8Array(await response.arrayBuffer());
+   if(bytes.length!==TWO_HD)throw Error('内蔵FreeDOSのサイズが正しくありません');
+   if(token!==epoch)return;
+   builtinBoot={id:'builtin-freedos',title:'FreeDOS(98)',filename:'freedos.hdm',bytes,kind:'fdd'};
+  }
+  if(token!==epoch)return;$('reset').disabled=false;startWorker(item);status('')
+ }catch(e){
+  if(token!==epoch)return;
+  if(item.archive&&!boot&&!builtinBoot){closePlayer();pendingGame=item;openBootSetup('内蔵FreeDOSを読み込めませんでした。再度試すか、以下の手順で手動登録できます。')}
+  else status('起動できません: '+e.message,true)
+ }finally{if(token===epoch){launching=false;download=null}}
 }
 refresh();
 fetch('./bundled/boot-status.json').then(r=>r.ok?r.json():{}).then(results=>{
