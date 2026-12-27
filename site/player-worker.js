@@ -1,8 +1,8 @@
 // All guest execution lives here; terminating this Worker never calls into a frozen guest.
 import {startupCommand} from './bundled.js';
-import {keyboardTap} from './text-keyboard.js?v=0.1.22';
-import {MouseButtons,SOUND_BOARDS} from './control-profile.js?v=0.1.22';
-import {cursorStep} from './cursor-tap.js?v=0.1.22';
+import {keyboardTap} from './text-keyboard.js?v=0.1.23';
+import {MouseButtons,SOUND_BOARDS} from './control-profile.js?v=0.1.23';
+import {cursorStep} from './cursor-tap.js?v=0.1.23';
 const mouse=new MouseButtons();let lastMouse=0,cursorTarget=null;
 function advanceCursor(){
  if(!cursorTarget||pc.pendingInput)return;

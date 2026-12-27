@@ -2,7 +2,9 @@
 
 Smartphone-friendly PC-98 freeware player. Independent project; not affiliated with NEC or Bio_100%.
 
-## Preview 0.1.22
+## Preview 0.1.23
+
+- 青海 (CHING25.LZH, Zumi, 1992) recognized for local imports. Original archive is not hosted until redistribution and audio status are confirmed.
 
 - Reserve at least 4 CSS pixels (about half a text column) at both edges of the fullscreen player. In BASIC, ELKS and FreeDOS text mode, a short screen tap can move the visible cursor within its current line; stop if the guest cursor cannot be identified or does not follow the arrow. Pinch and drag do not trigger cursor movement.
 

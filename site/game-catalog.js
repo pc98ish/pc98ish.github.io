@@ -34,6 +34,7 @@ export const catalog=[
  ['superspartan','Super Spartan','Bio_100% · シューティング',['SSP101'],[],'super-spartan'],
  ['yuutsu','ある勇者の憂鬱','Bio_100% · テキストアドベンチャー',['YY'],['YY.EXE'],'yuutsu'],
  ['train','GO!GO! うさちゃん列車','PC-98 · パズル',[],[],'','https://www.vector.co.jp/magazine/special/pc98/','作品紹介'],
+ ['ching','青海','PC-98 · Zumi · 1992',['CHING25'],[],'','https://www.vector.co.jp/soft/dl/dos/game/se001370.html'],
  ['blocken',"BLOCKEN'S SPECTER",'PC-98 · アクション',['BSA'],['BSA.EXE'],'','https://www.vector.co.jp/soft/dl/dos/game/se017726.html']
 ].map(([id,title,description,archives,commands,slug,url,label])=>({id,title,description,archives,commands,info:slug?'https://fonts.pronama.jp/bio100/games/'+slug:'',url,label}));
 const utilityRows=[

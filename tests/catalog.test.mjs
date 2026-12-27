@@ -3,6 +3,8 @@ import assert from 'node:assert/strict';
 import {recognize,chooseCommand,flatNames,catalog,utilities,allCatalog,isUtility} from '../site/game-catalog.js';
 import {validateFiles} from '../site/share-inbox.js';
 test('known archive names match exact versions, case and download duplicates',()=>{
+ assert.equal(recognize('ching25.lzh'),'ching');
+ assert.equal(recognize('CHING25 (1).LZH'),'ching');
  assert.equal(recognize('depth100.LZH'),'superdepth');
  assert.equal(recognize('SC100.LZH'),'sc');
  assert.equal(recognize('STB120.LZH'),'sengokuturb');
@@ -42,7 +44,7 @@ test('share/import file validation',()=>{
 });
 
 test('game-first catalog and exact utility recognition',()=>{
- assert.equal(catalog.length,36);
+ assert.equal(catalog.length,37);
  assert.equal(utilities.length,10);
  assert.equal(new Set(allCatalog.map(g=>g.id)).size,allCatalog.length);
  assert.equal(recognize('fd98_313 (2).lzh'),'fd');

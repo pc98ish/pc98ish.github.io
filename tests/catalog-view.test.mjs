@@ -24,3 +24,10 @@ test('NX and POY appear first when local files are available, not before',()=>{
  assert.deepEqual(list.map(x=>x.id),['nyahax93','poy','superdepth']);
  assert.equal(playableCatalog(new Map(),[],{}).length,0);
 });
+
+test('Ching appears in other games only once playable',()=>{
+ const local=new Map([['ching',{id:'ching',title:'青海'}]]);
+ assert.equal(playableCatalog(new Map(),[],{}).some(r=>r.id==='ching'),false);
+ assert.deepEqual(playableCatalog(local,[],{}).find(r=>r.id==='ching'),{id:'ching',title:'青海',group:'games',description:'PC-98 · Zumi · 1992',source:'local'});
+ assert.equal(playableCatalog(new Map(),[{id:'ching',title:'青海'}],{}).find(r=>r.id==='ching').source,'package');
+});

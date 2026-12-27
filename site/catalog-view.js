@@ -1,5 +1,5 @@
 // Build a single playable catalog, preferring the user's existing disk data.
-import {allCatalog} from './game-catalog.js?v=0.1.22';
+import {allCatalog} from './game-catalog.js?v=0.1.23';
 import {bundled} from './bundled.js';
 const known=new Map(allCatalog.map(g=>[g.id,g]));
 const builtinGroups={microef:'games',starchase:'games',numberdash:'games',freedos:'os',basic:'os',elks:'os'};
@@ -16,7 +16,7 @@ export function playableCatalog(items,entries,bootStatus=confirmedDefaults){
   seen.add(id);
   result.push({id,group,title:(item||entry||built).title,description,source});
  }
- for(const g of allCatalog)if(!g.utility)include(g.id,g.id==='train'||g.id==='blocken'?'games':'bio',g.description);
+ for(const g of allCatalog)if(!g.utility)include(g.id,g.description.startsWith('PC-98 ·')?'games':'bio',g.description);
  for(const id of ['microef','starchase','numberdash'])include(id,'games',descriptions[id]);
  for(const g of allCatalog)if(g.utility)include(g.id,'utility',g.description);
  for(const id of ['freedos','basic','elks'])include(id,'os',descriptions[id]);
