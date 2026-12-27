@@ -1,5 +1,5 @@
 // Build a single playable catalog, preferring the user's existing disk data.
-import {allCatalog} from './game-catalog.js?v=0.1.28';
+import {allCatalog} from './game-catalog.js?v=0.1.29';
 import {bundled} from './bundled.js';
 const known=new Map(allCatalog.map(g=>[g.id,g]));
 const builtinGroups={microef:'games',starchase:'games',numberdash:'games',freedos:'os',basic:'os',elks:'os'};
@@ -25,4 +25,11 @@ export function playableCatalog(items,entries,bootStatus=confirmedDefaults){
  for(const entry of entries)if(!known.has(entry.id))include(entry.id,'games');
  for(const item of items.values())if(!known.has(item.id))include(item.id,builtinGroups[item.id]||'games');
  return result;
+}
+
+// Delete only a manually registered local disk, and only after persistent deletion succeeds.
+export async function removeManualRegistration(items,id,deleteStored){
+ const item=items.get(id);
+ if(!item||id==='boot'||item.autoInstalled===true)return false;
+ await deleteStored(id);items.delete(id);return true;
 }

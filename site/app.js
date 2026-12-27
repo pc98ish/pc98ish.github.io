@@ -1,19 +1,19 @@
-import {validateAutoManifest,fetchAutoFile} from './auto-library.js?v=0.1.28';
-import {parseFile} from './import-file.js?v=0.1.28';
+import {validateAutoManifest,fetchAutoFile} from './auto-library.js?v=0.1.29';
+import {parseFile} from './import-file.js?v=0.1.29';
 import {makeFat12} from './fat.js';
 import {lateral,direction} from './input.js';
 import {bundled} from './bundled.js';
 import {TWO_HD} from './disk-import.js';
 const $=id=>document.getElementById(id);
 const status=(s,play=false)=>$(play?'play-status':'global-status').textContent=s;
-import {names,recognize,isUtility} from './game-catalog.js?v=0.1.28';
-import {takeSharedFiles,validateFiles} from './share-inbox.js?v=0.1.28';
-import {nativeText} from './text-keyboard.js?v=0.1.28';
-import {defaultProfile,normalizeProfile,mouseDelta} from './control-profile.js?v=0.1.28';
-import {playableCatalog} from './catalog-view.js?v=0.1.28';
-import {initialZoom,constrainZoom,gestureZoom,guestPoint,directButton} from './screen-zoom.js?v=0.1.28';
-import {guestCell} from './cursor-tap.js?v=0.1.28';
-import {THUMB_WIDTH,THUMB_HEIGHT,thumbId,validateThumbManifest} from './thumbnail.js?v=0.1.28';
+import {names,recognize,isUtility} from './game-catalog.js?v=0.1.29';
+import {takeSharedFiles,validateFiles} from './share-inbox.js?v=0.1.29';
+import {nativeText} from './text-keyboard.js?v=0.1.29';
+import {defaultProfile,normalizeProfile,mouseDelta} from './control-profile.js?v=0.1.29';
+import {playableCatalog,removeManualRegistration} from './catalog-view.js?v=0.1.29';
+import {initialZoom,constrainZoom,gestureZoom,guestPoint,directButton} from './screen-zoom.js?v=0.1.29';
+import {guestCell} from './cursor-tap.js?v=0.1.29';
+import {THUMB_WIDTH,THUMB_HEIGHT,thumbId,validateThumbManifest} from './thumbnail.js?v=0.1.29';
 const canvas=$('screen'),ctx=canvas.getContext('2d',{alpha:false});
 const localThumbs=new Map();let defaultThumbs=new Set();
 const thumbKey=id=>'pc98ish-thumb:'+id;
@@ -370,7 +370,7 @@ function setFunctionKeys(enabled){releaseAll();$('function-keys').hidden=!enable
 $('function-toggle').onclick=()=>{setFunctionKeys($('function-keys').hidden);showSettings(false)};
 function startWorker(item){
  stopWorker();releaseAll();current=item;ready=false;$('save-disk').hidden=!items.has(item.id);status('起動中…',true);
- const w=new Worker(new URL('./player-worker.js?v=0.1.28',import.meta.url),{type:'module'});worker=w;
+ const w=new Worker(new URL('./player-worker.js?v=0.1.29',import.meta.url),{type:'module'});worker=w;
  let lastMessage=performance.now();
  const check=()=>{if(worker!==w)return;if(performance.now()-lastMessage>12000&&!document.hidden){status('応答がありません。再起動または強制終了できます。',true)}watchdog=setTimeout(check,4000)};
  watchdog=setTimeout(check,4000);
@@ -461,7 +461,7 @@ async function runAutoLibrary(){
    autoAttempted.add(entry.id);
    try{await ensureAutoItem(entry)}catch{/* Play can retry a failed background download. */}
   }
- }finally{autoRunning=false;renderCatalog()}
+ }finally{autoRunning=false;renderCatalog();if($('registration-dialog').open)renderRegistrationEditor()}
 }
 function renderCatalog(){
  const records=playableCatalog(items,autoEntries,bootResults);
@@ -471,7 +471,7 @@ function renderCatalog(){
   $('group-'+group).hidden=!rows.length;
   for(const row of rows){
    const card=document.createElement('article');card.className='card origin-'+row.origin;card.id=row.id;
-   const thumb=row.origin==='manual'?getLocalThumb(row.id):defaultThumbs.has(row.id)?'./thumbnails/'+row.id+'.png?v=0.1.28':'';
+   const thumb=row.origin==='manual'?getLocalThumb(row.id):defaultThumbs.has(row.id)?'./thumbnails/'+row.id+'.png?v=0.1.29':'';
    if(thumb){const img=document.createElement('img');img.className='catalog-thumb';img.src=thumb;img.alt=row.title+'の起動画面';img.loading='lazy';img.onerror=()=>img.remove();card.append(img)}
    const title=document.createElement('h3');title.textContent=row.title;card.append(title);
    const origin=document.createElement('span');origin.className='origin-label';origin.textContent=row.origin==='manual'?'手動登録':'標準搭載';card.append(origin);
@@ -480,6 +480,32 @@ function renderCatalog(){
   }
  }
 }
+function renderRegistrationEditor(){
+ const list=$('registration-list');list.replaceChildren();
+ const rows=playableCatalog(items,autoEntries,bootResults).filter(r=>r.origin==='manual');
+ $('registration-empty').hidden=rows.length>0;
+ for(const row of rows){
+  const entry=autoEntries.find(e=>e.id===row.id),standard=!!entry||bootResults?.[row.id]===true&&!!bundled[row.id];
+  const line=document.createElement('div');line.className='registration-row';
+  const info=document.createElement('div');const name=document.createElement('strong');name.textContent=row.title;info.append(name);
+  if(standard){const hint=document.createElement('span');hint.className='note';hint.textContent='標準版あり';info.append(hint)}
+  const button=document.createElement('button');button.type='button';button.textContent=standard?'標準版に切替':'登録解除';button.className='registration-remove';
+  button.disabled=fileBusy;button.onclick=()=>removeRegistration(row,standard);line.append(info,button);list.append(line);
+ }
+}
+async function removeRegistration(row,standard){
+ if(fileBusy||launching||playing||items.get(row.id)?.autoInstalled===true)return;
+ const message=row.title+' の手動登録を解除しますか？\nこのソフトの仮想ディスク内のセーブ・ハイスコア・作図データも削除されます。'+(standard?'\n標準版は引き続き利用できます。':'');
+ if(!confirm(message))return;
+ fileBusy=true;$('open').disabled=true;renderRegistrationEditor();
+ try{
+  const removed=await removeManualRegistration(items,row.id,id=>dbOp('readwrite','delete',id));
+  if(removed){localThumbs.delete(row.id);try{localStorage.removeItem(thumbKey(row.id))}catch{}autoAttempted.delete(row.id);$('registration-status').textContent=row.title+' の手動登録を解除しました。';renderCatalog()}
+ }catch{$('registration-status').textContent='登録解除に失敗しました。保存データは変更していません。'}
+ finally{fileBusy=false;$('open').disabled=false;renderRegistrationEditor();runAutoLibrary()}
+}
+$('edit-library').onclick=()=>{if(playing||launching||fileBusy)return;$('registration-status').textContent='';renderRegistrationEditor();$('registration-dialog').showModal()};
+$('registration-close').onclick=()=>$('registration-dialog').close();
 function playCatalogTitle(row){
  if(playing||launching||fileBusy)return;
  const item=items.get(row.id);if(item)return launch(item);
@@ -498,11 +524,11 @@ async function refresh(){
 }
 async function initAutoLibrary(){
  await Promise.all([
-  (async()=>{try{const reply=await fetch('./auto-library.json?v=0.1.28');if(reply.ok)autoEntries=validateAutoManifest(await reply.json())}catch{}})(),
-  (async()=>{try{const reply=await fetch('./bundled/boot-status.json?v=0.1.28');if(reply.ok)bootResults=await reply.json()}catch{}})(),
-  (async()=>{try{const reply=await fetch('./thumbnails.json?v=0.1.28');if(reply.ok)defaultThumbs=validateThumbManifest(await reply.json())}catch{}})()
+  (async()=>{try{const reply=await fetch('./auto-library.json?v=0.1.29',{cache:'no-store'});if(reply.ok)autoEntries=validateAutoManifest(await reply.json())}catch{}})(),
+  (async()=>{try{const reply=await fetch('./bundled/boot-status.json?v=0.1.29',{cache:'no-store'});if(reply.ok)bootResults=await reply.json()}catch{}})(),
+  (async()=>{try{const reply=await fetch('./thumbnails.json?v=0.1.29',{cache:'no-store'});if(reply.ok)defaultThumbs=validateThumbManifest(await reply.json())}catch{}})()
  ]);
- renderCatalog();runAutoLibrary();
+ renderCatalog();$('edit-library').disabled=false;if($('registration-dialog').open)renderRegistrationEditor();runAutoLibrary();
 }
 $('open').onclick=()=>{if(fileBusy||launching||playing)return;const f=$('register-file');f.value='';f.click()};
 $('register-file').onchange=e=>{const files=Array.from(e.target.files);e.target.value='';importGames(files)};
@@ -569,7 +595,7 @@ async function launch(item,entry=null){
  }finally{if(token===epoch){launching=false;download=null}}
 }
 // Browser installation is handled by the browser, not an extra library action.
-if('serviceWorker' in navigator)navigator.serviceWorker.register('./sw.js?v=0.1.28',{type:'module'}).catch(()=>{});
+if('serviceWorker' in navigator)navigator.serviceWorker.register('./sw.js?v=0.1.29',{type:'module'}).catch(()=>{});
 refresh().then(async()=>{
  $('catalog-loading').hidden=true;$('open').disabled=false;
  const url=new URL(location.href),token=url.searchParams.get('shared'),err=url.searchParams.get('shareError');

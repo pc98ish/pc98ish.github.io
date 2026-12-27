@@ -1,5 +1,5 @@
-import {storeSharedFiles} from './share-inbox.js?v=0.1.28';
-const VERSION='0.1.28',CACHE='pc98ish-offline-'+VERSION,scope=self.registration.scope;
+import {storeSharedFiles} from './share-inbox.js?v=0.1.29';
+const VERSION='0.1.29',CACHE='pc98ish-offline-'+VERSION,scope=self.registration.scope;
 self.addEventListener('install',e=>e.waitUntil((async()=>{
  // Cache the release's engine and DOS disk so already registered games can start offline.
  // A cache failure must not disable the existing Android file share target.
@@ -37,6 +37,20 @@ self.addEventListener('fetch',e=>{
  }
  // An earlier worker must not return its old app.js to a newer release.
  if(url.search&&url.search!=='?v='+VERSION)return;
+ // These lists may be edited independently of a player release. Revalidate online,
+ // keep the last working list available when offline.
+ const freshList=['auto-library.json','thumbnails.json','bundled/boot-status.json'].some(p=>url.pathname===new URL(p,scope).pathname);
+ if(freshList){
+  e.respondWith((async()=>{
+   url.search='';
+   try{
+    const response=await fetch(e.request,{cache:'no-store'});
+    if(response.ok){try{const cache=await caches.open(CACHE);await cache.put(url.href,response.clone())}catch{}return response}
+   }catch{}
+   try{const cache=await caches.open(CACHE),cached=await cache.match(url.href);if(cached)return cached}catch{}
+   return new Response('Library list unavailable',{status:503});
+  })());return;
+ }
  e.respondWith((async()=>{
   try{const cache=await caches.open(CACHE);url.search='';const cached=await cache.match(url.href);if(cached)return cached}catch{}
   return fetch(e.request);

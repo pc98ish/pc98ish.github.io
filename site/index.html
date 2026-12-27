@@ -1,8 +1,8 @@
 <!doctype html>
 <html lang="ja">
-<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content"><meta name="theme-color" content="#172235"><title>PC98ish — PC-98 レトロゲームプレイヤー</title><meta name="description" content="PC-98のフリーゲームをスマートフォンで楽しむためのブラウザプレイヤー。タッチ・傾斜操作に対応。"><link rel="manifest" href="manifest.webmanifest"><link rel="stylesheet" href="style.css?v=0.1.28"></head>
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content"><meta name="theme-color" content="#172235"><title>PC98ish — PC-98 レトロゲームプレイヤー</title><meta name="description" content="PC-98のフリーゲームをスマートフォンで楽しむためのブラウザプレイヤー。タッチ・傾斜操作に対応。"><link rel="manifest" href="manifest.webmanifest"><link rel="stylesheet" href="style.css?v=0.1.29"></head>
 <body>
-<header><a class="brand" href="./"><span class="brand-box">98</span>PC98ish</a><span class="version">Preview 0.1.28</span></header>
+<header><a class="brand" href="./"><span class="brand-box">98</span>PC98ish</a><span class="version">Preview 0.1.29</span><button id="edit-library" type="button" disabled>編集</button></header>
 <main>
 <section id="library" class="library">
 <p id="global-status" class="status" role="status"></p>
@@ -104,6 +104,13 @@
 </div>
 <p id="play-status" role="status" class="status"></p>
 </section>
+<dialog id="registration-dialog" aria-labelledby="registration-title">
+<div class="archive-head"><h2 id="registration-title">登録の編集</h2><button id="registration-close" type="button">閉じる</button></div>
+<p class="note">手動登録したソフトを管理できます。</p>
+<p id="registration-status" class="status" role="status"></p>
+<div id="registration-list"></div>
+<p id="registration-empty" class="note" hidden>手動登録のソフトはありません。</p>
+</dialog>
 <dialog id="archive-dialog" aria-labelledby="archive-title">
 <div class="archive-head"><h2 id="archive-title">書庫を解凍・中を見る</h2><button id="archive-close">閉じる</button></div>
 <div class="archive-actions"><button id="archive-choose" class="primary">書庫ファイルを選ぶ</button><button id="archive-zip" disabled>まとめてZIP保存</button></div>
@@ -123,6 +130,6 @@
 
 </main>
 <footer>PC98ish · Retro computing, rediscovered.</footer>
-<script type="module" src="app.js?v=0.1.28"></script>
-<script type="module" src="archive-view.js?v=0.1.28"></script>
+<script type="module" src="app.js?v=0.1.29"></script>
+<script type="module" src="archive-view.js?v=0.1.29"></script>
 </body></html>

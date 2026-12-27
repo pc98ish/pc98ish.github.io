@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {playableCatalog} from '../site/catalog-view.js';
+import {playableCatalog,removeManualRegistration} from '../site/catalog-view.js';
 test('one catalog lists playable titles only, with local data taking precedence',()=>{
  const local=new Map([['superdepth',{id:'superdepth',title:'Super Depth',bytes:'existing save'}],['starchase',{id:'starchase',title:'Star Chase'}],['custom',{id:'custom',title:'My local game'}],['boot',{id:'boot',title:'DOS'}]]);
  const hosted=[{id:'starchase',title:'Star Chase'},{id:'superdepth',title:'Super Depth'},{id:'fd',title:'FD'},{id:'car2',title:'Car II'},{id:'newgame',title:'New game'}];
@@ -41,4 +41,16 @@ test('default origin survives auto installation and offline catalog; manual dupl
  assert.equal(byId('jwc').origin,'manual');assert.equal(byId('superdepth').origin,'manual');
  assert.equal(byId('poy').origin,'default');assert.equal(byId('freedos').origin,'default');
  assert.equal(playableCatalog(items,[],{}).find(r=>r.id==='ching').origin,'default');
+});
+
+test('removing one manual registration exposes the default and protects other saved disks',async()=>{
+ const items=new Map([['superdepth',{id:'superdepth',title:'Super Depth',bytes:'saved game'}],['ching',{id:'ching',title:'青海',autoInstalled:true}],['jwc',{id:'jwc',title:'Jw_cad',bytes:'saved drawing'}]]);
+ const deleted=[];
+ await assert.rejects(removeManualRegistration(items,'superdepth',async()=>{throw Error('storage unavailable')}));
+ assert.equal(items.get('superdepth').bytes,'saved game');
+ assert.equal(await removeManualRegistration(items,'ching',async id=>deleted.push(id)),false);
+ assert.equal(await removeManualRegistration(items,'superdepth',async id=>deleted.push(id)),true);
+ assert.deepEqual(deleted,['superdepth']);
+ const rows=playableCatalog(items,[{id:'superdepth',title:'Super Depth'}],{});
+ assert.equal(rows.find(r=>r.id==='superdepth').origin,'default');assert.equal(items.get('jwc').bytes,'saved drawing');
 });
