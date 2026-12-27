@@ -8,7 +8,7 @@ const status=(s,play=false)=>$(play?'play-status':'global-status').textContent=s
 import {allCatalog,names,recognize,chooseCommand,flatNames,isUtility} from './game-catalog.js?v=0.1.9';
 import {takeSharedFiles,validateFiles} from './share-inbox.js';
 import {keyboardRows} from './text-keyboard.js?v=0.1.11';
-import {defaultProfile,normalizeProfile,mouseDelta} from './control-profile.js?v=0.1.12';
+import {defaultProfile,normalizeProfile,mouseDelta} from './control-profile.js?v=0.1.13';
 for(const g of allCatalog){
  const a=document.createElement('article');a.className='card';a.id=g.id;
  const h=document.createElement('h2');h.textContent=g.title;
@@ -81,7 +81,13 @@ function syncSettings(){
  $('volume').value=profile.volume;$('volume-value').textContent=profile.volume+'%';$('sound-board').value=profile.soundBoard;$('haptic').checked=profile.haptic;syncSoundButtons();
 }
 function showSettings(open){
- $('options').hidden=!open;for(const id of ['options-toggle','text-options-toggle'])$(id).setAttribute('aria-expanded',String(open));
+ const panel=$('options'),wasOpen=!panel.hidden;
+ if(open&&!wasOpen){releaseAll();panel.querySelector('.settings-body').scrollTop=0}
+ panel.hidden=!open;for(const id of ['options-toggle','text-options-toggle'])$(id).setAttribute('aria-expanded',String(open));
+ // Keep controls behind the settings panel inactive, including keyboard focus.
+ for(const el of $('player').children)if(el!==panel)el.inert=open;
+ if(open&&!wasOpen)$('options-close').focus({preventScroll:true});
+ if(!open&&wasOpen)$(profile.controls==='game'?'options-toggle':'text-options-toggle').focus({preventScroll:true});
 }
 function applyProfile({close=true,lock=false}={}){
  releaseAll();textMode=profile.controls==='keyboard';const game=profile.controls==='game',mouse=profile.controls==='mouse',screenOnly=profile.controls==='screen';
@@ -168,7 +174,9 @@ for(const b of document.querySelectorAll('[data-key]')){
  b.addEventListener('contextmenu',e=>e.preventDefault());
 }
 window.addEventListener('keydown',e=>{
- if(!playing||e.target.matches('input,textarea,select')||e.metaKey||e.altKey)return;
+ if(!playing)return;
+ if(!$('options').hidden){if(e.code==='Escape'&&!e.target.matches('select')){e.preventDefault();showSettings(false)}return}
+ if(e.target.matches('input,textarea,select')||e.metaKey||e.altKey)return;
  if(textMode&&ready){
   const printable=e.key.length===1&&/^[\x20-\x7e]$/.test(e.key);
   const special=/^(F(?:[1-9]|10)|Escape|Tab|Backspace|Delete|Insert|Home|End|PageUp|PageDown|Pause|Enter|Arrow(?:Up|Down|Left|Right))$/.test(e.code);
@@ -262,7 +270,7 @@ function tick(){if(!playing)return;raf=requestAnimationFrame(tick);if(document.h
 function stopWorker(){clearAudioQueue();clearTimeout(saveTimer);$('save-disk').disabled=true;clearTimeout(watchdog);worker?.terminate();worker=null;ready=false}
 function showPlayer(title,isDemo=false,id='demo'){
  playing=true;demo=isDemo;document.body.classList.add('playing');$('library').hidden=true;$('player').hidden=false;$('game-title').textContent=title;$('overlay').hidden=!isDemo;$('reset').disabled=isDemo;
- profileId=id;profile=loadProfile(id);applyProfile();$('save-disk').hidden=true;clearAudioQueue();syncAudioState();if(profile.sound&&!isDemo)requestAudio();
+ profileId=id;profile=loadProfile(id);saveProfile();applyProfile();$('save-disk').hidden=true;clearAudioQueue();syncAudioState();if(profile.sound&&!isDemo)requestAudio();
  canvas.width=640;canvas.height=400;ctx.fillStyle='#000';ctx.fillRect(0,0,640,400);
  cancelAnimationFrame(raf);raf=requestAnimationFrame(tick);
 }
@@ -270,7 +278,7 @@ async function enterFullscreen(){
  try{if(!document.fullscreenElement&&$('player').requestFullscreen)await $('player').requestFullscreen();await lockSelectedOrientation()}catch{}
 }
 function closePlayer(){
- epoch++;download?.abort();download=null;launching=false;fileBusy=false;playing=false;cancelAnimationFrame(raf);stopWorker();releaseAll();setTiltState(false);syncAudioState();clearAudioQueue();audio?.suspend().catch(()=>{});
+ showSettings(false);epoch++;download?.abort();download=null;launching=false;fileBusy=false;playing=false;cancelAnimationFrame(raf);stopWorker();releaseAll();setTiltState(false);syncAudioState();clearAudioQueue();audio?.suspend().catch(()=>{});
  if(document.fullscreenElement)document.exitFullscreen().catch(()=>{});try{screen.orientation?.unlock?.()}catch{}
  document.body.classList.remove('playing');$('player').hidden=true;$('library').hidden=false;current=null;demo=false;refresh()
 }
@@ -278,7 +286,7 @@ function setFunctionKeys(enabled){releaseAll();$('function-keys').hidden=!enable
 $('function-toggle').onclick=()=>{setFunctionKeys($('function-keys').hidden);showSettings(false)};
 function startWorker(item){
  stopWorker();releaseAll();current=item;ready=false;$('save-disk').hidden=!items.has(item.id);status('起動中…',true);
- const w=new Worker(new URL('./player-worker.js?v=0.1.12',import.meta.url),{type:'module'});worker=w;
+ const w=new Worker(new URL('./player-worker.js?v=0.1.13',import.meta.url),{type:'module'});worker=w;
  let lastMessage=performance.now();
  const check=()=>{if(worker!==w)return;if(performance.now()-lastMessage>12000&&!document.hidden){status('応答がありません。再起動または強制終了できます。',true)}watchdog=setTimeout(check,4000)};
  watchdog=setTimeout(check,4000);
@@ -455,7 +463,7 @@ let installPrompt=null;
 window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();installPrompt=e;$('install').hidden=false});
 $('install').onclick=async()=>{const p=installPrompt;if(!p)return;installPrompt=null;$('install').hidden=true;await p.prompt()};
 window.addEventListener('appinstalled',()=>{$('install').hidden=true;installPrompt=null});
-if('serviceWorker' in navigator)navigator.serviceWorker.register('./sw.js?v=0.1.12',{type:'module'}).catch(()=>{});
+if('serviceWorker' in navigator)navigator.serviceWorker.register('./sw.js?v=0.1.13',{type:'module'}).catch(()=>{});
 refresh().then(async()=>{
  const url=new URL(location.href),token=url.searchParams.get('shared'),err=url.searchParams.get('shareError');
  if(!token&&!err)return;

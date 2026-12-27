@@ -3,7 +3,7 @@ export const SOUND_BOARDS=['86','26k','26k+86'];
 export const CONTROL_MODES=['game','keyboard','mouse','screen'];
 export function defaultProfile(id,utility=false){
  const keyboard=preferTextMode(id,utility);
- return {orientation:keyboard?'portrait':'landscape',controls:keyboard?'keyboard':'game',screenMouse:false,mouseSpeed:1.5,tapClick:true,sound:true,volume:80,soundBoard:'86',haptic:true};
+ return {orientation:keyboard?'portrait':'landscape',controls:keyboard?'keyboard':'game',screenMouse:false,mouseSpeed:1.5,tapClick:true,sound:true,soundPreferenceVersion:1,volume:80,soundBoard:'86',haptic:true};
 }
 export function normalizeProfile(value,defaults){
  const p=value&&typeof value==='object'?value:{};
@@ -13,7 +13,9 @@ export function normalizeProfile(value,defaults){
   screenMouse:typeof p.screenMouse==='boolean'?p.screenMouse:defaults.screenMouse,
   mouseSpeed:Number.isFinite(p.mouseSpeed)?Math.max(.5,Math.min(3,p.mouseSpeed)):defaults.mouseSpeed,
   tapClick:typeof p.tapClick==='boolean'?p.tapClick:defaults.tapClick,
-  sound:typeof p.sound==='boolean'?p.sound:defaults.sound,
+  // Old profiles were created with sound OFF automatically. Migrate once.
+  sound:p.soundPreferenceVersion===1&&typeof p.sound==='boolean'?p.sound:defaults.sound,
+  soundPreferenceVersion:1,
   volume:Number.isFinite(p.volume)?Math.max(0,Math.min(100,p.volume)):defaults.volume,
   soundBoard:SOUND_BOARDS.includes(p.soundBoard)?p.soundBoard:defaults.soundBoard,
   haptic:typeof p.haptic==='boolean'?p.haptic:defaults.haptic

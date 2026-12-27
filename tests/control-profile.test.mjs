@@ -9,7 +9,7 @@ test('default profiles distinguish known utilities and games',()=>{
 test('orientation and controls are independent; invalid settings sanitized',()=>{
  const d=defaultProfile('basic');
  const p=normalizeProfile({orientation:'landscape',controls:'keyboard',screenMouse:true,mouseSpeed:12,tapClick:false},d);
- assert.deepEqual(p,{orientation:'landscape',controls:'keyboard',screenMouse:true,mouseSpeed:3,tapClick:false,sound:true,volume:80,soundBoard:'86',haptic:true});
+ assert.deepEqual(p,{orientation:'landscape',controls:'keyboard',screenMouse:true,mouseSpeed:3,tapClick:false,sound:true,soundPreferenceVersion:1,volume:80,soundBoard:'86',haptic:true});
  assert.deepEqual(normalizeProfile({controls:'bogus',orientation:'bogus',mouseSpeed:NaN},d),d);
  assert.equal(normalizeProfile({controls:'mouse',orientation:'portrait'},d).controls,'mouse');
 });
@@ -29,7 +29,15 @@ test('sound is on by default, preferences clamp volume and select supported boar
  const d=defaultProfile('starchase');
  assert.equal(d.sound,true);
  assert.equal(d.haptic,true);
- const p=normalizeProfile({sound:false,volume:140,soundBoard:'26k',haptic:false},d);
+ const p=normalizeProfile({sound:false,soundPreferenceVersion:1,volume:140,soundBoard:'26k',haptic:false},d);
  assert.equal(p.sound,false);assert.equal(p.volume,100);assert.equal(p.soundBoard,'26k');assert.equal(p.haptic,false);
  assert.equal(normalizeProfile({soundBoard:'bogus'},d).soundBoard,'86');
+});
+
+test('migrate the old default-muted profiles once, without changing other settings',()=>{
+ const d=defaultProfile('starchase');
+ const legacy=normalizeProfile({sound:false,orientation:'portrait',controls:'mouse',volume:65},d);
+ assert.equal(legacy.sound,true);assert.equal(legacy.soundPreferenceVersion,1);
+ assert.equal(legacy.orientation,'portrait');assert.equal(legacy.controls,'mouse');assert.equal(legacy.volume,65);
+ assert.equal(normalizeProfile({...legacy,sound:false},d).sound,false);
 });

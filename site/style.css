@@ -159,3 +159,13 @@ body.playing main{padding:0;max-width:none}
 }
 #sound-quick{min-width:35px;color:#b7e9ce}
 #sound-quick.audio-wait{background:#795b30;color:#fff0ba;border-color:#bd9455}
+
+/* Settings is a dedicated, safe-area-aware overlay. Only its contents scroll. */
+.player .options,.player.text-mode .options{position:absolute;inset:0;z-index:10;width:100%;max-width:none;height:100%;max-height:none;display:flex;flex-direction:column;gap:0;padding:env(safe-area-inset-top,0px) env(safe-area-inset-right,0px) env(safe-area-inset-bottom,0px) env(safe-area-inset-left,0px);border:0;border-radius:0;background:#172133;overflow:hidden}
+.settings-heading{flex:none;gap:12px;padding:6px 12px;background:#25354c;border-bottom:1px solid #526078}
+#options-close{min-height:44px;padding:8px 16px;font-size:15px;color:white;background:#226a9c;border-color:#83bde3;white-space:nowrap}
+.settings-body{min-height:0;flex:1;overflow:auto;overscroll-behavior:contain;display:flex;flex-direction:column;gap:10px;width:min(600px,100%);margin:0 auto;padding:12px;touch-action:pan-y}
+.settings-body>*{flex-shrink:0}
+.settings-body>label{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:14px;min-height:36px}
+.settings-body>label:has(input[type=checkbox]){justify-content:flex-start}
+.settings-body button{min-height:44px;padding:8px 12px;font-size:14px}
