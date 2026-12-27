@@ -1,16 +1,17 @@
-import {validateAutoManifest,fetchAutoFile} from './auto-library.js?v=0.1.20';
-import {parseFile} from './import-file.js?v=0.1.20';
+import {validateAutoManifest,fetchAutoFile} from './auto-library.js?v=0.1.21';
+import {parseFile} from './import-file.js?v=0.1.21';
 import {makeFat12} from './fat.js';
 import {lateral,direction} from './input.js';
 import {bundled} from './bundled.js';
 import {TWO_HD} from './disk-import.js';
 const $=id=>document.getElementById(id);
 const status=(s,play=false)=>$(play?'play-status':'global-status').textContent=s;
-import {names,recognize,isUtility} from './game-catalog.js?v=0.1.20';
-import {takeSharedFiles,validateFiles} from './share-inbox.js?v=0.1.20';
-import {nativeText} from './text-keyboard.js?v=0.1.20';
-import {defaultProfile,normalizeProfile,mouseDelta} from './control-profile.js?v=0.1.20';
-import {playableCatalog} from './catalog-view.js?v=0.1.20';
+import {names,recognize,isUtility} from './game-catalog.js?v=0.1.21';
+import {takeSharedFiles,validateFiles} from './share-inbox.js?v=0.1.21';
+import {nativeText} from './text-keyboard.js?v=0.1.21';
+import {defaultProfile,normalizeProfile,mouseDelta} from './control-profile.js?v=0.1.21';
+import {playableCatalog} from './catalog-view.js?v=0.1.21';
+import {initialZoom,constrainZoom,gestureZoom} from './screen-zoom.js?v=0.1.21';
 const canvas=$('screen'),ctx=canvas.getContext('2d',{alpha:false});
 let worker=null,playing=false,demo=false,current=null,boot=null,db=null,raf=0,epoch=0,ready=false,download=null,watchdog=0;
 let fileBusy=false,builtinBoot=null,saveTimer=0;
@@ -63,6 +64,45 @@ for(const b of document.querySelectorAll('[data-native-key],[data-native-char],#
  });
 }
 $('native-form').querySelector('button').addEventListener('pointerdown',e=>e.preventDefault());
+function showSymbolBank(symbols){
+ $('native-symbols').hidden=!symbols;$('native-other').hidden=symbols;
+ const toggle=$('native-bank-toggle');toggle.textContent=symbols?'F・特殊':'数字・記号';toggle.setAttribute('aria-pressed',String(symbols));
+}
+$('native-bank-toggle').addEventListener('pointerdown',e=>e.preventDefault());
+$('native-bank-toggle').onclick=()=>{showSymbolBank($('native-symbols').hidden);touchFeedback()};
+const zoomWrap=canvas.parentElement,zoomPointers=new Map();
+let zoom=initialZoom(),zoomGesture=null;
+const zoomAllowed=()=>playing&&!profile.screenMouse&&profile.controls!=='mouse';
+function renderZoom(){
+ const {width,height}=zoomWrap.getBoundingClientRect();
+ if(width&&height)zoom=constrainZoom(zoom,width,height,canvas.width,canvas.height);
+ canvas.style.transform=zoom.scale===1?'':`translate(${zoom.x}px,${zoom.y}px) scale(${zoom.scale})`;
+ $('zoom-reset').hidden=zoom.scale===1;
+}
+function resetScreenZoom(){zoomPointers.clear();zoomGesture=null;zoom=initialZoom();renderZoom()}
+function zoomPoint(){
+ const [a,b]=zoomPointers.values();if(!a)return null;
+ const r=zoomWrap.getBoundingClientRect();
+ return {x:(b?(a.x+b.x)/2:a.x)-r.left-r.width/2,y:(b?(a.y+b.y)/2:a.y)-r.top-r.height/2,distance:b?Math.hypot(a.x-b.x,a.y-b.y):0};
+}
+function startZoomGesture(){const point=zoomPoint();zoomGesture=point?{state:{...zoom},point}:null}
+zoomWrap.addEventListener('pointerdown',e=>{
+ if(e.target!==canvas||e.pointerType!=='touch'||!zoomAllowed()||zoomPointers.size>=2)return;
+ e.preventDefault();zoomWrap.setPointerCapture(e.pointerId);zoomPointers.set(e.pointerId,{x:e.clientX,y:e.clientY});startZoomGesture();
+});
+zoomWrap.addEventListener('pointermove',e=>{
+ if(!zoomPointers.has(e.pointerId)||!zoomAllowed())return;
+ e.preventDefault();zoomPointers.set(e.pointerId,{x:e.clientX,y:e.clientY});
+ if(!zoomGesture)return;
+ const r=zoomWrap.getBoundingClientRect();
+ zoom=gestureZoom(zoomGesture.state,zoomGesture.point,zoomPoint(),r.width,r.height,canvas.width,canvas.height);renderZoom();
+});
+for(const event of ['pointerup','pointercancel','lostpointercapture'])zoomWrap.addEventListener(event,e=>{
+ if(zoomPointers.delete(e.pointerId))startZoomGesture();
+});
+$('zoom-reset').addEventListener('pointerdown',e=>e.preventDefault());
+$('zoom-reset').onclick=resetScreenZoom;
+new ResizeObserver(()=>{renderZoom();startZoomGesture()}).observe(zoomWrap);
 function syncNativeViewport(){
  const player=$('player'),view=window.visualViewport;
  if(view&&textMode&&playing){player.style.setProperty('--native-height',view.height+'px');player.style.setProperty('--native-top',view.offsetTop+'px')}
@@ -101,7 +141,7 @@ function showSettings(open){
 }
 function applyProfile({close=true,lock=false}={}){
  releaseAll();textMode=profile.controls==='keyboard';const game=profile.controls==='game',mouse=profile.controls==='mouse',screenOnly=profile.controls==='screen';
- if(!game)setTiltState(false);setFunctionKeys(false);
+ if(!game)setTiltState(false);setFunctionKeys(false);if(!zoomAllowed())resetScreenZoom();
  const p=$('player');p.classList.toggle('text-mode',textMode);p.classList.toggle('mouse-mode',mouse);p.classList.toggle('screen-mode',screenOnly);p.classList.toggle('screen-mouse',mouse||profile.screenMouse);
  $('native-controls').hidden=!textMode;$('mouse-controls').hidden=!mouse;$('text-options-toggle').hidden=game;$('text-reset').hidden=game;
  $('function-toggle').hidden=!game;$('tilt').hidden=!game;$('zero').hidden=!game;$('sensitivity').parentElement.hidden=!game;
@@ -281,7 +321,7 @@ function tick(){if(!playing)return;raf=requestAnimationFrame(tick);if(document.h
 function stopWorker(){clearAudioQueue();clearTimeout(saveTimer);$('save-disk').disabled=true;clearTimeout(watchdog);worker?.terminate();worker=null;ready=false}
 function showPlayer(title,isDemo=false,id='demo'){
  playing=true;demo=isDemo;document.body.classList.add('playing');$('library').hidden=true;$('player').hidden=false;$('game-title').textContent=title;$('overlay').hidden=!isDemo;$('reset').disabled=isDemo;
- profileId=id;profile=loadProfile(id);saveProfile();applyProfile();$('save-disk').hidden=true;clearAudioQueue();syncAudioState();if(profile.sound&&!isDemo)requestAudio();
+ profileId=id;profile=loadProfile(id);saveProfile();resetScreenZoom();showSymbolBank(true);applyProfile();$('save-disk').hidden=true;clearAudioQueue();syncAudioState();if(profile.sound&&!isDemo)requestAudio();
  canvas.width=640;canvas.height=400;ctx.fillStyle='#000';ctx.fillRect(0,0,640,400);
  cancelAnimationFrame(raf);raf=requestAnimationFrame(tick);
 }
@@ -289,7 +329,7 @@ async function enterFullscreen(){
  try{if(!document.fullscreenElement&&$('player').requestFullscreen)await $('player').requestFullscreen();await lockSelectedOrientation()}catch{}
 }
 function closePlayer(){
- nativeInput.blur();showSettings(false);epoch++;download?.abort();download=null;launching=false;fileBusy=false;playing=false;cancelAnimationFrame(raf);stopWorker();releaseAll();setTiltState(false);syncAudioState();clearAudioQueue();audio?.suspend().catch(()=>{});
+ nativeInput.blur();resetScreenZoom();showSettings(false);epoch++;download?.abort();download=null;launching=false;fileBusy=false;playing=false;cancelAnimationFrame(raf);stopWorker();releaseAll();setTiltState(false);syncAudioState();clearAudioQueue();audio?.suspend().catch(()=>{});
  if(document.fullscreenElement)document.exitFullscreen().catch(()=>{});try{screen.orientation?.unlock?.()}catch{}
  document.body.classList.remove('playing');$('player').hidden=true;$('library').hidden=false;current=null;demo=false;refresh().then(runAutoLibrary)
 }
@@ -297,7 +337,7 @@ function setFunctionKeys(enabled){releaseAll();$('function-keys').hidden=!enable
 $('function-toggle').onclick=()=>{setFunctionKeys($('function-keys').hidden);showSettings(false)};
 function startWorker(item){
  stopWorker();releaseAll();current=item;ready=false;$('save-disk').hidden=!items.has(item.id);status('起動中…',true);
- const w=new Worker(new URL('./player-worker.js?v=0.1.20',import.meta.url),{type:'module'});worker=w;
+ const w=new Worker(new URL('./player-worker.js?v=0.1.21',import.meta.url),{type:'module'});worker=w;
  let lastMessage=performance.now();
  const check=()=>{if(worker!==w)return;if(performance.now()-lastMessage>12000&&!document.hidden){status('応答がありません。再起動または強制終了できます。',true)}watchdog=setTimeout(check,4000)};
  watchdog=setTimeout(check,4000);
@@ -420,8 +460,8 @@ async function refresh(){
 }
 async function initAutoLibrary(){
  await Promise.all([
-  (async()=>{try{const reply=await fetch('./auto-library.json?v=0.1.20');if(reply.ok)autoEntries=validateAutoManifest(await reply.json())}catch{}})(),
-  (async()=>{try{const reply=await fetch('./bundled/boot-status.json?v=0.1.20');if(reply.ok)bootResults=await reply.json()}catch{}})()
+  (async()=>{try{const reply=await fetch('./auto-library.json?v=0.1.21');if(reply.ok)autoEntries=validateAutoManifest(await reply.json())}catch{}})(),
+  (async()=>{try{const reply=await fetch('./bundled/boot-status.json?v=0.1.21');if(reply.ok)bootResults=await reply.json()}catch{}})()
  ]);
  renderCatalog();runAutoLibrary();
 }
@@ -490,7 +530,7 @@ async function launch(item,entry=null){
  }finally{if(token===epoch){launching=false;download=null}}
 }
 // Browser installation is handled by the browser, not an extra library action.
-if('serviceWorker' in navigator)navigator.serviceWorker.register('./sw.js?v=0.1.20',{type:'module'}).catch(()=>{});
+if('serviceWorker' in navigator)navigator.serviceWorker.register('./sw.js?v=0.1.21',{type:'module'}).catch(()=>{});
 refresh().then(async()=>{
  $('catalog-loading').hidden=true;$('open').disabled=false;
  const url=new URL(location.href),token=url.searchParams.get('shared'),err=url.searchParams.get('shareError');

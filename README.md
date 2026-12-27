@@ -2,7 +2,9 @@
 
 Smartphone-friendly PC-98 freeware player. Independent project; not affiliated with NEC or Bio_100%.
 
-## Preview 0.1.20
+## Preview 0.1.21
+
+- Direct digit and ASCII punctuation keys for BASIC and other text-mode programs, switchable with the existing PC-98 special/function keys. Pinch the guest display to zoom up to 4×, drag to pan, and tap 等倍 to reset. Screen mouse mode retains its original touch controls.
 
 - Viper and GETS! added as original archives, with numeric-keypad mappings and verified startup/input. The archive catalog recognizes the linked collection’s PC-98 filenames for local imports, without marking unverified programs as publicly playable. NX93 and POY are first in the available Bio list. POY defaults to mouse mode with touch-drag on the guest screen. Bulk imports support up to 48 files while retaining the 128 MB total limit.
 

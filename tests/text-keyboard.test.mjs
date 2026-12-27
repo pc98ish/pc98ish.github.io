@@ -35,3 +35,14 @@ test('native keyboard view retains PC-98 and landscape special keys',()=>{
  assert.ok(block.includes('inputmode="text"'));
  assert.ok(!html.includes('id="text-keyboard"'));
 });
+
+test('direct symbol bank has all printable ASCII digits and punctuation',()=>{
+ const html=readFileSync(new URL('../site/index.html',import.meta.url),'utf8');
+ const bank=html.split('id="native-symbols"')[1].split('id="native-other"')[0];
+ const decode=s=>s.replace(/&quot;/g,'"').replace(/&#x27;/g,"'").replace(/&lt;/g,'<').replace(/&gt;/g,'>').replace(/&amp;/g,'&');
+ const chars=[...bank.matchAll(/data-native-char="([^"]*)"/g)].map(m=>decode(m[1]));
+ for(let code=32;code<=126;code++){
+  const c=String.fromCharCode(code);
+  if(!/[a-z]/i.test(c))assert.ok(chars.includes(c),c);
+ }
+});

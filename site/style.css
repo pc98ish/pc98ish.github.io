@@ -174,3 +174,12 @@ body:not(.playing) main{padding-top:12px}
 .library .register-action{margin-top:24px}
 .library-credits{text-align:center;margin:18px 0 0}
 @media(min-width:680px){#catalog-groups .cards{grid-template-columns:repeat(3,minmax(0,1fr))}}
+
+/* Keep text-entry controls compact, and leave the guest display independently zoomable. */
+.native-bank{display:flex;flex-direction:column;gap:3px}
+.native-symbol-row button{font-size:clamp(14px,4vw,20px);min-height:32px;padding:2px 0}
+#native-bank-toggle{background:#394b61;border-color:#728ca8;font-size:12px;padding:4px 6px;white-space:nowrap}
+.screen-wrap{touch-action:none}
+.screen-wrap canvas{transform-origin:center center}
+#zoom-reset{position:absolute;z-index:2;right:6px;top:6px;min-height:30px;padding:3px 8px;background:#26384de8;border-color:#7893ae;font-size:12px}
+@media(orientation:landscape){.native-symbol-row button{min-height:27px;font-size:15px}}
