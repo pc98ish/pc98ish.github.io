@@ -1,0 +1,81 @@
+name: Publish PC98ish
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+concurrency:
+  group: pc98ish-pages
+  cancel-in-progress: true
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - run: node --test tests/*.test.mjs
+      - uses: actions/checkout@v4
+        with:
+          repository: crafter-games/pc98-web
+          ref: 2ed06a8709b283f90805d924bb3bf9d9c25abfd2
+          path: upstream
+          persist-credentials: false
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 11.22.0
+          package_json_file: upstream/package.json
+      - uses: mymindstorm/setup-emsdk@v14
+        with:
+          version: 6.0.12
+          actions-cache-folder: emsdk-cache
+      - run: sudo apt-get update && sudo apt-get install -y ninja-build
+      - name: Build pinned PC-98 engine
+        working-directory: upstream
+        run: |
+          pnpm install --frozen-lockfile
+          ./native/build.sh
+          pnpm --filter @pc98-web/core build
+      - name: Assemble website
+        run: |
+          mkdir -p public/engine public/deps/lhats public/licenses
+          cp -a site/. public/
+          cp -a upstream/packages/core/dist upstream/packages/core/wasm public/engine/
+          cp upstream/LICENSE public/licenses/PC98-Web.txt
+          cp upstream/native/LICENSE.np2-wasm public/licenses/np2-wasm.txt
+          cp upstream/native/UPSTREAM public/licenses/np2-upstream.txt
+          cp upstream/native/font/*.bdf public/licenses/
+          mkdir -p /tmp/pc98ish-deps
+          cd /tmp/pc98ish-deps
+          npm pack @kirinsaninc/lhats@0.1.0
+          tar -xzf kirinsaninc-lhats-0.1.0.tgz
+          cp -a package/dist/. "$GITHUB_WORKSPACE/public/deps/lhats/"
+          cp package/LICENSE "$GITHUB_WORKSPACE/public/licenses/lhats.txt"
+          cp package/NOTICE.md "$GITHUB_WORKSPACE/public/licenses/lhats-NOTICE.md"
+          rm -rf package
+          npm pack fflate@0.8.2
+          tar -xzf fflate-0.8.2.tgz
+          cp package/esm/browser.js "$GITHUB_WORKSPACE/public/deps/fflate.js"
+          cp package/LICENSE "$GITHUB_WORKSPACE/public/licenses/fflate.txt"
+          cd "$GITHUB_WORKSPACE"
+          touch public/.nojekyll
+          test -s public/engine/wasm/np2.wasm
+          test -s public/engine/wasm/font.bmp
+          test -s public/deps/lhats/index.js
+          node --input-type=module -e 'import {PC98} from "./public/engine/dist/index.js"; const pc=await PC98.create({config:{cpu:"i286"}}); pc.runFrames(10); const s=pc.screen(); if(!s.width||!s.height)throw Error("No screen"); console.log("WASM screen:",s.width,s.height);'
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: public
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/deploy-pages@v4
+        id: deployment

@@ -1,2 +1,23 @@
-# pc98ish.github.io
-A mobile-friendly PC-98 emulator for the web, featuring touch controls and tilt-based gameplay.
+# PC98ish
+
+Smartphone-friendly PC-98 freeware player. Independent project; not affiliated with NEC or Bio_100%.
+
+## Preview 0.1
+
+- Original responsive interface with a local library and game candidates (no protected assets or game files bundled).
+- Touch arrows, Space, Z/X/C, Enter, Esc; multi-touch, keyboard, optional tilt control with neutral calibration/hysteresis.
+- Import user-owned disk images, and flat DOS 8.3 LZH/ZIP archives converted to a **data-only** PC-98 FAT12 floppy image. Archives need a user-provided boot floppy such as FreeDOS(98). The running guest never needs a network request.
+- User files are stored in browser IndexedDB, not uploaded; disk writes made while running are not yet persisted.
+- Names of historical games are catalog metadata only. One-tap downloads from hosted files and actual game artwork require verified permissions; no binaries, game audio or screenshots are fetched or distributed.
+- The visible input-test screen is a generic control demonstration, not a game.
+
+## Engine and publication
+
+GitHub Actions builds the pinned MIT/BSD PC-98 Web / NP2 engine and bundles the original PC98ish UI. Third-party license notices are copied into the published site.
+Set Settings → Pages → Source to GitHub Actions. Use the workflow “Publish PC98ish”. No backend, commercial ROM or DOS is included.
+
+This is an early preview: real-game compatibility, archive booting on actual phones, tilt orientation and audio timing require testing. Use the onscreen keys when sensors are not available.
+
+## Games and preservation
+
+We welcome contact from original authors and rights holders to discuss authorized listings, thumbnails, redistribution and convenient play. The emulator loads only user-supplied files in this initial release.
