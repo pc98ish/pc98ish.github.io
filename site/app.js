@@ -1,19 +1,19 @@
-import {validateAutoManifest,fetchAutoFile} from './auto-library.js?v=0.1.29';
-import {parseFile} from './import-file.js?v=0.1.29';
+import {validateAutoManifest,fetchAutoFile} from './auto-library.js?v=0.1.30';
+import {parseFile} from './import-file.js?v=0.1.30';
 import {makeFat12} from './fat.js';
 import {lateral,direction} from './input.js';
 import {bundled} from './bundled.js';
 import {TWO_HD} from './disk-import.js';
 const $=id=>document.getElementById(id);
 const status=(s,play=false)=>$(play?'play-status':'global-status').textContent=s;
-import {names,recognize,isUtility} from './game-catalog.js?v=0.1.29';
-import {takeSharedFiles,validateFiles} from './share-inbox.js?v=0.1.29';
-import {nativeText} from './text-keyboard.js?v=0.1.29';
-import {defaultProfile,normalizeProfile,mouseDelta} from './control-profile.js?v=0.1.29';
-import {playableCatalog,removeManualRegistration} from './catalog-view.js?v=0.1.29';
-import {initialZoom,constrainZoom,gestureZoom,guestPoint,directButton} from './screen-zoom.js?v=0.1.29';
-import {guestCell} from './cursor-tap.js?v=0.1.29';
-import {THUMB_WIDTH,THUMB_HEIGHT,thumbId,validateThumbManifest} from './thumbnail.js?v=0.1.29';
+import {names,recognize,isUtility} from './game-catalog.js?v=0.1.30';
+import {takeSharedFiles,validateFiles} from './share-inbox.js?v=0.1.30';
+import {nativeText} from './text-keyboard.js?v=0.1.30';
+import {defaultProfile,normalizeProfile,mouseDelta} from './control-profile.js?v=0.1.30';
+import {playableCatalog,removeManualRegistration} from './catalog-view.js?v=0.1.30';
+import {initialZoom,constrainZoom,gestureZoom,guestPoint,directButton} from './screen-zoom.js?v=0.1.30';
+import {guestCell} from './cursor-tap.js?v=0.1.30';
+import {THUMB_WIDTH,THUMB_HEIGHT,thumbId,validateThumbManifest} from './thumbnail.js?v=0.1.30';
 const canvas=$('screen'),ctx=canvas.getContext('2d',{alpha:false});
 const localThumbs=new Map();let defaultThumbs=new Set();
 const thumbKey=id=>'pc98ish-thumb:'+id;
@@ -370,7 +370,7 @@ function setFunctionKeys(enabled){releaseAll();$('function-keys').hidden=!enable
 $('function-toggle').onclick=()=>{setFunctionKeys($('function-keys').hidden);showSettings(false)};
 function startWorker(item){
  stopWorker();releaseAll();current=item;ready=false;$('save-disk').hidden=!items.has(item.id);status('起動中…',true);
- const w=new Worker(new URL('./player-worker.js?v=0.1.29',import.meta.url),{type:'module'});worker=w;
+ const w=new Worker(new URL('./player-worker.js?v=0.1.30',import.meta.url),{type:'module'});worker=w;
  let lastMessage=performance.now();
  const check=()=>{if(worker!==w)return;if(performance.now()-lastMessage>12000&&!document.hidden){status('応答がありません。再起動または強制終了できます。',true)}watchdog=setTimeout(check,4000)};
  watchdog=setTimeout(check,4000);
@@ -393,7 +393,7 @@ function startWorker(item){
  launchData.wantThumb=items.has(item.id)&&item.autoInstalled!==true&&thumbId(item.id)&&!getLocalThumb(item.id);
  // The original TWINS uses the numeric keypad, not dedicated cursor keys.
  if(item.id==='twins'&&item.command==='TW1.BAT')launchData.keys={ArrowUp:'Numpad8',ArrowDown:'Numpad2',ArrowLeft:'Numpad4',ArrowRight:'Numpad6',KeyZ:'Enter'};
- if(['viper','gets'].includes(item.id))launchData.keys={ArrowUp:'Numpad8',ArrowDown:'Numpad2',ArrowLeft:'Numpad4',ArrowRight:'Numpad6'};
+ if(['viper','gets','f1gp'].includes(item.id))launchData.keys={ArrowUp:'Numpad8',ArrowDown:'Numpad2',ArrowLeft:'Numpad4',ArrowRight:'Numpad6'};
  w.postMessage({type:'init',item:launchData,boot:boot||builtinBoot,soundBoard:profile.soundBoard,audioEnabled:audioOn});
 }
 $('save-disk').onclick=()=>{
@@ -471,7 +471,7 @@ function renderCatalog(){
   $('group-'+group).hidden=!rows.length;
   for(const row of rows){
    const card=document.createElement('article');card.className='card origin-'+row.origin;card.id=row.id;
-   const thumb=row.origin==='manual'?getLocalThumb(row.id):defaultThumbs.has(row.id)?'./thumbnails/'+row.id+'.png?v=0.1.29':'';
+   const thumb=row.origin==='manual'?getLocalThumb(row.id):defaultThumbs.has(row.id)?'./thumbnails/'+row.id+'.png?v=0.1.30':'';
    if(thumb){const img=document.createElement('img');img.className='catalog-thumb';img.src=thumb;img.alt=row.title+'の起動画面';img.loading='lazy';img.onerror=()=>img.remove();card.append(img)}
    const title=document.createElement('h3');title.textContent=row.title;card.append(title);
    const origin=document.createElement('span');origin.className='origin-label';origin.textContent=row.origin==='manual'?'手動登録':'標準搭載';card.append(origin);
@@ -524,9 +524,9 @@ async function refresh(){
 }
 async function initAutoLibrary(){
  await Promise.all([
-  (async()=>{try{const reply=await fetch('./auto-library.json?v=0.1.29',{cache:'no-store'});if(reply.ok)autoEntries=validateAutoManifest(await reply.json())}catch{}})(),
-  (async()=>{try{const reply=await fetch('./bundled/boot-status.json?v=0.1.29',{cache:'no-store'});if(reply.ok)bootResults=await reply.json()}catch{}})(),
-  (async()=>{try{const reply=await fetch('./thumbnails.json?v=0.1.29',{cache:'no-store'});if(reply.ok)defaultThumbs=validateThumbManifest(await reply.json())}catch{}})()
+  (async()=>{try{const reply=await fetch('./auto-library.json?v=0.1.30',{cache:'no-store'});if(reply.ok)autoEntries=validateAutoManifest(await reply.json())}catch{}})(),
+  (async()=>{try{const reply=await fetch('./bundled/boot-status.json?v=0.1.30',{cache:'no-store'});if(reply.ok)bootResults=await reply.json()}catch{}})(),
+  (async()=>{try{const reply=await fetch('./thumbnails.json?v=0.1.30',{cache:'no-store'});if(reply.ok)defaultThumbs=validateThumbManifest(await reply.json())}catch{}})()
  ]);
  renderCatalog();$('edit-library').disabled=false;if($('registration-dialog').open)renderRegistrationEditor();runAutoLibrary();
 }
@@ -595,7 +595,7 @@ async function launch(item,entry=null){
  }finally{if(token===epoch){launching=false;download=null}}
 }
 // Browser installation is handled by the browser, not an extra library action.
-if('serviceWorker' in navigator)navigator.serviceWorker.register('./sw.js?v=0.1.29',{type:'module'}).catch(()=>{});
+if('serviceWorker' in navigator)navigator.serviceWorker.register('./sw.js?v=0.1.30',{type:'module'}).catch(()=>{});
 refresh().then(async()=>{
  $('catalog-loading').hidden=true;$('open').disabled=false;
  const url=new URL(location.href),token=url.searchParams.get('shared'),err=url.searchParams.get('shareError');

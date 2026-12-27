@@ -8,7 +8,7 @@ import {validateAutoManifest,fetchAutoFile} from '../public/auto-library.js';
 const root=new URL('../public/',import.meta.url);
 const read=async path=>new Uint8Array(await readFile(new URL(path,root)));
 const entries=validateAutoManifest(JSON.parse(await readFile(new URL('auto-library.json',root),'utf8')));
-const known={sc:{frames:4500},twins:{frames:3300},sengokuturb:{frames:3300},viper:{frames:2400},gets:{frames:2400},ching:{frames:3600},jwc:{frames:4200}};
+const known={sc:{frames:4500},twins:{frames:3300},sengokuturb:{frames:3300},viper:{frames:2400},gets:{frames:2400},ching:{frames:3600},jwc:{frames:4200},f1gp:{frames:3600}};
 const pixels=s=>{let n=0;for(let i=0;i<s.rgba.length;i+=4)if(s.rgba[i]||s.rgba[i+1]||s.rgba[i+2])n++;return n};
 const changed=(a,b)=>{let n=0;for(let i=0;i<a.length;i+=4)if(a[i]!==b[i]||a[i+1]!==b[i+1]||a[i+2]!==b[i+2])n++;return n};
 for(const e of entries.filter(x=>known[x.id])){
@@ -57,6 +57,17 @@ for(const e of entries.filter(x=>known[x.id])){
  }
  else if(e.id==='twins'){pc.pressKey('ENTER');run(600);pc.keyDown(DOM_CODE_MAP.Numpad6);run(90);pc.keyUp(DOM_CODE_MAP.Numpad6);run(60)}
  else if(e.id==='viper'){pc.pressKey('ENTER');run(60);pc.keyDown(DOM_CODE_MAP.Numpad6);run(120);pc.keyUp(DOM_CODE_MAP.Numpad6);run(30)}
+ else if(e.id==='f1gp'){
+  pc.pressKey(DOM_CODE_MAP.Numpad2);run(90);
+  pc.pressKey('Z');run(180);
+  const selection=pc.screen().rgba.slice();
+  pc.pressKey('Z');run(240);
+  assert.ok(changed(selection,pc.screen().rgba)>1000,'F1GP practice race did not start');
+  const race=pc.screen().rgba.slice();
+  pc.keyDown(DOM_CODE_MAP.KeyZ);pc.keyDown(DOM_CODE_MAP.Numpad6);run(180);
+  pc.keyUp(DOM_CODE_MAP.KeyZ);pc.keyUp(DOM_CODE_MAP.Numpad6);
+  assert.ok(changed(race,pc.screen().rgba)>1000,'F1GP did not respond to driving controls');
+ }
  else if(e.id==='gets'){for(let i=0;i<3;i++){pc.pressKey('ENTER');run(180)}}
  else {pc.pressKey('Z');run(300);pc.pressKey('Z');run(600)}
  const after=pc.screen();assert.ok(pixels(after)>3500,e.id+' game screen is blank');assert.ok(changed(t,after.rgba)>(e.id==='jwc'?10:1000),e.id+' game did not react to input');

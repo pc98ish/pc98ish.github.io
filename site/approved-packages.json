@@ -13,20 +13,18 @@
       "audioRights": "SC.MAN requests BGM collaboration; existing PC98 gameplay is sound-effects only. https://www.nicozon.net/watch/sm5069876",
       "source": "https://tansubeya.x0.to/bio100/SC100.LZH"
     },
-
-{
-  "id": "superdepth",
-  "title": "Super Depth",
-  "type": "archive",
-  "path": "approved/DEPTH100.LZH",
-  "size": 75268,
-  "sha256": "888cd5690e0157ec2337b73445b3f9eefb2b1872dd3cdde09a25f431dc8ae424",
-  "command": "DEPTH.EXE",
-  "permission": "DEPTH.DOC: unchanged noncommercial redistribution permitted.",
-  "audioRights": "Music copyright belongs to FIN and CLAUDE; rights described in DEPTHBGM.DOC.",
-  "source": "User-supplied DEPTH100.LZH"
-},
-    
+    {
+      "id": "superdepth",
+      "title": "Super Depth",
+      "type": "archive",
+      "path": "approved/DEPTH100.LZH",
+      "size": 75268,
+      "sha256": "888cd5690e0157ec2337b73445b3f9eefb2b1872dd3cdde09a25f431dc8ae424",
+      "command": "DEPTH.EXE",
+      "permission": "DEPTH.DOC: unchanged noncommercial redistribution permitted.",
+      "audioRights": "Music copyright belongs to FIN and CLAUDE; rights described in DEPTHBGM.DOC.",
+      "source": "User-supplied DEPTH100.LZH"
+    },
     {
       "id": "nyahax93",
       "title": "NyaHaX'93",
@@ -38,8 +36,7 @@
       "permission": "NX93.DOC: unchanged archive redistribution permitted.",
       "audioRights": "Music credited to fin, NEW and CLAUDE.",
       "source": "User-supplied NX93_110.LZH"
-     },
-    
+    },
     {
       "id": "twins",
       "title": "TWINS",
@@ -111,6 +108,18 @@
       "permission": "JW_CAD.DOC section 5: redistribution of the unchanged program together with all mandatory files is allowed. Original user-supplied archive preserved in full; working disk includes all mandatory files and an independently redistributable ZUMI.COM driver.",
       "audioRights": "CAD program; no music assets in supplied archive.",
       "source": "User-supplied JWC157A.LZH"
+    },
+    {
+      "id": "f1gp",
+      "title": "Folmura-1 GrandPrix '92",
+      "type": "archive",
+      "path": "approved/F1GP083.LZH",
+      "size": 63155,
+      "sha256": "949e8745433cedb74179bcbd42145cabe797dd6d050b931b3f069f88f7e29216",
+      "command": "F1GP.EXE",
+      "permission": "F1GP.DOC: free redistribution of unchanged archive without payment; do not classify as PDS; inquire before magazine or book coverage.",
+      "audioRights": "User-supplied archive contains executable, race/course data, replay data and manual; no music files or music credits identified.",
+      "source": "User-supplied F1GP083.LZH"
     }
   ]
 }
