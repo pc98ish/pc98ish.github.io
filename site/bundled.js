@@ -1,0 +1,16 @@
+// The built-in library uses unchanged, licensed upstream program files.
+export const bundled = {
+ microef: {title:'Micro E-Forest', disk:'elks.hdm', data:'microef.bas', startup:'microef', keys:{ArrowUp:'Digit8',ArrowDown:'Digit2',ArrowLeft:'Digit4',ArrowRight:'Digit6',KeyZ:'KeyA',KeyX:'KeyQ',Space:'Enter'}},
+ elks: {title:'ELKS PC-98',disk:'elks.hdm'},
+ basic: {title:'ELKS BASIC',disk:'elks.hdm',startup:'basic'},
+ hello98: {title:'HelloWorld-PC98',disk:'hello98.hdm'}
+};
+export function startupCommand(mode,stage,screen) {
+ const line=screen.trimEnd().split(/\r?\n/).pop()?.trim()||'';
+ if(stage===0&&/login:\s*$/i.test(line))return 'root\n';
+ if(!mode)return null;
+ if(stage===1&&/[#$>]$/.test(line))return mode==='microef'?'mount -t msdos /dev/fd1 /mnt\n':'basic\n';
+ if(mode==='microef'&&stage===2&&/[#$>]$/.test(line))return 'basic /mnt/microef\n';
+ if(mode==='microef'&&stage===3&&/ELKS BASIC/i.test(screen)&&/Ok/i.test(screen))return 'RUN\n';
+ return null;
+}

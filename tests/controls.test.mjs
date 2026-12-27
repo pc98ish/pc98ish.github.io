@@ -16,3 +16,13 @@ test('FAT12 stores original bytes, both FATs, correct root and chain',()=>{
 test('rejects unsupported paths, duplicates and too-large archive',()=>{
  assert.throws(()=>dosName('../X'));assert.throws(()=>makeFat12([{name:'x.exe',data:new Uint8Array(CAPACITY+1)}]));assert.throws(()=>makeFat12([{name:'x.exe',data:new Uint8Array()},{name:'X.exe',data:new Uint8Array()}]));
 });
+
+import {startupCommand} from '../site/bundled.js';
+test('ELKS startup inputs follow screen prompts',()=>{
+ assert.equal(startupCommand('microef',0,'booting\nlogin: '),'root\n');
+ assert.equal(startupCommand('microef',0,'booting'),null);
+ assert.equal(startupCommand('microef',1,'ELKS\nroot# '),'mount -t msdos /dev/fd1 /mnt\n');
+ assert.equal(startupCommand('microef',2,'root# '),'basic /mnt/microef\n');
+ assert.equal(startupCommand('microef',3,'ELKS BASIC\nOk\n'),'RUN\n');
+ assert.equal(startupCommand('basic',1,'root# '),'basic\n');
+});
