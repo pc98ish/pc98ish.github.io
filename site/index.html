@@ -1,12 +1,13 @@
 <!doctype html>
 <html lang="ja">
-<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="theme-color" content="#172235"><title>PC98ish — PC-98 レトロゲームプレイヤー</title><meta name="description" content="PC-98のフリーゲームをスマートフォンで楽しむためのブラウザプレイヤー。タッチ・傾斜操作に対応。"><link rel="stylesheet" href="style.css?v=0.1.5"></head>
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="theme-color" content="#172235"><title>PC98ish — PC-98 レトロゲームプレイヤー</title><meta name="description" content="PC-98のフリーゲームをスマートフォンで楽しむためのブラウザプレイヤー。タッチ・傾斜操作に対応。"><link rel="stylesheet" href="style.css?v=0.1.6"></head>
 <body>
-<header><a class="brand" href="./"><span class="brand-box">98</span>PC98ish</a><span class="version">Preview 0.1.5</span><a class="subtle" href="#about">使い方</a></header>
+<header><a class="brand" href="./"><span class="brand-box">98</span>PC98ish</a><span class="version">Preview 0.1.6</span><a class="subtle" href="#about">使い方</a></header>
 <main>
 <section id="library" class="library">
 <h1>もう一度、98で遊ぼう。</h1><p class="intro">昔のフリーゲームを、今のスマートフォンで。</p>
 <p id="global-status" class="status" role="status"></p>
+<div class="actions archive-launch"><button id="archive-open">書庫を解凍・中を見る（LZH / ZIP）</button></div>
 <h2>すぐに遊べる・使える</h2>
 <div class="cards">
 <article class="card" id="microef"><button class="art green" data-bundled="microef" aria-label="Micro E-Forestを起動">FOREST<br><span>▲ ◇ ▲</span></button><h2>Micro E-Forest</h2><p>森を守るミニゲーム · MIT</p><button data-bundled="microef">起動</button><a class="source" href="https://github.com/tyama501/microef" target="_blank" rel="noopener noreferrer">作者・ソース ↗</a></article>
@@ -66,8 +67,25 @@
 <button id="boot-setup-file" class="primary">ダウンロードしたDOSを選ぶ</button>
 <button id="boot-setup-cancel">あとで</button>
 </dialog>
+<dialog id="archive-dialog" aria-labelledby="archive-title">
+<div class="archive-head"><h2 id="archive-title">書庫を解凍・中を見る</h2><button id="archive-close">閉じる</button></div>
+<div class="archive-actions"><button id="archive-choose" class="primary">書庫ファイルを選ぶ</button><button id="archive-zip" disabled>まとめてZIP保存</button></div>
+<p class="note archive-note">LZH / LHA / ZIP対応。ファイルは端末内で解凍され、外部へ送信されません。</p>
+<strong id="archive-name"></strong><p id="archive-info" class="note"></p>
+<p id="archive-status" class="status" role="status"></p>
+<div class="archive-workspace">
+<div id="archive-list" aria-label="書庫内のファイル"></div>
+<section id="archive-detail" hidden>
+<div class="archive-detail-head"><strong id="archive-selected"></strong><button id="archive-download" disabled>このファイルを保存</button></div>
+<div class="archive-view-controls"><label>表示 <select id="archive-preview-mode"><option value="text">文字</option><option value="hex">16進数</option></select></label><label>文字コード <select id="archive-encoding"><option value="auto">自動</option><option value="shift_jis">Shift-JIS</option><option value="utf-8">UTF-8</option><option value="euc-jp">EUC-JP</option><option value="utf-16le">UTF-16 LE</option><option value="utf-16be">UTF-16 BE</option></select></label></div>
+<p id="archive-preview-info" class="note"></p><pre id="archive-preview" tabindex="0"></pre>
+</section>
+</div>
+<input id="archive-file" type="file" hidden>
+</dialog>
 <input id="file" type="file" hidden accept=".lzh,.zip,.fdi,.d88,.hdm,.img,.hdi,.nhd,.hdd,.thd,.2hd"><input id="boot-file" type="file" hidden accept=".zip,.hdm,.img,.fdi,.d88,.2hd">
 </main>
 <footer>PC98ish · Retro computing, rediscovered.</footer>
-<script type="module" src="app.js?v=0.1.5"></script>
+<script type="module" src="app.js?v=0.1.6"></script>
+<script type="module" src="archive-view.js?v=0.1.6"></script>
 </body></html>

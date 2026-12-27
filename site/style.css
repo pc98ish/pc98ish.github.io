@@ -60,3 +60,28 @@ body.playing main{padding:0;max-width:none}
  .dpad .down{transform:translateY(min(calc(100% + 3px),max(0px,calc(50dvh - 35px - clamp(48px,20dvh,90px)))))}
  .right-controls .enter-key{min-height:clamp(40px,14dvh,60px);font-size:clamp(12px,3.6dvh,16px)}
 }
+
+/* Archive reader is independent of game execution. */
+.archive-launch{margin:14px 0 20px}
+#archive-open{background:#eaf3ff;color:#14558f;border-color:#a9c9e7;min-height:48px}
+#archive-dialog{width:min(920px,calc(100% - 18px));padding:14px;max-height:calc(100dvh - 18px);overflow:auto}
+.archive-head,.archive-actions,.archive-detail-head,.archive-view-controls{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.archive-head{justify-content:space-between}
+.archive-head h2{margin:0}
+#archive-dialog button{width:auto;margin:0;min-height:42px;font-size:14px;padding:7px 10px}
+.archive-actions{margin-top:12px}
+.archive-note,#archive-info,#archive-preview-info{margin:6px 0}
+#archive-name,#archive-selected{overflow-wrap:anywhere;min-width:0}
+#archive-status{margin:6px 0}
+.archive-workspace{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.5fr);gap:12px;align-items:start}
+#archive-list{display:grid;gap:4px;max-height:50dvh;overflow:auto}
+#archive-dialog .archive-entry{width:100%;display:flex;align-items:center;justify-content:space-between;text-align:left;gap:10px;font-weight:500;min-width:0}
+.archive-entry span{overflow-wrap:anywhere;min-width:0}
+.archive-entry small{white-space:nowrap;color:#536272}
+.archive-entry[aria-pressed=true]{background:#e4f0ff;border-color:#699bd0}
+#archive-detail{min-width:0;border:1px solid var(--line);border-radius:9px;padding:10px}
+.archive-detail-head{justify-content:space-between}
+.archive-view-controls{margin-top:9px;font-size:12px}
+.archive-view-controls select{font:inherit;min-height:32px;max-width:150px;border:1px solid var(--line);border-radius:5px;background:white;color:var(--ink)}
+#archive-preview{font:13px/1.5 ui-monospace,SFMono-Regular,Consolas,monospace;background:#eff2f5;color:#172235;padding:9px;border-radius:6px;max-height:42dvh;overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere;margin:6px 0 0;user-select:text}
+@media(max-width:650px){.archive-workspace{grid-template-columns:1fr}#archive-list{max-height:30dvh}#archive-preview{max-height:40dvh}.archive-head h2{font-size:17px}}
