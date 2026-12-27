@@ -2,7 +2,7 @@ import {makeFat12,CAPACITY,dosName} from './fat.js';
 import {lateral,direction} from './input.js';
 const $=id=>document.getElementById(id);
 const status=(s,play=false)=>$(play?'play-status':'global-status').textContent=s;
-const names={superdepth:'Super Depth',car2:'Car II GRANDPRIX',train:'GO!GO! うさちゃん列車'};
+const names={superdepth:'Super Depth',car2:'Car II GRANDPRIX',train:'GO!GO! うさちゃん列車',blocken:"BLOCKEN'S SPECTER"};
 const canvas=$('screen'),ctx=canvas.getContext('2d',{alpha:false});
 let pc=null,core=null,playing=false,demo=false,current=null,importName='',boot=null,db=null,raf=0,last=0,debt=0,lastVersion=-1;
 let tilt=false,zero=null,filtered=0,tiltDir=0,angle=null,threshold=10,demoX=320;

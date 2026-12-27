@@ -1,17 +1,18 @@
 <!doctype html>
 <html lang="ja">
-<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="theme-color" content="#172235"><title>PC98ish — PC-98 レトロゲームプレイヤー</title><meta name="description" content="PC-98のフリーゲームをスマートフォンで楽しむためのブラウザプレイヤー。タッチ・傾斜操作に対応。"><link rel="stylesheet" href="style.css"></head>
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="theme-color" content="#172235"><title>PC98ish — PC-98 レトロゲームプレイヤー</title><meta name="description" content="PC-98のフリーゲームをスマートフォンで楽しむためのブラウザプレイヤー。タッチ・傾斜操作に対応。"><link rel="stylesheet" href="style.css?v=0.1.1"></head>
 <body>
-<header><a class="brand" href="./"><span class="brand-box">98</span>PC98ish</a><span class="version">Preview 0.1</span><a class="subtle" href="#about">使い方</a></header>
+<header><a class="brand" href="./"><span class="brand-box">98</span>PC98ish</a><span class="version">Preview 0.1.1</span><a class="subtle" href="#about">使い方</a></header>
 <main>
 <section id="library" class="library">
 <h1>もう一度、98で遊ぼう。</h1><p class="intro">昔のフリーゲームを、今のスマートフォンで。</p>
 <div class="cards">
-<article class="card"><div class="art" aria-hidden="true">SHIP<br><span>◇ ◇ ◇</span></div><h2>Super Depth</h2><p>Bio_100% · 1991</p><button data-import="superdepth">ファイルを登録</button></article>
-<article class="card"><div class="art amber" aria-hidden="true">RACE<br><span>▰ ▰ ▰</span></div><h2>Car II GRANDPRIX</h2><p>Bio_100% · レース</p><button data-import="car2">ファイルを登録</button></article>
-<article class="card"><div class="art violet" aria-hidden="true">PUZZLE<br><span>▦ ▦ ▦</span></div><h2>GO!GO! うさちゃん列車</h2><p>Bio_100% · アクション</p><button data-import="train">ファイルを登録</button></article>
+<article class="card" id="superdepth"><div class="art" aria-hidden="true">SHIP<br><span>◇ ◇ ◇</span></div><h2>Super Depth</h2><p>Bio_100% · 1991</p><button data-import="superdepth">ファイルを登録</button><a class="source unverified" href="https://tansubeya.x0.to/bio100/bio100.html" target="_blank" rel="noopener noreferrer">保存先（未検証） ↗</a></article>
+<article class="card" id="car2"><div class="art amber" aria-hidden="true">RACE<br><span>▰ ▰ ▰</span></div><h2>Car II GRANDPRIX</h2><p>Bio_100% · レース</p><button data-import="car2">ファイルを登録</button><a class="source unverified" href="https://www.myabandonware.com/game/carii-grand-prix-105o" target="_blank" rel="noopener noreferrer">保存先（未検証） ↗</a></article>
+<article class="card" id="train"><div class="art violet" aria-hidden="true">PUZZLE<br><span>▦ ▦ ▦</span></div><h2>GO!GO! うさちゃん列車</h2><p>Bio_100% · パズル</p><button data-import="train">ファイルを登録</button><a class="source" href="https://www.vector.co.jp/soft/dl/dos/game/se006015.html" target="_blank" rel="noopener noreferrer">Vector ダウンロード ↗</a></article>
+<article class="card" id="blocken"><div class="art green" aria-hidden="true">BLOCK<br><span>▦ ▰ ◇</span></div><h2>BLOCKEN'S SPECTER</h2><p>Bio_100% · アクション</p><button data-import="blocken">ファイルを登録</button><a class="source" href="https://www.vector.co.jp/soft/dl/dos/game/se017726.html" target="_blank" rel="noopener noreferrer">Vector ダウンロード ↗</a></article>
 </div>
-<p class="note">上記は掲載候補です。ゲームデータと画像は同梱していません。お手元の正規に入手したファイルで試せます。</p>
+<p class="note">入手先は外部サイトです。第三者の保存先はファイルの安全性・配布許諾を確認できていません。ゲームデータや画像は同梱していません。正規に入手したファイルを登録すると、次回から「遊ぶ」で起動できます。実機互換性は確認中です。</p>
 <div class="actions"><button id="open" class="primary">＋ ファイルを追加</button><button id="demo">操作を試す</button></div>
 <h2>マイゲーム</h2><div id="saved" class="saved"><p class="note">登録したゲームがここに並びます。</p></div>
 </section>
@@ -36,5 +37,5 @@
 <p id="global-status" class="status" role="status"></p>
 </main>
 <footer>PC98ish · Retro computing, rediscovered.</footer>
-<script type="module" src="app.js"></script>
+<script type="module" src="app.js?v=0.1.1"></script>
 </body></html>
