@@ -30,3 +30,14 @@ export function validateThumbManifest(value){
  if(!Array.isArray(value))return new Set();
  return new Set(value.filter(thumbId));
 }
+
+// Score a playable title candidate, rejecting empty and mostly monochrome frames.
+// The score rewards actual image detail rather than a large solid background.
+export function thumbnailScore(rgba){
+ if(!(rgba instanceof Uint8Array)||rgba.length!==THUMB_WIDTH*THUMB_HEIGHT*4)return 0;
+ const counts=new Map();let largest=0;
+ for(let i=0;i<rgba.length;i+=4){const key=(rgba[i]>>4)*256+(rgba[i+1]>>4)*16+(rgba[i+2]>>4);const count=(counts.get(key)||0)+1;counts.set(key,count);largest=Math.max(largest,count)}
+ const meaningful=[...counts.values()].filter(n=>n>=8).length;
+ const detail=THUMB_WIDTH*THUMB_HEIGHT-largest;
+ return meaningful>=3&&detail>=120?detail+Math.min(meaningful,32)*60:0;
+}

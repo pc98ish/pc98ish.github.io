@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {thumbnailPixels,canCaptureThumbnail,validateThumbManifest,THUMB_WIDTH,THUMB_HEIGHT} from '../site/thumbnail.js';
+import {thumbnailPixels,thumbnailScore,canCaptureThumbnail,validateThumbManifest,THUMB_WIDTH,THUMB_HEIGHT} from '../site/thumbnail.js';
 import {pngThumbnail} from '../scripts/thumbnail-image.mjs';
 test('actual guest screen scales to a tiny PNG and skips solid startup frames',()=>{
  const width=640,height=400,rgba=new Uint8Array(width*height*4);assert.equal(thumbnailPixels({width,height,rgba}),null);
@@ -18,3 +18,9 @@ test('manual archives cannot capture DOS startup or command prompt',()=>{
  assert.equal(canCaptureThumbnail({frames:610,archive:false,previousSample:400}),true);
 });
 test('default thumbnail manifest rejects injected paths',()=>{assert.deepEqual([...validateThumbManifest(['jwc','../a','ching','http://bad','abc/def'])],['jwc','ching'])});
+
+test('automatic capture selects detailed colorful screens, not solid or monochrome frames',()=>{
+ const rgba=new Uint8Array(THUMB_WIDTH*THUMB_HEIGHT*4);assert.equal(thumbnailScore(rgba),0);
+ for(let i=0;i<rgba.length;i+=4){rgba[i+3]=255;if(i%12===0)rgba[i]=255;else if(i%12===4)rgba[i+1]=255}
+ assert.ok(thumbnailScore(rgba)>0);
+});

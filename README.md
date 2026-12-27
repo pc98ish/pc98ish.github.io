@@ -2,7 +2,7 @@
 
 Smartphone-friendly PC-98 freeware player. Independent project; not affiliated with NEC or Bio_100%.
 
-## Preview 0.1.32
+## Preview 0.1.33
 
 - Experimental PC/AT DOS archive support via pinned js-dos emulators 8.5.3 in an isolated worker, with common on-screen controls, audio and local disk saves. FINAT100 is recognized as a separate local-only PC/AT title; no privately supplied game archive is included. Unknown PC/AT LZH/ZIP files can be imported by choosing the PC/AT registration mode. PC/AT disk images and PC-98-only hardware settings are not supported by the new backend.
 

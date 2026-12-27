@@ -221,3 +221,13 @@ body:not(.playing) main{padding-top:12px}
 @media(max-width:260px){.registration-row{grid-template-columns:minmax(0,1fr)}#registration-dialog .registration-remove{justify-self:start}}
 
 .import-platform{display:flex;align-items:center;gap:8px;margin-top:14px;font-size:13px;flex-wrap:wrap}.import-platform select{flex:1;min-width:0;max-width:100%;font:inherit;padding:7px;border:1px solid var(--line);border-radius:7px;background:#fff;color:var(--ink)}
+
+/* Long presses are continuous guest input, never browser text selection. */
+.player :is(.dpad,.right-controls,.function-keys,.native-special,.mouse-controls),
+.player :is(.dpad,.right-controls,.function-keys,.native-special,.mouse-controls) *{
+ user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent;
+}
+/* Expand only inward: keep the outer edges and the up/down positions unchanged. */
+.dpad .left,.dpad .right{width:130%;min-width:0;max-width:none}
+.dpad .left{justify-self:start}
+.dpad .right{justify-self:end}

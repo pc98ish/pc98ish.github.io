@@ -5,6 +5,7 @@ const post=self.postMessage.bind(self);
 self.postMessage=(message,transfer)=>typeof transfer==='string'||message?.name==='ws-sync-sleep'||message?.name==='wc-sync-sleep'
  ?setTimeout(()=>self.dispatchEvent(new MessageEvent('message',{data:message})),0)
  :post(message,transfer||[]);
+let thumbnailHelper=null,wantThumb=false,thumbAfter=0;
 let ci=null,ready=false,screenReady=true,audioEnabled=false,visible=true,mouseMask=0,queue=Promise.resolve(),generation=0,helper=null;
 const held=new Set(),presses=new Set();
 const send=(type,extra={})=>post({type,...extra});
@@ -18,6 +19,10 @@ function frame(rgb,rgba){
  const stride=rgb?3:4;if(input.length!==width*height*stride)return;
  const out=new Uint8ClampedArray(width*height*4);
  for(let i=0,j=0;i<out.length;i+=4,j+=stride){out[i]=input[j];out[i+1]=input[j+1];out[i+2]=input[j+2];out[i+3]=255}
+ if(wantThumb&&thumbnailHelper&&Date.now()>=thumbAfter){
+  thumbAfter=Date.now()+1000;const rgba=thumbnailHelper.thumbnailPixels({width,height,rgba:out});
+  if(rgba&&thumbnailHelper.thumbnailScore(rgba)>0){wantThumb=false;post({type:'thumbnail',rgba},[rgba.buffer])}
+ }
  screenReady=false;post({type:'screen',width,height,rgba:out},[out.buffer]);
 }
 async function tap(key,shift=false,ctrl=false){
@@ -29,6 +34,7 @@ async function tap(key,shift=false,ctrl=false){
 }
 async function init(m){
  helper=await import('./pcat-support.js');
+ wantThumb=m.item.wantThumb===true;thumbnailHelper=await import('./thumbnail.js');thumbAfter=Date.now()+6000;
  importScripts('./deps/dosbox/emulators.js');
  self.emulators.pathPrefix=new URL('./deps/dosbox/',self.location.href).href;
  ci=await self.emulators.dosboxDirect(m.item.bytes);

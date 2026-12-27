@@ -96,6 +96,7 @@ jobs:
         run: |
           node scripts/auto-library-check.mjs
           node scripts/approved-game-check.mjs
+          node scripts/missing-thumbnails.mjs
           node scripts/finalize-thumbnails.mjs
       - uses: actions/upload-pages-artifact@v3
         with:
