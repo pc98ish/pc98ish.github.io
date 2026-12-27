@@ -38,6 +38,7 @@ jobs:
         working-directory: upstream
         run: |
           pnpm install --frozen-lockfile
+          export PATH="$PWD/node_modules/.bin:$PATH"
           ./native/build.sh
           pnpm --filter @pc98-web/core build
       - name: Assemble website
