@@ -13,6 +13,21 @@
       "audioRights": "SC.MAN requests BGM collaboration; existing PC98 gameplay is sound-effects only. https://www.nicozon.net/watch/sm5069876",
       "source": "https://tansubeya.x0.to/bio100/SC100.LZH"
     },
+
+{
+  "id": "omf2097",
+  "title": "One Must Fall: 2097",
+  "type": "archive",
+  "group": "games",
+  "path": "approved/omf2097.zip",
+  "size": 6749741,
+  "sha256": "d43c670a0d27fe5947669d6dce67510fcfa1229954ed55bc3012ec669c72d9e6",
+  "command": "OMF.EXE",
+  "permission": "Free distribution confirmed by Epic forum, 2017.",
+  "audioRights": "Separate music rights not verified.",
+  "source": "User-supplied omf2097.zip"
+},
+    
     {
       "id": "superdepth",
       "title": "Super Depth",
