@@ -1,9 +1,9 @@
 import {makeFat12,CAPACITY,dosName} from './fat.js';
 import {openArchive} from './archive-core.js';
-import {chooseBootEntry,isDisk,isHard,diskName} from './disk-import.js';
-import {chooseCommand,flatNames} from './game-catalog.js?v=0.1.53';
-import {prepareJwc,JWC_COMMAND} from './jwc-floppy.js?v=0.1.53';
-import {pcatArchive,pcatCommand,pcatPaths,makePcatBundle} from './pcat-support.js?v=0.1.53';
+import {chooseBootEntry,isDisk,isHard,diskName,archiveDiskEntries} from './disk-import.js';
+import {chooseCommand,flatNames} from './game-catalog.js?v=0.1.54';
+import {prepareJwc,JWC_COMMAND} from './jwc-floppy.js?v=0.1.54';
+import {pcatArchive,pcatCommand,pcatPaths,makePcatBundle} from './pcat-support.js?v=0.1.54';
 async function readAuxiliary(path){const r=await fetch(new URL(path,import.meta.url));if(!r.ok)throw Error('マウスドライバを取得できません');return new Uint8Array(await r.arrayBuffer())}
 export async function parseFile(file,isBoot=false,gameId='',autoCommand=null,readAux=readAuxiliary,platform='auto'){
  if(file.size>64*1024*1024)throw Error('64MB以下のファイルを選択してください');
@@ -19,7 +19,7 @@ export async function parseFile(file,isBoot=false,gameId='',autoCommand=null,rea
    if(autoCommand&&autoCommand!==JWC_COMMAND)throw Error('Jw_cadの起動コマンドが一致しません');
    return await prepareJwc(archive,readAux);
   }
-  const disks=archive.entries.filter(e=>isDisk(e.name));
+  const disks=archiveDiskEntries(archive.entries);
   if(pcat&&disks.length)throw Error('PC/ATのディスクイメージはまだ未対応です');
   if(disks.length===1)return disk(disks[0].name,await archive.get(disks[0].id));
   if(disks.length>1)throw Error('書庫に複数のディスクがあります。ディスクを1枚ずつ選んでください。書庫ツール（?archive=1）で取り出せます。');

@@ -1,4 +1,4 @@
-import {readFile,writeFile,readdir} from 'node:fs/promises';
+import {readFile,writeFile,readdir,rm} from 'node:fs/promises';
 import {createHash} from 'node:crypto';
 import {join} from 'node:path';
 import {validateAutoManifest} from '../site/auto-library.js';
@@ -14,7 +14,14 @@ for(const [id,title] of [['starchase','Star Chase'],['numberdash','Number Dash']
 }
 // Original archives are supplied and reviewed separately. Never fetch them from the web.
 validateAutoManifest({schema:1,entries:[...entries,...config.entries]});
-for(const e of config.entries){
+const publishEntries=config.entries.filter(e=>e.publish!==false);
+// Exclude pending and unlisted archives from the staged Pages artifact only.
+// Source archives and existing local registrations are never deleted.
+const approvedFiles=new Set(publishEntries.map(e=>e.path.split('/').pop()));
+for(const file of await readdir(join(root,'approved'),{withFileTypes:true}))
+ if(!file.isFile()||!approvedFiles.has(file.name))await rm(join(root,'approved',file.name),{recursive:true,force:true});
+await writeFile(join(root,'approved-packages.json'),JSON.stringify({schema:1,entries:publishEntries},null,2)+'\n');
+for(const e of publishEntries){
  if(e.type!=='archive')throw Error('Approved package registry is for original archives only');
  const bytes=await readFile(join(root,e.path));
  if(bytes.length!==e.size||sha(bytes)!==e.sha256)throw Error('Approved original archive checksum mismatch: '+e.id);
@@ -37,3 +44,4 @@ const appFiles=(await readdir(root,{withFileTypes:true})).filter(e=>e.isFile()&&
 const assets=['index.html','auto-library.json',...appFiles,...await walk('engine'),...await walk('deps'),'bundled/freedos.hdm','bundled/elks.hdm','bundled/microef.bas','bundled/hello98.hdm','bundled/starchase.hdm','bundled/numberdash.hdm','bundled/boot-status.json'];
 await writeFile(join(root,'offline-assets.json'),JSON.stringify([...new Set(assets)].sort())+'\n');
 console.log('Auto-install packages:',entries.map(e=>e.id).join(', '));
+

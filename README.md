@@ -2,6 +2,12 @@
 
 Smartphone-friendly PC-98 freeware player. Independent project; not affiliated with NEC or Bio_100%.
 
+## Preview 0.1.54
+
+- Packages marked publish:false remain in the repository for review but are excluded from automatic registration and the deployed Pages archive directory. Existing on-device registrations stay intact.
+
+- Distinguish DOS program graphics files with the .IMG extension from actual disk images in local archive import. Retain disk-only archive support.
+
 ## Preview 0.1.53
 
 - Recognize local TP100, N3_011, TETO and Bomberman_DOS_EN archives. Preserve half-width kana in PC-98 FAT12 filenames and Dyna Blaster GFX directory in PC/AT bundles. No original game files are hosted.
