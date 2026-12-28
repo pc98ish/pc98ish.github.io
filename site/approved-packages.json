@@ -64,19 +64,7 @@
       "source": "User-supplied teto.lzh",
       "publish": false
     },
-    {
-      "id": "dynablaster",
-      "title": "Dyna Blaster (Bomberman)",
-      "type": "archive",
-      "path": "approved/Bomberman_DOS_EN.zip",
-      "size": 379207,
-      "sha256": "c2602ea82ea13a7363cdf229a30d0f2ef46aea2fccbf34c2fa95f2da826b6869",
-      "command": "DYNA.EXE",
-      "permission": "Redistribution permission not verified.",
-      "audioRights": "MIDI music included; redistribution rights not verified.",
-      "source": "User-supplied Bomberman_DOS_EN.zip",
-      "publish": false
-    },
+
     {
       "id": "car2",
       "title": "Car II GRANDPRIX",
