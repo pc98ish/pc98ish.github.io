@@ -2,6 +2,10 @@
 
 Smartphone-friendly PC-98 freeware player. Independent project; not affiliated with NEC or Bio_100%.
 
+## Preview 0.1.53
+
+- Recognize local TP100, N3_011, TETO and Bomberman_DOS_EN archives. Preserve half-width kana in PC-98 FAT12 filenames and Dyna Blaster GFX directory in PC/AT bundles. No original game files are hosted.
+
 ## Preview 0.1.52
 
 - Keep the entire player within measured visible viewport bounds in browser tabs and installed apps, including fullscreen orientation transitions. Recheck dimensions as Android browser UI settles and apply the same bounds to virtual rotation and every control mode.

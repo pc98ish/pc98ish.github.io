@@ -4,9 +4,10 @@ export const SECTOR=1024, TOTAL=77*2*8, ROOT=192, FAT_SECTORS=2;
 export const ROOT_START=1+2*FAT_SECTORS, DATA_START=ROOT_START+ROOT*32/SECTOR;
 export const CAPACITY=(TOTAL-DATA_START)*SECTOR;
 export function dosName(name){
-  if(typeof name!=='string'||!/^[-!#$%&'()@^_`{}~0-9A-Za-z]{1,8}(\.[-!#$%&'()@^_`{}~0-9A-Za-z]{1,3})?$/.test(name))throw new Error('8.3形式の英数字ファイル名のみ対応: '+name);
+  if(typeof name!=='string'||!/^[-!#$%&'()@^_`{}~0-9A-Za-z\uFF61-\uFF9F]{1,8}(\.[-!#$%&'()@^_`{}~0-9A-Za-z\uFF61-\uFF9F]{1,3})?$/.test(name))throw new Error('8.3形式の英数字・半角カナファイル名のみ対応: '+name);
   const [base,ext='']=name.toUpperCase().split('.');
-  return base.padEnd(8,' ')+ext.padEnd(3,' ');
+  // Half-width kana occupy one byte in DOS Shift-JIS, not UTF-8.
+  return (base.padEnd(8,' ')+ext.padEnd(3,' ')).replace(/[\uFF61-\uFF9F]/g,c=>String.fromCharCode(c.charCodeAt(0)-0xFF61+0xA1));
 }
 export function makeFat12(files){
   if(!Array.isArray(files)||files.length>ROOT)throw Error('ファイル数が多すぎます');

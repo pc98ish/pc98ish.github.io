@@ -36,6 +36,10 @@ export const catalog=[
  ['yuutsu','ある勇者の憂鬱','Bio_100% · テキストアドベンチャー',['YY'],['YY.EXE'],'yuutsu'],
  ['train','GO!GO! うさちゃん列車','PC-98 · パズル',[],[],'','https://www.vector.co.jp/magazine/special/pc98/','作品紹介'],
  ['ching','青海','PC-98 · 麻雀牌パズル · Zumi · 1992',['CHING25'],['START.BAT'],'','https://www.vector.co.jp/soft/dl/dos/game/se001370.html'],
+ ['tochipuyo','栃ぷよ Extra','PC-98 · 落ち物パズル · 1996',['TP100'],['TP1.EXE'],''],
+ ['mimiris','ぽよぽよMiMiリス','PC-98 · 落ち物パズル · 1996',['N3_011'],['N3.EXE'],''],
+ ['tetosos','テトソス','PC-98 · 落ち物パズル · 1995',['TETO'],['TETO.BAT'],''],
+ ['dynablaster','Dyna Blaster (Bomberman)','PC/AT · DOS版 · 個人所有ファイルのみ',['BOMBERMAN_DOS_EN'],['DYNA.EXE'],''],
  ['blocken',"BLOCKEN'S SPECTER",'PC-98 · アクション',['BSA'],['BSA.EXE'],'','https://www.vector.co.jp/soft/dl/dos/game/se017726.html']
 ].map(([id,title,description,archives,commands,slug,url,label])=>({id,title,description,archives,commands,info:slug?'https://fonts.pronama.jp/bio100/games/'+slug:'',url,label}));
 const utilityRows=[
@@ -74,3 +78,4 @@ export function flatNames(entries){
  if(unique.size!==names.length)throw Error('同じ名前のファイルがあります');
  return names;
 }
+

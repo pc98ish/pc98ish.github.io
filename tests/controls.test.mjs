@@ -26,3 +26,9 @@ test('ELKS startup inputs follow screen prompts',()=>{
  assert.equal(startupCommand('microef',3,'ELKS BASIC\nOk\n'),'RUN\n');
  assert.equal(startupCommand('basic',1,'root# '),'basic\n');
 });
+
+test('FAT12 preserves halfwidth kana in DOS Shift-JIS',()=>{
+ const im=makeFat12([{name:'ﾃﾄｿｽ.EXE',data:new Uint8Array([1])}]);
+ assert.deepEqual([...im.subarray(ROOT_START*SECTOR,ROOT_START*SECTOR+11)],[0xc3,0xc4,0xbf,0xbd,32,32,32,32,69,88,69]);
+ assert.throws(()=>dosName('テトソス.EXE'));
+});

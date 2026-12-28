@@ -46,7 +46,7 @@ test('share/import file validation',()=>{
 });
 
 test('game-first catalog and exact utility recognition',()=>{
- assert.equal(catalog.length,38);
+ assert.equal(catalog.length,42);
  assert.equal(utilities.length,11);
  assert.equal(new Set(allCatalog.map(g=>g.id)).size,allCatalog.length);
  assert.equal(recognize('fd98_313 (2).lzh'),'fd');
@@ -63,4 +63,13 @@ test('all PC-98 archive names in the supplied collection are recognized for loca
  const names='BIOHJA C2ED100 C2GP100 C2RANK CATLET10 CRAY083 CX92_100 CZ102 DADA DEPTH100 DYNAMO16 EFORTH07 F1GP083 FINAL100 FLIXX100 GETS GGL2_100 GS100 KANI123 MARKA1 METYS100 MKD106 MOG003 NX93_110 OZ100 PECKER05 POLA100 POY100 ROLL100 SC100 SEENA2 SSP101 STB120 TW212 TWINS110 YY VIPER083'.split(' ');
  for(const n of names)assert.ok(recognize(n+'.LZH'),n);
  assert.equal(new Set(names.map(n=>recognize(n+'.LZH'))).size,names.length);
+});
+
+test('new local titles select the documented startup command',()=>{
+ for(const [file,id,commands,expected] of [
+ ['tp100.lzh','tochipuyo',['TP.EXE','TP1.EXE','TPV1.EXE'],'TP1.EXE'],
+ ['n3_011.lzh','mimiris',['N3.EXE'],'N3.EXE'],
+ ['teto.lzh','tetosos',['TETO.BAT','TSSD.COM','ﾃﾄｿｽ.EXE'],'TETO.BAT'],
+ ['Bomberman_DOS_EN.zip','dynablaster',['DYNA.EXE'],'DYNA.EXE']
+ ]){assert.equal(recognize(file),id);assert.equal(chooseCommand(commands,id),expected)}
 });

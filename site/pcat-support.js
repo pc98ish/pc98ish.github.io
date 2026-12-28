@@ -1,6 +1,16 @@
 // PC/AT DOS binaries use a separate, local-only DOSBox filesystem bundle.
 export const PCAT_ID='finalty-at';
-export function pcatArchive(name){return /^FINAT100(?: \(\d+\))?\.(?:lzh|lha|zip)$/i.test(name)}
+export function pcatArchive(name){return /^(?:FINAT100|BOMBERMAN_DOS_EN)(?: \(\d+\))?\.(?:lzh|lha|zip)$/i.test(name)}
+export function pcatCommand(name){return /^BOMBERMAN_DOS_EN(?: \(\d+\))?\.zip$/i.test(name)?'DYNA.EXE':pcatArchive(name)?'FINALTYB.BAT':null}
+export function pcatPaths(entries,name){
+ if(pcatCommand(name)!=='DYNA.EXE')return null;
+ return entries.map(e=>{
+  const path=e.name.replace(/\\/g,'/');
+  const prefix='bomberman/dynablaster/';
+  if(!path.toLowerCase().startsWith(prefix))throw Error('Dyna Blasterの書庫構成が異なります');
+  return path.slice(prefix.length);
+ });
+}
 export function pcatConfig(command){
  if(!/^[A-Z0-9_-]{1,8}\.(EXE|COM|BAT)$/.test(command))throw Error('PC/ATの起動ファイル名が不正です');
  return '[dosbox]\nmachine=svga_s3\nmemsize=16\n[cpu]\ncore=normal\ncycles=fixed 25000\n[joystick]\njoysticktype=none\n[midi]\nmpu401=none\nmididevice=none\n[ipx]\nipx=false\n[autoexec]\nmount c .\nc:\n'+command+'\n';
@@ -8,7 +18,7 @@ export function pcatConfig(command){
 export async function makePcatBundle(files,command){
  const {zipSync,strToU8}=await import('./deps/fflate.js');const entries=Object.create(null);
  for(const {name,data} of files){
-  const key=name.toUpperCase();if(!/^[A-Z0-9_!#$%&'()@^\x60{}~-]{1,8}(\.[A-Z0-9_!#$%&'()@^\x60{}~-]{1,3})?$/.test(key)||entries[key])throw Error('PC/ATのファイル名が不正です: '+name);
+  const key=name.toUpperCase();if(!key.split('/').every(part=>/^[A-Z0-9_!#$%&'()@^\x60{}~-]{1,8}(\.[A-Z0-9_!#$%&'()@^\x60{}~-]{1,3})?$/.test(part))||entries[key])throw Error('PC/ATのファイル名が不正です: '+name);
   entries[key]=data;
  }
  if(!entries[command])throw Error('PC/ATの起動ファイルがありません');
