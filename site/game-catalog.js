@@ -39,6 +39,7 @@ export const catalog=[
  ['tochipuyo','栃ぷよ Extra','PC-98 · 落ち物パズル · 1996',['TP100'],['TP1.EXE'],''],
  ['mimiris','ぽよぽよMiMiリス','PC-98 · 落ち物パズル · 1996',['N3_011'],['N3.EXE'],''],
  ['tetosos','テトソス','PC-98 · 落ち物パズル · 1995',['TETO'],['TETO.BAT'],''],
+ ['omf2097','One Must Fall: 2097','PC/AT · 格闘アクション · 1994',['OMF2097'],['OMF.EXE'],''],
  ['dynablaster','Dyna Blaster (Bomberman)','PC/AT · DOS版 · 個人所有ファイルのみ',['BOMBERMAN_DOS_EN'],['DYNA.EXE'],''],
  ['blocken',"BLOCKEN'S SPECTER",'PC-98 · アクション',['BSA'],['BSA.EXE'],'','https://www.vector.co.jp/soft/dl/dos/game/se017726.html']
 ].map(([id,title,description,archives,commands,slug,url,label])=>({id,title,description,archives,commands,info:slug?'https://fonts.pronama.jp/bio100/games/'+slug:'',url,label}));

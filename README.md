@@ -2,6 +2,10 @@
 
 Smartphone-friendly PC-98 freeware player. Independent project; not affiliated with NEC or Bio_100%.
 
+## Preview 0.1.61
+
+- Recognize the installed One Must Fall: 2097 archive `omf2097.zip` as PC/AT, choose `OMF.EXE` automatically, and use the dedicated arcade controls. Standard catalog visibility remains controlled only by approved-packages.json; no game archive or publication flag is added by this change.
+
 ## Preview 0.1.60
 
 - OMF arcade-style controls: draggable eight-way ball-top lever, centered dead zone, release on focus loss/rotation, and two large round labeled attack buttons. Other games and the emergency keyboard retain their original layout.

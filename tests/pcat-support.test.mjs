@@ -53,3 +53,13 @@ test('arcade lever chooses 8 directions, dead zone and restrained knob travel',(
  assert.equal(arcadeStick(0,0,0).key,null);
  assert.ok(Math.abs(Math.hypot(arcadeStick(1000,1000,100).x,arcadeStick(1000,1000,100).y)-47)<1e-8);
 });
+
+test('OMF installed game ZIP uses PC/AT and OMF.EXE, not DOS4GW or installer',()=>{
+ assert.ok(pcatArchive('omf2097.zip'));
+ assert.ok(pcatArchive('OMF2097 (1).ZIP'));
+ assert.equal(pcatCommand('omf2097.zip'),'OMF.EXE');
+ assert.equal(pcatPaths([{name:'OMF2097/OMF.EXE'}],'omf2097.zip'),null);
+ assert.equal(pcatArchive('omf.zip'),false);
+ assert.equal(pcatCommand('omf.zip'),null);
+ assert.ok(isOmfGame({engine:'pcat',id:'omf2097',title:'One Must Fall: 2097',command:'OMF.EXE'}));
+});

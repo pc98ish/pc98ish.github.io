@@ -46,7 +46,7 @@ test('share/import file validation',()=>{
 });
 
 test('game-first catalog and exact utility recognition',()=>{
- assert.equal(catalog.length,42);
+ assert.equal(catalog.length,43);
  assert.equal(utilities.length,11);
  assert.equal(new Set(allCatalog.map(g=>g.id)).size,allCatalog.length);
  assert.equal(recognize('fd98_313 (2).lzh'),'fd');
@@ -70,6 +70,7 @@ test('new local titles select the documented startup command',()=>{
  ['tp100.lzh','tochipuyo',['TP.EXE','TP1.EXE','TPV1.EXE'],'TP1.EXE'],
  ['n3_011.lzh','mimiris',['N3.EXE'],'N3.EXE'],
  ['teto.lzh','tetosos',['TETO.BAT','TSSD.COM','ﾃﾄｿｽ.EXE'],'TETO.BAT'],
+ ['omf2097.zip','omf2097',['DOS4GW.EXE','OMF.EXE','SETUP.EXE'],'OMF.EXE'],
  ['Bomberman_DOS_EN.zip','dynablaster',['DYNA.EXE'],'DYNA.EXE']
  ]){assert.equal(recognize(file),id);assert.equal(chooseCommand(commands,id),expected)}
 });

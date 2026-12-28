@@ -1,7 +1,8 @@
 // PC/AT DOS binaries use a separate, local-only DOSBox filesystem bundle.
 export const PCAT_ID='finalty-at';
-export function pcatArchive(name){return /^(?:FINAT100|BOMBERMAN_DOS_EN)(?: \(\d+\))?\.(?:lzh|lha|zip)$/i.test(name)}
-export function pcatCommand(name){return /^BOMBERMAN_DOS_EN(?: \(\d+\))?\.zip$/i.test(name)?'DYNA.EXE':pcatArchive(name)?'FINALTYB.BAT':null}
+const omfArchive=name=>/^OMF2097(?: \(\d+\))?\.zip$/i.test(name);
+export function pcatArchive(name){return omfArchive(name)||/^(?:FINAT100|BOMBERMAN_DOS_EN)(?: \(\d+\))?\.(?:lzh|lha|zip)$/i.test(name)}
+export function pcatCommand(name){return omfArchive(name)?'OMF.EXE':/^BOMBERMAN_DOS_EN(?: \(\d+\))?\.zip$/i.test(name)?'DYNA.EXE':pcatArchive(name)?'FINALTYB.BAT':null}
 export function pcatPaths(entries,name){
  if(pcatCommand(name)!=='DYNA.EXE')return null;
  return entries.map(e=>{
