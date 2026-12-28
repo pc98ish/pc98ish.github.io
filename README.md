@@ -2,6 +2,10 @@
 
 Smartphone-friendly PC-98 freeware player. Independent project; not affiliated with NEC or Bio_100%.
 
+## Preview 0.1.59
+
+- One Must Fall: 2097: dedicated eight-direction keypad, labeled punch (Enter), kick (right Shift), menu, confirm and pause (P). Detect legacy local registrations without changing catalog or saved guest settings. The standard game controls and emergency keyboard are unchanged. User confirmed music and startup in all OMF sound modes except Pro Audio Spectrum on 0.1.58.
+
 ## Preview 0.1.58
 
 - Enable Sound Blaster 16 and Gravis UltraSound together for PC/AT DOSBox sessions (separate I/O, IRQ and DMA). Upgrade previously imported bundles in memory without changing stored files, guest settings, or startup commands. Pro Audio Spectrum and individual game compatibility remain unverified.

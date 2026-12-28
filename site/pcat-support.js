@@ -73,3 +73,22 @@ export function pcatChar(c){
  const i=shifted.indexOf(c);
  return i>=0?{key:plain.charCodeAt(i),shift:true}:{key:c.toUpperCase().charCodeAt(0),shift:/[A-Z]/.test(c)};
 }
+
+// Existing manual imports can have random IDs and DOS4GW as their first command.
+export function isOmfGame(item){
+ if(item?.engine!=='pcat')return false;
+ return String(item.command||'').toUpperCase()==='OMF.EXE'||
+  [item.id,item.title,item.originalName].some(v=>/^omf2097(?: \(\d+\))?(?:\.zip)?(?:\s*[（(]PC\/AT[）)])?$/i.test(String(v||'')));
+}
+// Default OMF right-keyboard profile, using native DOS keypad scancodes.
+export const omfKeys={
+ ArrowUp:['Numpad8','▲','ジャンプ'],
+ ArrowLeft:['Numpad4','◀','左移動'],
+ ArrowDown:['Numpad2','▼','しゃがむ'],
+ ArrowRight:['Numpad6','▶','右移動'],
+ Escape:['Escape','ESC','メニュー'],
+ Enter:['Enter','ENTER','決定'],
+ KeyZ:['Enter','ENTER','パンチ'],
+ KeyX:['ShiftRight','R SHIFT','キック'],
+ Space:['KeyP','P','一時停止']
+};

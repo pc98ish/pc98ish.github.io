@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {pcatArchive,pcatCommand,pcatPaths,pcatConfig,pcatSoundConfig,pcatKey,pcatChar} from '../site/pcat-support.js';
+import {pcatArchive,pcatCommand,pcatPaths,pcatConfig,pcatSoundConfig,isOmfGame,omfKeys,pcatKey,pcatChar} from '../site/pcat-support.js';
 test('PC/AT archive recognition and safe startup',()=>{
  assert.ok(pcatArchive('FINAT100 (1).LZH'));
  assert.ok(!pcatArchive('FINAL100.LZH'));
@@ -30,4 +30,15 @@ test('PC/AT enables SB16 and GUS on separate resources, idempotently preserving 
  assert.ok(upgraded.endsWith('[autoexec]\nmount c .\nc:\nOMF.EXE\n'));
  assert.equal(pcatSoundConfig(upgraded),upgraded);
  assert.equal(pcatSoundConfig(pcatConfig('TEST.BAT')),pcatConfig('TEST.BAT'));
+});
+
+test('OMF controls recognize existing PC/AT imports and use native guest keys',()=>{
+ assert.ok(isOmfGame({engine:'pcat',id:'random',command:'OMF.EXE'}));
+ assert.ok(isOmfGame({engine:'pcat',title:'omf2097（PC/AT）',command:'DOS4GW.EXE'}));
+ assert.ok(!isOmfGame({engine:'pcat',title:'other',command:'DOS4GW.EXE'}));
+ assert.ok(!isOmfGame({engine:'pc98',command:'OMF.EXE'}));
+ assert.equal(omfKeys.KeyZ[0],'Enter');assert.equal(omfKeys.KeyX[0],'ShiftRight');
+ assert.equal(omfKeys.Space[0],'KeyP');
+ assert.deepEqual(['ArrowUp','ArrowLeft','ArrowDown','ArrowRight'].map(k=>omfKeys[k][0]),['Numpad8','Numpad4','Numpad2','Numpad6']);
+ for(const [code] of Object.values(omfKeys))assert.notEqual(pcatKey(code),null);
 });
