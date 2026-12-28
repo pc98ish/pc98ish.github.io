@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {defaultProfile,normalizeProfile,mouseDelta,MouseButtons,displayOrientation,oppositeOrientation} from '../site/control-profile.js';
+import {defaultProfile,normalizeProfile,mouseDelta,MouseButtons,displayOrientation,oppositeOrientation,layoutPoint,layoutRect,orientationLayout} from '../site/control-profile.js';
 test('default profiles distinguish known utilities and games',()=>{
  assert.deepEqual([defaultProfile('basic').orientation,defaultProfile('basic').controls],['portrait','keyboard']);
  assert.equal(defaultProfile('fd',true).controls,'keyboard');
@@ -54,4 +54,20 @@ test('rotation button uses the real display orientation, not the requested prefe
  assert.equal(oppositeOrientation(displayOrientation(null,false)),'portrait');
  assert.equal(displayOrientation('landscape-secondary',true),'landscape');
  assert.equal(displayOrientation('portrait-primary',false),'portrait');
+});
+
+test('manual orientation stays selected when physical rotation is unavailable',()=>{
+ assert.deepEqual(orientationLayout('portrait','landscape',390,820),{layout:'landscape',rotated:true,width:820,height:390});
+ assert.deepEqual(orientationLayout('landscape','landscape',820,390),{layout:'landscape',rotated:false,width:820,height:390});
+ assert.deepEqual(orientationLayout('landscape','portrait',820,390),{layout:'portrait',rotated:true,width:390,height:820});
+ assert.deepEqual(orientationLayout('portrait',null,390,820),{layout:'portrait',rotated:false,width:390,height:820});
+});
+test('clockwise fallback maps screen touches and relative mouse movement to logical coordinates',()=>{
+ const r={left:100,top:20,width:80,height:120};
+ const logical=layoutRect(r,true);
+ assert.deepEqual(logical,{left:20,top:-180,width:120,height:80});
+ assert.deepEqual(layoutPoint(180,20,true),{x:20,y:-180});
+ assert.deepEqual(layoutPoint(100,140,true),{x:140,y:-100});
+ const a=layoutPoint(150,60,true),b=layoutPoint(140,80,true);
+ assert.deepEqual({dx:b.x-a.x,dy:b.y-a.y},{dx:20,dy:10});
 });

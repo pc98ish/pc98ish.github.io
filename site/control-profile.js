@@ -40,3 +40,12 @@ export class MouseButtons{
  // not the saved preference (a browser can reject orientation locking).
 export function displayOrientation(type,portrait){return /^(portrait|landscape)/.test(type||'')?type.split('-')[0]:portrait?'portrait':'landscape'}
 export function oppositeOrientation(orientation){return orientation==='portrait'?'landscape':'portrait'}
+
+// CSS fallback rotates the complete player clockwise; transform screen
+// coordinates back into the logical player axes for touch, mouse and zoom.
+export function layoutPoint(x,y,rotated){return rotated?{x:y,y:-x}:{x,y}}
+export function layoutRect(rect,rotated){return rotated?{left:rect.top,top:-(rect.left+rect.width),width:rect.height,height:rect.width}:rect}
+export function orientationLayout(actual,selected,width,height){
+ const layout=selected||actual,rotated=layout!==actual;
+ return {layout,rotated,width:rotated?height:width,height:rotated?width:height};
+}
