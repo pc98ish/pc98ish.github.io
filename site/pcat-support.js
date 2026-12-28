@@ -11,9 +11,43 @@ export function pcatPaths(entries,name){
   return path.slice(prefix.length);
  });
 }
+// Keep the two cards on separate I/O, IRQ and DMA resources.
+const soundSections={
+ sblaster:{sbtype:'sb16',sbbase:'220',irq:'7',dma:'1',hdma:'5'},
+ gus:{gus:'true',gusbase:'240',gusirq:'5',gusdma:'3'}
+};
+// Replace only the managed audio options; retain CPU, startup command and other settings.
+export function pcatSoundConfig(conf){
+ const lines=conf.replace(/\r\n/g,'\n').split('\n');
+ for(const [section,options] of Object.entries(soundSections)){
+  const header=lines.findIndex(line=>line.trim().toLowerCase()==='['+section+']');
+  if(header<0){
+   const auto=lines.findIndex(line=>line.trim().toLowerCase()==='[autoexec]');
+   lines.splice(auto<0?lines.length:auto,0,'['+section+']',...Object.entries(options).map(([k,v])=>k+'='+v));
+   continue;
+  }
+  let end=lines.findIndex((line,i)=>i>header&&/^\s*\[.*\]\s*$/.test(line));
+  if(end<0)end=lines.length;
+  const kept=lines.slice(header+1,end).filter(line=>!Object.hasOwn(options,line.split('=')[0].trim().toLowerCase()));
+  lines.splice(header+1,end-header-1,...Object.entries(options).map(([k,v])=>k+'='+v),...kept);
+ }
+ return lines.join('\n');
+}
+// Upgrade legacy local bundles in memory at launch, never overwrite stored saves.
+export async function withPcatSound(bytes){
+ const {unzipSync,zipSync,strFromU8,strToU8}=await import('./deps/fflate.js');
+ const path='.jsdos/dosbox.conf';
+ const config=unzipSync(bytes,{filter:f=>f.name===path})[path];
+ if(!config)throw Error('PC/ATの設定ファイルがありません');
+ const before=strFromU8(config),after=pcatSoundConfig(before);
+ if(before===after)return bytes;
+ const entries=unzipSync(bytes);
+ entries[path]=strToU8(after);
+ return zipSync(entries,{level:0});
+}
 export function pcatConfig(command){
  if(!/^[A-Z0-9_-]{1,8}\.(EXE|COM|BAT)$/.test(command))throw Error('PC/ATの起動ファイル名が不正です');
- return '[dosbox]\nmachine=svga_s3\nmemsize=16\n[cpu]\ncore=normal\ncycles=fixed 25000\n[joystick]\njoysticktype=none\n[midi]\nmpu401=none\nmididevice=none\n[ipx]\nipx=false\n[autoexec]\nmount c .\nc:\n'+command+'\n';
+ return pcatSoundConfig('[dosbox]\nmachine=svga_s3\nmemsize=16\n[cpu]\ncore=normal\ncycles=fixed 25000\n[joystick]\njoysticktype=none\n[midi]\nmpu401=none\nmididevice=none\n[ipx]\nipx=false\n[autoexec]\nmount c .\nc:\n'+command+'\n');
 }
 export async function makePcatBundle(files,command){
  const {zipSync,strToU8}=await import('./deps/fflate.js');const entries=Object.create(null);

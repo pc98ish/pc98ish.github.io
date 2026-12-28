@@ -2,6 +2,10 @@
 
 Smartphone-friendly PC-98 freeware player. Independent project; not affiliated with NEC or Bio_100%.
 
+## Preview 0.1.58
+
+- Enable Sound Blaster 16 and Gravis UltraSound together for PC/AT DOSBox sessions (separate I/O, IRQ and DMA). Upgrade previously imported bundles in memory without changing stored files, guest settings, or startup commands. Pro Audio Spectrum and individual game compatibility remain unverified.
+
 ## Preview 0.1.57
 
 - Single maintained standard catalog: [site/approved-packages.json](site/approved-packages.json). Built-in startup definitions and boot-test fixtures do not decide visibility. Remove Micro E-Forest, Star Chase and Number Dash from the published catalog while keeping existing local saves. See [catalog management](docs/CATALOG.md) and [development rules](AGENTS.md).
