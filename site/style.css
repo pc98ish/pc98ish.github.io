@@ -250,3 +250,20 @@ body:not(.playing) main{padding-top:12px}
 .quick-control-menu button{min-width:0;min-height:38px;font-size:13px;padding:6px 9px;flex:1}
 .quick-control-menu button[aria-pressed="true"]{background:#37658a;border-color:#94c2ef}
 @media(max-width:440px){.player-head{flex-wrap:wrap;gap:3px}.player-head strong{flex:1 1 48px;min-width:0}.player-head button{padding-left:5px;padding-right:5px}.quick-control-menu{left:auto;right:3px}.quick-control-menu button{padding:6px 9px}}
+
+
+/* Compact per-game action menu; touch scrolling remains available. */
+.shortcut-target{user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;touch-action:pan-y;cursor:context-menu}
+#shortcut-dialog{position:fixed;inset:auto;width:min(250px,calc(100% - 16px));margin:0;padding:12px 14px;border-radius:12px;box-shadow:0 8px 24px #17223555}
+#shortcut-dialog::backdrop{background:#17223533}
+#shortcut-title{display:block;font-size:14px;overflow-wrap:anywhere}
+#shortcut-dialog button{margin:8px 0 0;min-height:44px;text-align:left}
+#shortcut-add{background:var(--blue);border-color:var(--blue);color:white}
+.shortcut-page #shortcut-setup{width:min(360px,calc(100% - 32px));margin:clamp(28px,10vh,88px) auto;padding:24px;background:white;border:1px solid var(--line);border-radius:14px;display:grid;gap:14px;justify-items:center;text-align:center}
+.shortcut-page #shortcut-setup[hidden]{display:none}
+.shortcut-icon{border-radius:15px;image-rendering:pixelated}
+.shortcut-page h1,.shortcut-page p{margin:0}
+.shortcut-page h1{font-size:22px;overflow-wrap:anywhere}
+.shortcut-page .status:empty{display:none}
+.shortcut-page #shortcut-install-native{width:100%;min-height:46px}
+.shortcut-page #shortcut-install-native[hidden]{display:none}

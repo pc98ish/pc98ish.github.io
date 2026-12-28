@@ -1,0 +1,71 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {mkdtemp,mkdir,writeFile,readFile,rm} from 'node:fs/promises';
+import {join} from 'node:path';
+import {tmpdir} from 'node:os';
+import {shortcutId,directGame,gameLink,installLink,installMode,shortcutManifest,shortcutCatalog} from '../site/shortcut-core.js';
+import {bindShortcutPress} from '../site/shortcut-press.js';
+import {generateShortcuts,squareIcon,launcherHTML} from '../scripts/generate-shortcuts.mjs';
+import {pngThumbnail} from '../scripts/thumbnail-image.mjs';
+
+test('game route validates an explicit ID and never accepts an arbitrary URL',()=>{
+ assert.equal(directGame('https://pc98ish.github.io/?game=ching'),'ching');
+ for(const id of ['../ching','https://evil.example','boot','a/b','']){assert.equal(shortcutId(id),false);assert.equal(installLink(id),null);assert.equal(directGame('https://pc98ish.github.io/?game='+encodeURIComponent(id)),null)}
+ assert.equal(installLink('ching'),'./launch/ching/?install=1');
+ assert.equal(gameLink('ching'),'./?game=ching');
+});
+test('separate stable manifest identities and address-bar-free display',()=>{
+ const a=shortcutManifest('ching','青海',[]),b=shortcutManifest('poy','POY',[]);
+ assert.notEqual(a.id,b.id);assert.equal(a.display,'standalone');
+ const url='https://pc98ish.github.io/launch/ching/manifest.webmanifest';
+ assert.equal(new URL(a.start_url,url).href,'https://pc98ish.github.io/launch/ching/');
+ assert.equal(new URL(a.scope,url).href,'https://pc98ish.github.io/');
+ assert.equal(installMode('https://pc98ish.github.io/launch/ching/?install=1'),true);
+ assert.equal(installMode('https://pc98ish.github.io/launch/ching/?install=1',true),false);
+ assert.equal(installMode('https://pc98ish.github.io/launch/ching/'),false);
+});
+test('only approved packages and boot-confirmed built-ins get shortcuts',()=>{
+ const a=shortcutCatalog([{id:'ching',title:'青海'},{id:'starchase',title:'Star Chase'}],{freedos:true,elks:false,starchase:true},{freedos:{title:'FreeDOS'},elks:{title:'ELKS'},starchase:{title:'Star Chase'}});
+ assert.deepEqual(a.map(x=>x.id),['ching','starchase','freedos']);
+});
+test('generated icons are square and correctly sized; markup escapes titles',()=>{
+ const rgba=new Uint8Array(160*100*4);rgba.fill(255);
+ for(const n of [192,512])for(const mask of [false,true]){
+  const png=squareIcon(rgba,n,mask);assert.equal(png.readUInt32BE(16),n);assert.equal(png.readUInt32BE(20),n);
+ }
+ const html=launcherHTML('ching','<青海> & "test"','icon-192.png','0.1.45');
+ assert.match(html,/&lt;青海&gt; &amp; &quot;test&quot;/);assert.match(html,/apple-touch-icon/);assert.match(html,/shortcut-page\.js\?v=0\.1\.45/);
+});
+test('long press opens exactly once, moving cancels, right click works',t=>{
+ t.mock.timers.enable({apis:['setTimeout']});
+ const el=new EventTarget();el.isConnected=true;el.classList={add(){}};el.setAttribute=()=>{};
+ let opened=0;bindShortcutPress(el,()=>opened++);
+ const trigger=(type,props={})=>el.dispatchEvent(Object.assign(new Event(type,{cancelable:true}),props));
+ trigger('pointerdown',{button:0,isPrimary:true,pointerId:1,clientX:5,clientY:5});
+ t.mock.timers.tick(520);assert.equal(opened,1);
+ trigger('pointerup',{pointerId:1});
+ trigger('pointerdown',{button:0,isPrimary:true,pointerId:2,clientX:5,clientY:5});
+ trigger('pointermove',{pointerId:2,clientX:5,clientY:30});
+ t.mock.timers.tick(520);assert.equal(opened,1);
+ trigger('contextmenu',{clientX:5,clientY:5});assert.equal(opened,2);
+});
+test('build emits per-title manifest, icon assets, entry page and offline registry',async()=>{
+ const root=await mkdtemp(join(tmpdir(),'pc98-shortcut-'));
+ try{
+  await mkdir(join(root,'bundled'));await mkdir(join(root,'thumbnails'));
+  const put=(p,x)=>writeFile(join(root,p),JSON.stringify(x));
+  await put('auto-library.json',{entries:[{id:'ching',title:'青海'}]});
+  await put('bundled/boot-status.json',{freedos:true});
+  await put('manifest.webmanifest',{icons:[{src:'favicon.png',sizes:'192x192',purpose:'any',type:'image/png'},{src:'favicon512.png',sizes:'512x512',purpose:'any',type:'image/png'}]});
+  await put('offline-assets.json',['index.html']);await writeFile(join(root,'index.html'),'Preview 0.1.45');
+  const rgba=new Uint8Array(160*100*4).fill(255);await writeFile(join(root,'thumbnails/ching.png'),pngThumbnail(rgba));
+  await generateShortcuts(root);
+  const get=async p=>JSON.parse(await readFile(join(root,p),'utf8'));
+  const manifest=await get('launch/ching/manifest.webmanifest');
+  assert.equal(manifest.name,'青海');assert.equal(manifest.display,'standalone');assert.equal(manifest.icons.length,4);
+  assert.ok((await get('offline-assets.json')).includes('launch/ching/maskable-512.png'));
+  assert.ok((await get('offline-assets.json')).includes('launch/ching/index.html'));
+  assert.deepEqual(await get('shortcut-games.json'),['ching','freedos']);
+  const fallback=await get('launch/freedos/manifest.webmanifest');assert.equal(fallback.icons[0].src,'../../favicon.png');
+ }finally{await rm(root,{recursive:true,force:true})}
+});

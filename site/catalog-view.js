@@ -1,5 +1,5 @@
 // Build a single playable catalog, preferring the user's existing disk data.
-import {allCatalog} from './game-catalog.js?v=0.1.44';
+import {allCatalog} from './game-catalog.js?v=0.1.45';
 import {bundled} from './bundled.js';
 const known=new Map(allCatalog.map(g=>[g.id,g]));
 const builtinGroups={microef:'games',starchase:'games',numberdash:'games',freedos:'os',basic:'os',elks:'os'};
@@ -33,3 +33,4 @@ export async function removeManualRegistration(items,id,deleteStored){
  if(!item||id==='boot'||item.autoInstalled===true)return false;
  await deleteStored(id);items.delete(id);return true;
 }
+

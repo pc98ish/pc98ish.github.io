@@ -2,7 +2,9 @@
 
 Smartphone-friendly PC-98 freeware player. Independent project; not affiliated with NEC or Bio_100%.
 
-## Preview 0.1.44
+## Preview 0.1.45
+
+- 標準搭載ソフトのサムネイル（またはタイトル）を長押し・右クリックすると、ゲーム専用のホーム画面追加メニューを開きます。個別のPWAとして追加すると一覧を経由せず起動し、対応ブラウザではアドレスバーなしの独立ウィンドウで表示します。iOS/iPadOSはSafariの共有メニュー、macOSはSafariのDockへの追加も利用できます。手動登録のみのソフトは対象外です。
 
 - Refresh the PC98ish icon with a compact centered VX-inspired computer, four clear grille slots, ivory floppy drive faceplates, keyboard, and more legible bitmap text; version the icon, manifest, page assets, and offline cache together. Online page loads revalidate without clearing local registrations.
 
@@ -81,3 +83,4 @@ We welcome contact from original authors and rights holders to discuss authorize
 
 ### Jw_cad 1.57a (DOS/PC-98)
 The unchanged user-supplied JWC157A.LZH contains a nested JW_CAD.LZH. At installation, all mandatory files in JW_CAD.DOC section 5 are copied to a 2HD data floppy without modifying them. Optional demonstration drawings and setup files remain in the original archive; they are not copied to the working disk, leaving space for small drawings. ZUMI.COM and its original license MOUSE.DOC are copied from the approved CHING25 package; the new JWCSTART.BAT starts the driver, then JW_CAD. Touch the CAD screen to position and click; hold briefly for right click or toggle the L/R tap mode. Pinch to zoom, drag to pan while zoomed; use the key button to switch to keyboard input. Save drawings to the working disk, then use the player's disk-save button to retain changes locally.
+
