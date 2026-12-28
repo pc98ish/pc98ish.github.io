@@ -1,5 +1,5 @@
-import {storeSharedFiles} from './share-inbox.js?v=0.1.35';
-const VERSION='0.1.35',CACHE='pc98ish-offline-'+VERSION+'-vx',scope=self.registration.scope;
+import {storeSharedFiles} from './share-inbox.js?v=0.1.36';
+const VERSION='0.1.36',CACHE='pc98ish-offline-'+VERSION,scope=self.registration.scope;
 self.addEventListener('install',e=>e.waitUntil((async()=>{
  // Cache the release's engine and DOS disk so already registered games can start offline.
  // A cache failure must not disable the existing Android file share target.
@@ -29,14 +29,14 @@ self.addEventListener('fetch',e=>{
  const url=new URL(e.request.url);
  if(e.request.mode==='navigate'){
   e.respondWith((async()=>{
-   try{return await fetch(e.request)}catch{
+   try{return await fetch(e.request,{cache:'no-store'})}catch{
     try{const cache=await caches.open(CACHE),page=await cache.match(new URL('index.html',scope));if(page)return page}catch{}
     return new Response('オフラインのため起動できません。最初のアクセスは通信が必要です。',{status:503,headers:{'Content-Type':'text/plain; charset=utf-8'}});
    }
   })());return;
  }
  // An earlier worker must not return its old app.js to a newer release.
- if(url.search&&url.search!=='?v='+VERSION&&!(url.pathname===new URL('manifest.webmanifest',scope).pathname&&url.search==='?v=vx'))return;
+ if(url.search&&url.search!=='?v='+VERSION)return;
  // These lists may be edited independently of a player release. Revalidate online,
  // keep the last working list available when offline.
  const freshList=['auto-library.json','thumbnails.json','bundled/boot-status.json'].some(p=>url.pathname===new URL(p,scope).pathname);
