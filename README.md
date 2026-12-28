@@ -2,6 +2,10 @@
 
 Smartphone-friendly PC-98 freeware player. Independent project; not affiliated with NEC or Bio_100%.
 
+## Preview 0.1.55
+
+- Bound startup storage and manifest waits, show a recovery message, allow session-only use when persistent storage is unavailable, and tolerate older embedded browser APIs.
+
 ## Preview 0.1.54
 
 - Packages marked publish:false remain in the repository for review but are excluded from automatic registration and the deployed Pages archive directory. Existing on-device registrations stay intact.
