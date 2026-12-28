@@ -2,7 +2,7 @@
 
 Smartphone-friendly PC-98 freeware player. Independent project; not affiliated with NEC or Bio_100%.
 
-## Preview 0.1.40
+## Preview 0.1.41
 
 - Refresh the PC98ish icon with a compact centered VX-inspired computer, four clear grille slots, ivory floppy drive faceplates, keyboard, and more legible bitmap text; version the icon, manifest, page assets, and offline cache together. Online page loads revalidate without clearing local registrations.
 

@@ -20,13 +20,13 @@
       "purpose": "any"
     },
     {
-      "src": "icon-compact-maskable-v2-192.png",
+      "src": "icon-compact-maskable-v3-192.png",
       "sizes": "192x192",
       "type": "image/png",
       "purpose": "maskable"
     },
     {
-      "src": "icon-compact-maskable-v2-512.png",
+      "src": "icon-compact-maskable-v3-512.png",
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "maskable"
