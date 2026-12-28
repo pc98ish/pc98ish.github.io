@@ -1,5 +1,5 @@
-import {validateAutoManifest,fetchAutoFile} from './auto-library.js?v=0.1.49';
-import {parseFile} from './import-file.js?v=0.1.49';
+import {validateAutoManifest,fetchAutoFile} from './auto-library.js?v=0.1.50';
+import {parseFile} from './import-file.js?v=0.1.50';
 import {makeFat12} from './fat.js';
 import {lateral,direction} from './input.js';
 import {bundled} from './bundled.js';
@@ -9,17 +9,17 @@ const standalone=matchMedia('(display-mode: standalone)').matches||matchMedia('(
 const directLaunch=!!(document.body.dataset.game||new URL(location.href).searchParams.get('game'));
 let fullscreenOnInteraction=false,fullscreenPending=false,selectedOrientation=null,virtualRotation=false;
 const status=(s,play=false)=>$(play?'play-status':'global-status').textContent=s;
-import {pcatArchive,PCAT_ID} from './pcat-support.js?v=0.1.49';
-import {names,recognize,isUtility} from './game-catalog.js?v=0.1.49';
-import {takeSharedFiles,validateFiles} from './share-inbox.js?v=0.1.49';
-import {nativeText} from './text-keyboard.js?v=0.1.49';
-import {defaultProfile,normalizeProfile,mouseDelta,displayOrientation,oppositeOrientation,layoutPoint,layoutRect,orientationLayout} from './control-profile.js?v=0.1.49';
-import {playableCatalog,removeManualRegistration} from './catalog-view.js?v=0.1.49';
-import {shortcutId,installLink,directGame} from './shortcut-core.js?v=0.1.49';
-import {bindShortcutPress} from './shortcut-press.js?v=0.1.49';
-import {initialZoom,constrainZoom,gestureZoom,guestPoint,directButton} from './screen-zoom.js?v=0.1.49';
-import {guestCell} from './cursor-tap.js?v=0.1.49';
-import {THUMB_WIDTH,THUMB_HEIGHT,thumbId,validateThumbManifest,playThumbSession,beginPlayThumb,notePlayThumb,samplePlayThumb} from './thumbnail.js?v=0.1.49';
+import {pcatArchive,PCAT_ID} from './pcat-support.js?v=0.1.50';
+import {names,recognize,isUtility} from './game-catalog.js?v=0.1.50';
+import {takeSharedFiles,validateFiles} from './share-inbox.js?v=0.1.50';
+import {nativeText} from './text-keyboard.js?v=0.1.50';
+import {defaultProfile,normalizeProfile,mouseDelta,displayOrientation,oppositeOrientation,layoutPoint,layoutRect,orientationLayout} from './control-profile.js?v=0.1.50';
+import {playableCatalog,removeManualRegistration} from './catalog-view.js?v=0.1.50';
+import {shortcutId,installLink,directGame} from './shortcut-core.js?v=0.1.50';
+import {bindShortcutPress} from './shortcut-press.js?v=0.1.50';
+import {initialZoom,constrainZoom,gestureZoom,guestPoint,directButton} from './screen-zoom.js?v=0.1.50';
+import {guestCell} from './cursor-tap.js?v=0.1.50';
+import {THUMB_WIDTH,THUMB_HEIGHT,thumbId,validateThumbManifest,playThumbSession,beginPlayThumb,notePlayThumb,samplePlayThumb} from './thumbnail.js?v=0.1.50';
 const canvas=$('screen'),ctx=canvas.getContext('2d',{alpha:false});
 const localThumbs=new Map();let defaultThumbs=new Set();
 const thumbKey=id=>'pc98ish-play-thumb-v2:'+id;
@@ -86,7 +86,7 @@ for(const b of document.querySelectorAll('[data-native-key],[data-native-char],#
 $('native-form').querySelector('button').addEventListener('pointerdown',e=>e.preventDefault());
 function showSymbolBank(symbols){
  $('native-symbols').hidden=!symbols;$('native-other').hidden=symbols;
- const toggle=$('native-bank-toggle');toggle.textContent=symbols?'F・特殊':'数字・記号';toggle.setAttribute('aria-pressed',String(symbols));
+ const toggle=$('native-bank-toggle');toggle.textContent=symbols?'F・特殊':'記号';toggle.setAttribute('aria-pressed',String(symbols));
 }
 $('native-bank-toggle').addEventListener('pointerdown',e=>e.preventDefault());
 $('native-bank-toggle').onclick=()=>{showSymbolBank($('native-symbols').hidden);touchFeedback()};
@@ -164,12 +164,15 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('quick-control-m
 new ResizeObserver(()=>{renderZoom();startZoomGesture()}).observe(zoomWrap);
 function syncNativeViewport(){
  const player=$('player'),view=window.visualViewport;
+ player.classList.toggle('native-input-active',playing&&textMode&&document.activeElement===nativeInput);
  if(view&&textMode&&playing&&!virtualRotation){player.style.setProperty('--native-height',view.height+'px');player.style.setProperty('--native-top',view.offsetTop+'px')}
  else {player.style.removeProperty('--native-height');player.style.removeProperty('--native-top')}
 }
 window.visualViewport?.addEventListener('resize',syncNativeViewport);
 window.visualViewport?.addEventListener('scroll',syncNativeViewport);
 window.addEventListener('resize',syncNativeViewport);
+nativeInput.addEventListener('focus',syncNativeViewport);
+nativeInput.addEventListener('blur',syncNativeViewport);
 function loadProfile(id){
  const defaults=defaultProfile(id,isUtility(id));let saved=profiles.get(id);
  if(!saved)try{saved=JSON.parse(localStorage.getItem('pc98ish-controls:'+id))}catch{}
@@ -407,7 +410,7 @@ function drawDemo(){canvas.width=640;canvas.height=400;ctx.fillStyle='#0c1422';c
 function tick(){if(!playing)return;raf=requestAnimationFrame(tick);if(document.hidden)return;if(tilt&&sensorSeen&&performance.now()-sensorSeen>1000)releaseTilt();if(demo)drawDemo()}
 function stopWorker(){if(thumbSession?.best&&current?.id)saveLocalThumb(current.id,thumbSession.best);thumbSession=null;clearAudioQueue();clearTimeout(saveTimer);$('save-disk').disabled=true;clearTimeout(watchdog);worker?.terminate();worker=null;ready=false}
 function showPlayer(title,isDemo=false,id='demo'){
- fullscreenOnInteraction=false;selectedOrientation=null;playing=true;demo=isDemo;document.body.classList.add('playing');$('library').hidden=true;$('player').hidden=false;$('game-title').textContent=title;$('overlay').hidden=!isDemo;$('reset').disabled=isDemo;
+ document.title=title;fullscreenOnInteraction=false;selectedOrientation=null;playing=true;demo=isDemo;document.body.classList.add('playing');$('library').hidden=true;$('player').hidden=false;$('game-title').textContent=title;$('overlay').hidden=!isDemo;$('reset').disabled=isDemo;
  profileId=id;quickOriginalControls=null;showQuickControls(false);directRight=false;profile=loadProfile(id);saveProfile();resetScreenZoom();showSymbolBank(true);applyProfile();$('save-disk').hidden=true;clearAudioQueue();syncAudioState();if(profile.sound&&!isDemo)requestAudio();
  canvas.width=640;canvas.height=400;ctx.fillStyle='#000';ctx.fillRect(0,0,640,400);
  cancelAnimationFrame(raf);raf=requestAnimationFrame(tick);
@@ -439,14 +442,18 @@ document.addEventListener('keydown',shortcutFullscreen,true);
 function closePlayer(){
  fullscreenOnInteraction=false;selectedOrientation=null;syncOrientation();showQuickControls(false);nativeInput.blur();resetScreenZoom();showSettings(false);epoch++;download?.abort();download=null;launching=false;fileBusy=false;playing=false;cancelAnimationFrame(raf);stopWorker();releaseAll();setTiltState(false);syncAudioState();clearAudioQueue();audio?.suspend().catch(()=>{});
  if(document.fullscreenElement)document.exitFullscreen().catch(()=>{});try{screen.orientation?.unlock?.()}catch{}
- document.body.classList.remove('playing');$('player').hidden=true;$('library').hidden=false;current=null;demo=false;refresh().then(runAutoLibrary)
+ document.title='PC98ish';document.body.classList.remove('playing');$('player').hidden=true;$('library').hidden=false;current=null;demo=false;
+ // Leave the installed game's own URL before showing the shared catalog.
+ if(document.body.dataset.game){location.replace(new URL('./',document.baseURI).href);return}
+ const url=new URL(location.href);if(url.searchParams.has('game')){url.searchParams.delete('game');history.replaceState(null,'',url)}
+ refresh().then(runAutoLibrary)
 }
 function setFunctionKeys(enabled){releaseAll();$('function-keys').hidden=!enabled;$('function-toggle').setAttribute('aria-pressed',String(enabled));$('function-toggle').textContent='補助キー '+(enabled?'ON':'OFF')}
 $('function-toggle').onclick=()=>{setFunctionKeys($('function-keys').hidden);showSettings(false)};
 function startWorker(item){
  stopWorker();releaseAll();current=item;ready=false;$('save-disk').hidden=!items.has(item.id);status('起動中…',true);
  const pcat=item.engine==='pcat';thumbSession=thumbId(item.id)&&!getLocalThumb(item.id)?playThumbSession():null;$('sound-board').parentElement.hidden=pcat;
- const w=pcat?new Worker(new URL('./pcat-worker.js?v=0.1.49',import.meta.url)):new Worker(new URL('./player-worker.js?v=0.1.49',import.meta.url),{type:'module'});worker=w;
+ const w=pcat?new Worker(new URL('./pcat-worker.js?v=0.1.50',import.meta.url)):new Worker(new URL('./player-worker.js?v=0.1.50',import.meta.url),{type:'module'});worker=w;
  let lastMessage=performance.now();
  const check=()=>{if(worker!==w)return;if(performance.now()-lastMessage>12000&&!document.hidden){status('応答がありません。再起動または強制終了できます。',true)}watchdog=setTimeout(check,4000)};
  watchdog=setTimeout(check,4000);
@@ -578,7 +585,7 @@ function renderCatalog(){
   for(const row of rows){
    const card=document.createElement('article');card.className='card origin-'+row.origin;card.id=row.id;
    const local=getLocalThumb(row.id);
-   const standard=defaultThumbs.has(row.id)?'./thumbnails/'+row.id+'.png?v=0.1.49':'';
+   const standard=defaultThumbs.has(row.id)?'./thumbnails/'+row.id+'.png?v=0.1.50':'';
    const thumb=local||standard;
    if(thumb){const img=document.createElement('img');img.className='catalog-thumb';img.src=thumb;img.alt=row.title+'の起動画面';img.loading='lazy';img.onerror=()=>{if(img.getAttribute('src')===standard){defaultThumbs.delete(row.id);img.remove()}else if(standard)img.src=standard;else img.remove()};card.append(img);if(shortcutGames.has(row.id)){img.setAttribute('aria-label',row.title+'のショートカットメニュー');bindShortcutPress(img,(anchor,point)=>showShortcutMenu(row,anchor,point))}}
    const title=document.createElement('h3');title.textContent=row.title;card.append(title);if(shortcutGames.has(row.id)){title.setAttribute('aria-label',row.title+'のショートカットメニュー');bindShortcutPress(title,(anchor,point)=>showShortcutMenu(row,anchor,point))}
@@ -632,10 +639,10 @@ async function refresh(){
 }
 async function initAutoLibrary({autoStart=true}={}){
  await Promise.all([
-  (async()=>{try{const reply=await fetch('./auto-library.json?v=0.1.49',{cache:'no-store'});if(reply.ok)autoEntries=validateAutoManifest(await reply.json())}catch{}})(),
-  (async()=>{try{const reply=await fetch('./bundled/boot-status.json?v=0.1.49',{cache:'no-store'});if(reply.ok)bootResults=await reply.json()}catch{}})(),
-  (async()=>{try{const reply=await fetch('./thumbnails.json?v=0.1.49',{cache:'no-store'});if(reply.ok)defaultThumbs=validateThumbManifest(await reply.json())}catch{}})(),
-  (async()=>{try{const reply=await fetch('./shortcut-games.json?v=0.1.49',{cache:'no-store'});if(reply.ok){const ids=await reply.json();if(Array.isArray(ids))shortcutGames=new Set(ids.filter(shortcutId))}}catch{}})()
+  (async()=>{try{const reply=await fetch('./auto-library.json?v=0.1.50',{cache:'no-store'});if(reply.ok)autoEntries=validateAutoManifest(await reply.json())}catch{}})(),
+  (async()=>{try{const reply=await fetch('./bundled/boot-status.json?v=0.1.50',{cache:'no-store'});if(reply.ok)bootResults=await reply.json()}catch{}})(),
+  (async()=>{try{const reply=await fetch('./thumbnails.json?v=0.1.50',{cache:'no-store'});if(reply.ok)defaultThumbs=validateThumbManifest(await reply.json())}catch{}})(),
+  (async()=>{try{const reply=await fetch('./shortcut-games.json?v=0.1.50',{cache:'no-store'});if(reply.ok){const ids=await reply.json();if(Array.isArray(ids))shortcutGames=new Set(ids.filter(shortcutId))}}catch{}})()
  ]);
  renderCatalog();$('edit-library').disabled=false;if($('registration-dialog').open)renderRegistrationEditor();if(autoStart)runAutoLibrary();
 }
@@ -705,7 +712,7 @@ async function launch(item,entry=null){
  }finally{if(token===epoch){launching=false;download=null}}
 }
 // Browser installation is handled by the browser, not an extra library action.
-if('serviceWorker' in navigator)navigator.serviceWorker.register('./sw.js?v=0.1.49',{type:'module',updateViaCache:'none'}).catch(()=>{});
+if('serviceWorker' in navigator)navigator.serviceWorker.register('./sw.js?v=0.1.50',{type:'module',updateViaCache:'none'}).catch(()=>{});
 const startupURL=new URL(location.href);
 const startupGame=!startupURL.searchParams.has('shared')&&!startupURL.searchParams.has('shareError')?(shortcutId(document.body.dataset.game)?document.body.dataset.game:directGame(startupURL.href)):null;
 if(startupGame)$('catalog-groups').hidden=true;

@@ -1,4 +1,4 @@
-import {shortcutId,installMode} from './shortcut-core.js?v=0.1.49';
+import {shortcutId,installMode} from './shortcut-core.js?v=0.1.50';
 const id=document.body.dataset.game;
 const root=new URL('../../',location.href);
 const target=new URL('play.html',location.href);
@@ -23,7 +23,7 @@ if(shortcutId(id)){
   document.getElementById('shortcut-setup').hidden=false;
   document.getElementById('shortcut-play').href=target.href;
   document.getElementById('shortcut-back').href=root.href;
-  if('serviceWorker' in navigator)navigator.serviceWorker.register(new URL('sw.js?v=0.1.49',root),{type:'module',updateViaCache:'none'}).catch(()=>{});
+  if('serviceWorker' in navigator)navigator.serviceWorker.register(new URL('sw.js?v=0.1.50',root),{type:'module',updateViaCache:'none'}).catch(()=>{});
   install.addEventListener('click',async()=>{
    try{
     if(promptEvent){const e=promptEvent;promptEvent=null;await e.prompt();const choice=await e.userChoice;if(choice?.outcome==='accepted')message.textContent='追加しました。ホーム画面から起動できます。';else message.textContent='追加をキャンセルしました。';}

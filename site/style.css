@@ -263,3 +263,14 @@ body.playing.layout-rotated #player{
 #haptic:checked{background:#217c55;border-color:#7bc4a4}
 #haptic:checked::before{transform:translateX(19px)}
 #haptic:focus-visible{outline:2px solid #9bd3fa;outline-offset:3px}
+
+
+/* The phone IME supplies digits. Keep every remaining supplemental key visible. */
+.native-controls{flex:0 1 auto;max-height:calc(var(--native-height,100dvh) - 105px)}
+.native-bottom-row button{min-height:24px;height:24px;font-size:12px;padding:1px;line-height:1}
+.player.native-input-active .native-controls{gap:2px;padding:3px;max-height:calc(var(--native-height,100dvh) - 88px)}
+.player.native-input-active .native-special,.player.native-input-active .native-bank,.player.native-input-active .native-key-row{gap:2px}
+.player.native-input-active .native-form input,.player.native-input-active .native-form button{min-height:32px;padding-top:3px;padding-bottom:3px}
+.player.native-input-active .native-key-row button{min-height:24px;height:clamp(24px,calc(var(--native-height,100dvh) * .065),31px);padding:1px 0;line-height:1}
+.player.native-input-active .native-symbol-row button{font-size:clamp(13px,calc(3.8 * var(--layout-vw,1vw)),17px)}
+.player.native-input-active .native-bottom-row button{min-height:22px;height:22px;font-size:12px}

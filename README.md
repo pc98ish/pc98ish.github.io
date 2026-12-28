@@ -2,6 +2,10 @@
 
 Smartphone-friendly PC-98 freeware player. Independent project; not affiliated with NEC or Bio_100%.
 
+## Preview 0.1.50
+
+- Update browser page title to the current software; return from a dedicated installed game URL to the main catalog. Simplify the native keyboard supplement by removing the redundant digits row, reducing the SPACE row, and compacting controls while the phone IME is active.
+
 ## Preview 0.1.49
 
 - 標準搭載ソフトのサムネイル（またはタイトル）を長押し・右クリックすると、ゲーム専用のホーム画面追加メニューを開きます。個別のPWAとして追加すると一覧を経由せず起動し、対応ブラウザではアドレスバーなしの独立ウィンドウで表示します。ゲームのアイコンは既存のサムネイルから黒い外周余白を取り除き、正方形いっぱいに拡大します。各ゲームの専用URL範囲にプレイヤーを置き、インストールの確認画面を呼べる場合はページ内ボタンから直接表示します。単なるブラウザショートカットでは最初のゲーム操作で全画面表示を試みます。画面方向ボタンは選択した表示方向を保ち、端末の回転ロックが利用できない場合もプレイヤー内の90度回転で切り替えます。タッチやマウス入力も同じ向きに変換します。iOS/iPadOSはSafariの共有メニュー、macOSはSafariのDockへの追加も利用できます。手動登録のみのソフトは対象外です。
