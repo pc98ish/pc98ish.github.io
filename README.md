@@ -2,7 +2,7 @@
 
 Smartphone-friendly PC-98 freeware player. Independent project; not affiliated with NEC or Bio_100%.
 
-## Preview 0.1.48
+## Preview 0.1.49
 
 - 標準搭載ソフトのサムネイル（またはタイトル）を長押し・右クリックすると、ゲーム専用のホーム画面追加メニューを開きます。個別のPWAとして追加すると一覧を経由せず起動し、対応ブラウザではアドレスバーなしの独立ウィンドウで表示します。ゲームのアイコンは既存のサムネイルから黒い外周余白を取り除き、正方形いっぱいに拡大します。各ゲームの専用URL範囲にプレイヤーを置き、インストールの確認画面を呼べる場合はページ内ボタンから直接表示します。単なるブラウザショートカットでは最初のゲーム操作で全画面表示を試みます。画面方向ボタンは選択した表示方向を保ち、端末の回転ロックが利用できない場合もプレイヤー内の90度回転で切り替えます。タッチやマウス入力も同じ向きに変換します。iOS/iPadOSはSafariの共有メニュー、macOSはSafariのDockへの追加も利用できます。手動登録のみのソフトは対象外です。
 
@@ -46,7 +46,7 @@ Smartphone-friendly PC-98 freeware player. Independent project; not affiliated w
 
 - Migrate legacy default-muted settings once, preserving deliberate mute choices after migration. Settings have a fixed, always-accessible close button and an independently scrolling body.
 
-- Game audio defaults ON, with Web Audio initialized from the launch gesture and retry on the next touch if the browser blocks autoplay. Quick audio control, volume, 26K/86 FM sound-board selection (restart required), an optional short key vibration, and a host audio test. Original boot-sector games include short non-musical speaker effects.
+- Game audio defaults ON, with Web Audio initialized from the launch gesture and retry on the next touch if the browser blocks autoplay. Quick audio control, volume, 26K/86 FM sound-board selection (restart required), a clearly labelled per-game vibration ON/OFF switch, and a host audio test. Original boot-sector games include short non-musical speaker effects.
 - Per-software control profiles: choose portrait/landscape independently of gamepad, QWERTY, mouse/touchpad or screen-only mode. Local preferences persist by program ID; optional screen mouse support, click-on-tap and sensitivity. A short mouse press is held for at least three guest frames; the guest may require its own mouse driver.
 - Text-entry mode for BASIC, FreeDOS, ELKS and known utilities: portrait-first with the native smartphone keyboard (ASCII/JIS mapping, BASIC symbols, Ctrl, function and navigation keys). The explicit portrait/landscape button changes orientation independently from the input layout and requests orientation lock while fullscreen; unsupported browsers remain usable in their current orientation without sensor-triggered mode changes. Games retain their landscape controls.
 - Games first: Bio_100% and related titles precede DOS utilities and OS tools. Seven known utility IDs include FD, FILMTN, VX, FTRAN, LHMTN, WD and AISOKU. Utility titles appear once a local or reviewed package is available. Optional F1–F10 and editing keys do not change the primary game controls.

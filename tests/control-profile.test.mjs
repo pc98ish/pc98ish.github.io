@@ -71,3 +71,12 @@ test('clockwise fallback maps screen touches and relative mouse movement to logi
  const a=layoutPoint(150,60,true),b=layoutPoint(140,80,true);
  assert.deepEqual({dx:b.x-a.x,dy:b.y-a.y},{dx:20,dy:10});
 });
+
+test('vibration preference is independent, persists across game launches, and defaults to ON',()=>{
+ const d=defaultProfile('ching');
+ assert.equal(d.haptic,true);
+ const stored=JSON.parse(JSON.stringify({...d,haptic:false}));
+ assert.equal(normalizeProfile(stored,d).haptic,false);
+ assert.equal(normalizeProfile({...stored,haptic:'false'},d).haptic,true);
+ assert.equal(defaultProfile('poy').haptic,true);
+});

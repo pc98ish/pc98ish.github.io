@@ -253,3 +253,13 @@ body.playing.layout-rotated #player{
  position:fixed;inset:auto;left:50%;top:50%;width:100dvh;height:100vw;
  transform:translate(-50%,-50%) rotate(90deg);transform-origin:center;
 }
+
+/* A clearly labelled per-game vibration switch, also visible in mouse mode. */
+.settings-body>label.haptic-setting{justify-content:space-between}
+.haptic-control{display:flex;align-items:center;gap:10px}
+#haptic-state{min-width:32px;text-align:right;color:#b8c8dc;font-weight:700}
+#haptic{appearance:none;-webkit-appearance:none;width:48px;height:28px;flex:none;border:1px solid #75869b;border-radius:16px;background:#35465d;position:relative;margin:0;cursor:pointer;touch-action:manipulation}
+#haptic::before{content:"";position:absolute;left:3px;top:3px;width:20px;height:20px;border-radius:50%;background:#e9eff5}
+#haptic:checked{background:#217c55;border-color:#7bc4a4}
+#haptic:checked::before{transform:translateX(19px)}
+#haptic:focus-visible{outline:2px solid #9bd3fa;outline-offset:3px}
