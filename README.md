@@ -2,6 +2,10 @@
 
 Smartphone-friendly PC-98 freeware player. Independent project; not affiliated with NEC or Bio_100%.
 
+## Preview 0.1.60
+
+- OMF arcade-style controls: draggable eight-way ball-top lever, centered dead zone, release on focus loss/rotation, and two large round labeled attack buttons. Other games and the emergency keyboard retain their original layout.
+
 ## Preview 0.1.59
 
 - One Must Fall: 2097: dedicated eight-direction keypad, labeled punch (Enter), kick (right Shift), menu, confirm and pause (P). Detect legacy local registrations without changing catalog or saved guest settings. The standard game controls and emergency keyboard are unchanged. User confirmed music and startup in all OMF sound modes except Pro Audio Spectrum on 0.1.58.

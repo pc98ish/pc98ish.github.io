@@ -92,3 +92,15 @@ export const omfKeys={
  KeyX:['ShiftRight','R SHIFT','キック'],
  Space:['KeyP','P','一時停止']
 };
+
+// Eight digital joystick positions, from right clockwise. Return to neutral
+// before changing keys; the lower release threshold avoids center chatter.
+export function arcadeStick(dx,dy,radius,previous=null){
+ if(!Number.isFinite(dx)||!Number.isFinite(dy)||!(radius>0))return {key:null,x:0,y:0};
+ const distance=Math.hypot(dx,dy),threshold=radius*(previous?.startsWith('Numpad') ? .14 : .23);
+ if(distance<threshold)return {key:null,x:0,y:0};
+ const keys=['Numpad6','Numpad3','Numpad2','Numpad1','Numpad4','Numpad7','Numpad8','Numpad9'];
+ const sector=(Math.round(Math.atan2(dy,dx)/(Math.PI/4))+8)%8;
+ const travel=Math.min(distance,radius*.47)/distance;
+ return {key:keys[sector],x:dx*travel,y:dy*travel};
+}

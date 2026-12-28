@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {pcatArchive,pcatCommand,pcatPaths,pcatConfig,pcatSoundConfig,isOmfGame,omfKeys,pcatKey,pcatChar} from '../site/pcat-support.js';
+import {pcatArchive,pcatCommand,pcatPaths,pcatConfig,pcatSoundConfig,isOmfGame,omfKeys,arcadeStick,pcatKey,pcatChar} from '../site/pcat-support.js';
 test('PC/AT archive recognition and safe startup',()=>{
  assert.ok(pcatArchive('FINAT100 (1).LZH'));
  assert.ok(!pcatArchive('FINAL100.LZH'));
@@ -41,4 +41,15 @@ test('OMF controls recognize existing PC/AT imports and use native guest keys',(
  assert.equal(omfKeys.Space[0],'KeyP');
  assert.deepEqual(['ArrowUp','ArrowLeft','ArrowDown','ArrowRight'].map(k=>omfKeys[k][0]),['Numpad8','Numpad4','Numpad2','Numpad6']);
  for(const [code] of Object.values(omfKeys))assert.notEqual(pcatKey(code),null);
+});
+
+test('arcade lever chooses 8 directions, dead zone and restrained knob travel',()=>{
+ const vectors=[[1,0],[1,1],[0,1],[-1,1],[-1,0],[-1,-1],[0,-1],[1,-1]];
+ assert.deepEqual(vectors.map(([x,y])=>arcadeStick(x*70,y*70,100).key),['Numpad6','Numpad3','Numpad2','Numpad1','Numpad4','Numpad7','Numpad8','Numpad9']);
+ assert.deepEqual(arcadeStick(4,0,100),{key:null,x:0,y:0});
+ assert.equal(arcadeStick(20,0,100).key,null);
+ assert.equal(arcadeStick(20,0,100,'Numpad6').key,'Numpad6');
+ assert.equal(arcadeStick(10,0,100,'Numpad6').key,null);
+ assert.equal(arcadeStick(0,0,0).key,null);
+ assert.ok(Math.abs(Math.hypot(arcadeStick(1000,1000,100).x,arcadeStick(1000,1000,100).y)-47)<1e-8);
 });

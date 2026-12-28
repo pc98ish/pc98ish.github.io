@@ -314,3 +314,17 @@ body.playing.layout-rotated #player{
 .player.omf-controls .fire button small{font-size:clamp(12px,calc(4 * var(--layout-vh,1dvh)),18px);font-weight:750}
 .player.omf-controls .right-controls .fire,.player.omf-controls .right-controls .space{transform:none}
 :where(body.layout-portrait) .player.omf-controls .dpad{grid-template-rows:repeat(3,clamp(40px,calc(12 * var(--layout-vw,1vw)),60px))}
+
+/* OMF arcade deck: fixed-center 8-way lever and round arcade action buttons. */
+.player.omf-controls .dpad{grid-template-columns:minmax(0,1fr);grid-template-rows:auto;justify-items:center}
+.player.omf-controls .omf-stick{width:100%;max-width:170px;aspect-ratio:1;position:relative;touch-action:none;user-select:none;border-radius:50%;border:2px solid #586577;background:radial-gradient(circle at center,#15202b 0 25%,#2d3c49 26% 48%,#101820 49% 67%,#354453 68% 100%);box-shadow:inset 0 2px 4px #ffffff20,0 3px 6px #0007;overflow:hidden;color:#b9c9d9}
+.player.omf-controls .stick-mark{position:absolute;transform:translate(-50%,-50%);font-size:clamp(10px,calc(3.6 * var(--layout-vh,1dvh)),17px);line-height:1;pointer-events:none}
+.player.omf-controls .stick-n{left:50%;top:10%}.player.omf-controls .stick-ne{left:78%;top:22%}.player.omf-controls .stick-e{left:90%;top:50%}.player.omf-controls .stick-se{left:78%;top:78%}.player.omf-controls .stick-s{left:50%;top:90%}.player.omf-controls .stick-sw{left:22%;top:78%}.player.omf-controls .stick-w{left:10%;top:50%}.player.omf-controls .stick-nw{left:22%;top:22%}
+.player.omf-controls .stick-ball{position:absolute;width:43%;aspect-ratio:1;left:50%;top:50%;border-radius:50%;transform:translate(calc(-50% + var(--stick-x,0px)),calc(-50% + var(--stick-y,0px)));background:radial-gradient(circle at 34% 29%,#ff7e74 0%,#d83b39 37%,#a3242c 72%,#691a23 100%);border:1px solid #dd6963;box-shadow:0 6px 0 -2px #0a1118,0 7px 12px #000b;pointer-events:none}
+.player.omf-controls .omf-stick:not(.engaged) .stick-ball{transition:transform 55ms ease-out}
+.player.omf-controls .right-controls .fire{grid-template-rows:auto;align-items:center;gap:5px;padding:5px 1px 10px}
+.player.omf-controls .right-controls .fire button{aspect-ratio:1/1;height:auto;width:100%;border-radius:50%;font-weight:800;border:3px solid #53687a;box-shadow:0 4px 0 #112131,inset 0 3px 4px #ffffff36,inset 0 -6px 9px #0003;text-shadow:0 1px 2px #0006}
+.player.omf-controls .right-controls .fire .z{background:radial-gradient(circle at 35% 25%,#398add,#225f9f 72%);border-color:#6e97bc;transform:translateY(6%)}
+.player.omf-controls .right-controls .fire .x{background:radial-gradient(circle at 35% 25%,#df7c44,#a74c2d 72%);border-color:#b88a70;transform:translateY(-6%)}
+.player.omf-controls .right-controls .fire button.active{box-shadow:inset 0 3px 9px #0007,0 1px 0 #112131;filter:brightness(1.18)}
+:where(body.layout-portrait) .player.omf-controls .dpad{grid-template-rows:auto}
