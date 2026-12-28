@@ -49,3 +49,23 @@ export function orientationLayout(actual,selected,width,height){
  const layout=selected||actual,rotated=layout!==actual;
  return {layout,rotated,width:rotated?height:width,height:rotated?width:height};
 }
+
+// Fit the actual visible viewport, not a browser's potentially stale 100dvh
+// after entering fullscreen or rotating the device.
+export function playerViewport({innerWidth,innerHeight,clientWidth,clientHeight,visualWidth,visualHeight,offsetLeft=0,offsetTop=0,scale=1,fullscreen=false,screenWidth,screenHeight}){
+ const positive=n=>Number.isFinite(n)&&n>0;
+ const min=(...values)=>Math.max(1,Math.floor(Math.min(...values.filter(positive),Number.MAX_SAFE_INTEGER)));
+ let width=min(innerWidth,clientWidth),height=min(innerHeight,clientHeight);
+ let left=0,top=0;
+ // Do not resize the emulator in response to browser-level pinch zoom.
+ if(positive(visualWidth)&&positive(visualHeight)&&Math.abs(scale-1)<.02){
+  left=Math.max(0,offsetLeft||0);top=Math.max(0,offsetTop||0);
+  width=min(width,visualWidth,Math.max(1,width-left));height=min(height,visualHeight,Math.max(1,height-top));
+ }
+ // During an Android fullscreen transition, layout and visual viewports can
+ // both temporarily report more pixels than the physical display.
+ if(fullscreen&&positive(screenWidth)&&positive(screenHeight)&&(screenWidth>=screenHeight)===(width>=height)){
+  width=min(width,Math.max(1,screenWidth-left));height=min(height,Math.max(1,screenHeight-top));
+ }
+ return {left,top,width,height};
+}

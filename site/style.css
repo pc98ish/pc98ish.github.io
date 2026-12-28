@@ -279,3 +279,18 @@ body.playing.layout-rotated #player{
 .folder-setting p{font-size:12px;line-height:1.45;margin:0;overflow-wrap:anywhere;color:#c8d8e5}
 .folder-setting strong{font-size:13px}
 .folder-setting .settings-actions{justify-content:flex-start}
+
+/* Shared visible-pixel bounds for browser tabs, installed PWAs, fullscreen
+   and the virtual rotation fallback. All grid rows fit inside this box. */
+body.playing #player{
+ inset:auto;left:var(--visible-left,0px);top:var(--visible-top,0px);
+ width:var(--logical-width,100%);height:var(--logical-height,100dvh);
+ max-width:none;max-height:none;
+}
+body.playing.layout-rotated #player{
+ left:calc(var(--visible-left,0px) + var(--visible-width,100vw)/2);
+ top:calc(var(--visible-top,0px) + var(--visible-height,100dvh)/2);
+ width:var(--logical-width,100dvh);height:var(--logical-height,100vw);
+}
+.player.mouse-mode .mouse-buttons{min-height:0}
+.player.mouse-mode .mouse-buttons button{min-height:0;min-width:0}

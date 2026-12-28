@@ -34,8 +34,8 @@ test('generated icons are square and correctly sized; markup escapes titles',()=
  for(const n of [192,512])for(const mask of [false,true]){
   const png=squareIcon(rgba,n,mask);assert.equal(png.readUInt32BE(16),n);assert.equal(png.readUInt32BE(20),n);
  }
- const html=launcherHTML('ching','<青海> & "test"','icon-192.png','0.1.51');
- assert.match(html,/&lt;青海&gt; &amp; &quot;test&quot;/);assert.match(html,/apple-touch-icon/);assert.match(html,/shortcut-page\.js\?v=0\.1\.51/);
+ const html=launcherHTML('ching','<青海> & "test"','icon-192.png','0.1.52');
+ assert.match(html,/&lt;青海&gt; &amp; &quot;test&quot;/);assert.match(html,/apple-touch-icon/);assert.match(html,/shortcut-page\.js\?v=0\.1\.52/);
 });
 test('full-bleed icon removes dark outer borders and fills every pixel',()=>{
  const rgba=new Uint8Array(160*100*4);
@@ -72,7 +72,7 @@ test('build emits per-title manifest, icon assets, entry page and offline regist
   await put('auto-library.json',{entries:[{id:'ching',title:'青海'}]});
   await put('bundled/boot-status.json',{freedos:true});
   await put('manifest.webmanifest',{icons:[{src:'favicon.png',sizes:'192x192',purpose:'any',type:'image/png'},{src:'favicon512.png',sizes:'512x512',purpose:'any',type:'image/png'}]});
-  await put('offline-assets.json',['index.html']);await writeFile(join(root,'index.html'),'<head><title>PC98ish</title><link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="favicon.png"><link rel="apple-touch-icon" href="favicon.png"></head><body>Preview 0.1.51</body>');
+  await put('offline-assets.json',['index.html']);await writeFile(join(root,'index.html'),'<head><title>PC98ish</title><link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="favicon.png"><link rel="apple-touch-icon" href="favicon.png"></head><body>Preview 0.1.52</body>');
   const rgba=new Uint8Array(160*100*4).fill(255);await writeFile(join(root,'thumbnails/ching.png'),pngThumbnail(rgba));
   await generateShortcuts(root);
   const get=async p=>JSON.parse(await readFile(join(root,p),'utf8'));
@@ -83,7 +83,7 @@ test('build emits per-title manifest, icon assets, entry page and offline regist
   assert.ok((await get('offline-assets.json')).includes('launch/ching/play.html'));
   const player=await readFile(join(root,'launch/ching/play.html'),'utf8');
   assert.match(player,/<base href="..\/..\/">/);assert.match(player,/data-game="ching"/);
-  assert.match(player,/href="launch\/ching\/manifest.webmanifest\?v=0.1.51"/);
+  assert.match(player,/href="launch\/ching\/manifest.webmanifest\?v=0.1.52"/);
   assert.match(player,/<title>青海<\/title>/);
   assert.match(player,/href="launch\/ching\/icon-fill-192.png"/);
   assert.deepEqual(await get('shortcut-games.json'),['ching','freedos']);

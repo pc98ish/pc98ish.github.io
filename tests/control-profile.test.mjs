@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {defaultProfile,normalizeProfile,mouseDelta,MouseButtons,displayOrientation,oppositeOrientation,layoutPoint,layoutRect,orientationLayout} from '../site/control-profile.js';
+import {defaultProfile,normalizeProfile,mouseDelta,MouseButtons,displayOrientation,oppositeOrientation,layoutPoint,layoutRect,orientationLayout,playerViewport} from '../site/control-profile.js';
 test('default profiles distinguish known utilities and games',()=>{
  assert.deepEqual([defaultProfile('basic').orientation,defaultProfile('basic').controls],['portrait','keyboard']);
  assert.equal(defaultProfile('fd',true).controls,'keyboard');
@@ -79,4 +79,15 @@ test('vibration preference is independent, persists across game launches, and de
  assert.equal(normalizeProfile(stored,d).haptic,false);
  assert.equal(normalizeProfile({...stored,haptic:'false'},d).haptic,true);
  assert.equal(defaultProfile('poy').haptic,true);
+});
+
+test('visible viewport clamps browser fullscreen oversize and fits rotated layouts',()=>{
+ const base={innerWidth:960,innerHeight:450,clientWidth:960,clientHeight:450};
+ assert.deepEqual(playerViewport({...base,visualWidth:960,visualHeight:412}),{left:0,top:0,width:960,height:412});
+ assert.deepEqual(playerViewport({...base,visualWidth:960,visualHeight:450,fullscreen:true,screenWidth:960,screenHeight:412}),{left:0,top:0,width:960,height:412});
+ assert.equal(playerViewport({...base,fullscreen:true,screenWidth:412,screenHeight:960}).height,450);
+ assert.equal(playerViewport({...base,visualWidth:480,visualHeight:225,scale:2}).height,450);
+ const box=playerViewport({innerWidth:412,innerHeight:900,clientWidth:412,clientHeight:900,visualWidth:412,visualHeight:840,offsetTop:5});
+ assert.deepEqual(box,{left:0,top:5,width:412,height:840});
+ assert.deepEqual(orientationLayout('portrait','landscape',box.width,box.height),{layout:'landscape',rotated:true,width:840,height:412});
 });

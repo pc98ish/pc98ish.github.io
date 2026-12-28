@@ -1,7 +1,7 @@
-import {validateAutoManifest,fetchAutoFile} from './auto-library.js?v=0.1.51';
-import {parseFile} from './import-file.js?v=0.1.51';
+import {validateAutoManifest,fetchAutoFile} from './auto-library.js?v=0.1.52';
+import {parseFile} from './import-file.js?v=0.1.52';
 import {makeFat12} from './fat.js';
-import {drawings,sameBytes,exportDrawings,importNewDrawings,folderSetting} from './folder-sync.js?v=0.1.51';
+import {drawings,sameBytes,exportDrawings,importNewDrawings,folderSetting} from './folder-sync.js?v=0.1.52';
 import {lateral,direction} from './input.js';
 import {bundled} from './bundled.js';
 import {TWO_HD} from './disk-import.js';
@@ -10,17 +10,17 @@ const standalone=matchMedia('(display-mode: standalone)').matches||matchMedia('(
 const directLaunch=!!(document.body.dataset.game||new URL(location.href).searchParams.get('game'));
 let fullscreenOnInteraction=false,fullscreenPending=false,selectedOrientation=null,virtualRotation=false;
 const status=(s,play=false)=>$(play?'play-status':'global-status').textContent=s;
-import {pcatArchive,PCAT_ID} from './pcat-support.js?v=0.1.51';
-import {names,recognize,isUtility} from './game-catalog.js?v=0.1.51';
-import {takeSharedFiles,validateFiles} from './share-inbox.js?v=0.1.51';
-import {nativeText} from './text-keyboard.js?v=0.1.51';
-import {defaultProfile,normalizeProfile,mouseDelta,displayOrientation,oppositeOrientation,layoutPoint,layoutRect,orientationLayout} from './control-profile.js?v=0.1.51';
-import {playableCatalog,removeManualRegistration} from './catalog-view.js?v=0.1.51';
-import {shortcutId,installLink,directGame} from './shortcut-core.js?v=0.1.51';
-import {bindShortcutPress} from './shortcut-press.js?v=0.1.51';
-import {initialZoom,constrainZoom,gestureZoom,guestPoint,directButton} from './screen-zoom.js?v=0.1.51';
-import {guestCell} from './cursor-tap.js?v=0.1.51';
-import {THUMB_WIDTH,THUMB_HEIGHT,thumbId,validateThumbManifest,playThumbSession,beginPlayThumb,notePlayThumb,samplePlayThumb} from './thumbnail.js?v=0.1.51';
+import {pcatArchive,PCAT_ID} from './pcat-support.js?v=0.1.52';
+import {names,recognize,isUtility} from './game-catalog.js?v=0.1.52';
+import {takeSharedFiles,validateFiles} from './share-inbox.js?v=0.1.52';
+import {nativeText} from './text-keyboard.js?v=0.1.52';
+import {defaultProfile,normalizeProfile,mouseDelta,displayOrientation,oppositeOrientation,layoutPoint,layoutRect,orientationLayout,playerViewport} from './control-profile.js?v=0.1.52';
+import {playableCatalog,removeManualRegistration} from './catalog-view.js?v=0.1.52';
+import {shortcutId,installLink,directGame} from './shortcut-core.js?v=0.1.52';
+import {bindShortcutPress} from './shortcut-press.js?v=0.1.52';
+import {initialZoom,constrainZoom,gestureZoom,guestPoint,directButton} from './screen-zoom.js?v=0.1.52';
+import {guestCell} from './cursor-tap.js?v=0.1.52';
+import {THUMB_WIDTH,THUMB_HEIGHT,thumbId,validateThumbManifest,playThumbSession,beginPlayThumb,notePlayThumb,samplePlayThumb} from './thumbnail.js?v=0.1.52';
 const canvas=$('screen'),ctx=canvas.getContext('2d',{alpha:false});
 const localThumbs=new Map();let defaultThumbs=new Set();
 const thumbKey=id=>'pc98ish-play-thumb-v2:'+id;
@@ -163,17 +163,25 @@ for(const b of $('quick-control-menu').querySelectorAll('[data-quick-controls]')
 document.addEventListener('pointerdown',e=>{if(!$('quick-control-menu').hidden&&!e.target.closest('#quick-controls,#quick-control-menu'))showQuickControls(false)},{capture:true});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('quick-control-menu').hidden){e.preventDefault();e.stopImmediatePropagation();showQuickControls(false);$('quick-controls').focus({preventScroll:true})}},{capture:true});
 new ResizeObserver(()=>{renderZoom();startZoomGesture()}).observe(zoomWrap);
-function syncNativeViewport(){
- const player=$('player'),view=window.visualViewport;
- player.classList.toggle('native-input-active',playing&&textMode&&document.activeElement===nativeInput);
- if(view&&textMode&&playing&&!virtualRotation){player.style.setProperty('--native-height',view.height+'px');player.style.setProperty('--native-top',view.offsetTop+'px')}
- else {player.style.removeProperty('--native-height');player.style.removeProperty('--native-top')}
+function measuredViewport(){
+ const v=window.visualViewport,r=document.documentElement;
+ return playerViewport({innerWidth,innerHeight,clientWidth:r.clientWidth,clientHeight:r.clientHeight,visualWidth:v?.width,visualHeight:v?.height,offsetLeft:v?.offsetLeft,offsetTop:v?.offsetTop,scale:v?.scale??1,fullscreen:!!document.fullscreenElement||standalone,screenWidth:screen.width,screenHeight:screen.height});
 }
-window.visualViewport?.addEventListener('resize',syncNativeViewport);
-window.visualViewport?.addEventListener('scroll',syncNativeViewport);
-window.addEventListener('resize',syncNativeViewport);
-nativeInput.addEventListener('focus',syncNativeViewport);
-nativeInput.addEventListener('blur',syncNativeViewport);
+function syncNativeViewport(){
+ $('player').classList.toggle('native-input-active',playing&&textMode&&document.activeElement===nativeInput);
+}
+function syncViewport(){
+ syncNativeViewport();if(playing)syncOrientation();
+}
+let viewportTimers=[];
+function settleViewport(){
+ syncViewport();for(const t of viewportTimers)clearTimeout(t);
+ viewportTimers=[80,250,600,1100].map(ms=>setTimeout(syncViewport,ms));
+}
+window.visualViewport?.addEventListener('resize',syncViewport);
+window.visualViewport?.addEventListener('scroll',syncViewport);
+nativeInput.addEventListener('focus',settleViewport);
+nativeInput.addEventListener('blur',settleViewport);
 function loadProfile(id){
  const defaults=defaultProfile(id,isUtility(id));let saved=profiles.get(id);
  if(!saved)try{saved=JSON.parse(localStorage.getItem('pc98ish-controls:'+id))}catch{}
@@ -185,7 +193,12 @@ function saveProfile(){
 function actualOrientation(){return displayOrientation(textMode&&nativeInput===document.activeElement?screen.orientation?.type:null,matchMedia('(orientation: portrait)').matches)}
 function displayedOrientation(){return selectedOrientation||actualOrientation()}
 function syncOrientation(){
- const {layout,rotated,width,height}=orientationLayout(actualOrientation(),selectedOrientation,innerWidth,innerHeight);
+ const box=measuredViewport();
+ const {layout,rotated,width,height}=orientationLayout(actualOrientation(),selectedOrientation,box.width,box.height);
+ const p=$('player');
+ if(playing){
+  for(const [name,value] of Object.entries({'--visible-width':box.width,'--visible-height':box.height,'--visible-left':box.left,'--visible-top':box.top,'--logical-width':width,'--logical-height':height,'--layout-vw':width/100,'--layout-vh':height/100,'--native-height':height}))p.style.setProperty(name,value+'px');
+ }
  const changed=virtualRotation!==rotated;
  virtualRotation=rotated;
  const body=document.body;
@@ -205,9 +218,9 @@ async function lockSelectedOrientation(direction=profile.orientation){
  }
  syncOrientation();
 }
-screen.orientation?.addEventListener('change',syncOrientation);
-matchMedia('(orientation: portrait)').addEventListener('change',syncOrientation);
-window.addEventListener('resize',syncOrientation);
+screen.orientation?.addEventListener('change',settleViewport);
+matchMedia('(orientation: portrait)').addEventListener('change',settleViewport);
+window.addEventListener('resize',syncViewport);
 function syncSettings(){
  syncOrientation();$('controls-select').value=profile.controls;
  $('screen-mouse').checked=profile.screenMouse||profile.controls==='mouse';$('screen-mouse').disabled=profile.controls==='mouse';
@@ -493,7 +506,7 @@ function showPlayer(title,isDemo=false,id='demo'){
  document.title=title;fullscreenOnInteraction=false;selectedOrientation=null;playing=true;demo=isDemo;document.body.classList.add('playing');$('library').hidden=true;$('player').hidden=false;$('game-title').textContent=title;$('overlay').hidden=!isDemo;$('reset').disabled=isDemo;
  profileId=id;folderControls();quickOriginalControls=null;showQuickControls(false);directRight=false;profile=loadProfile(id);saveProfile();resetScreenZoom();showSymbolBank(true);applyProfile();$('save-disk').hidden=true;clearAudioQueue();syncAudioState();if(profile.sound&&!isDemo)requestAudio();
  canvas.width=640;canvas.height=400;ctx.fillStyle='#000';ctx.fillRect(0,0,640,400);
- cancelAnimationFrame(raf);raf=requestAnimationFrame(tick);
+ settleViewport();cancelAnimationFrame(raf);raf=requestAnimationFrame(tick);
 }
 async function enterFullscreen(direction=profile.orientation,force=false){
  // A home-screen browser shortcut is not a user activation in the new page.
@@ -507,7 +520,7 @@ async function enterFullscreen(direction=profile.orientation,force=false){
  try{
   if(!document.fullscreenElement&&document.documentElement.requestFullscreen)await document.documentElement.requestFullscreen();
   if(document.fullscreenElement)fullscreenOnInteraction=false;
-  await lockSelectedOrientation(selectedOrientation||direction);
+  await lockSelectedOrientation(selectedOrientation||direction);settleViewport();
  }catch{if(directLaunch&&!navigator.userActivation)fullscreenOnInteraction=!!document.documentElement.requestFullscreen;syncOrientation()}finally{fullscreenPending=false}
 }
 function shortcutFullscreen(e){
@@ -533,7 +546,7 @@ $('function-toggle').onclick=()=>{setFunctionKeys($('function-keys').hidden);sho
 function startWorker(item){
  stopWorker();releaseAll();current=item;ready=false;$('save-disk').hidden=!items.has(item.id);status('起動中…',true);
  const pcat=item.engine==='pcat';thumbSession=thumbId(item.id)&&!getLocalThumb(item.id)?playThumbSession():null;$('sound-board').parentElement.hidden=pcat;
- const w=pcat?new Worker(new URL('./pcat-worker.js?v=0.1.51',import.meta.url)):new Worker(new URL('./player-worker.js?v=0.1.51',import.meta.url),{type:'module'});worker=w;
+ const w=pcat?new Worker(new URL('./pcat-worker.js?v=0.1.52',import.meta.url)):new Worker(new URL('./player-worker.js?v=0.1.52',import.meta.url),{type:'module'});worker=w;
  let lastMessage=performance.now();
  const check=()=>{if(worker!==w)return;if(performance.now()-lastMessage>12000&&!document.hidden){status('応答がありません。再起動または強制終了できます。',true)}watchdog=setTimeout(check,4000)};
  watchdog=setTimeout(check,4000);
@@ -585,7 +598,7 @@ $('force').onclick=closePlayer;
 $('demo').onclick=()=>{stopWorker();releaseAll();demoX=320;demoY=200;showPlayer('操作確認',true);enterFullscreen();status('方向キーで四角を動かす操作確認',true)};
 $('reset').onclick=()=>{if(current){showPlayer(current.title,false,current.id);startWorker(current)}};
 $('full').onclick=()=>{fullscreenOnInteraction=false;if(document.fullscreenElement)document.exitFullscreen().catch(()=>{});else enterFullscreen(displayedOrientation(),true)};
-document.addEventListener('fullscreenchange',()=>{$('full').textContent=document.fullscreenElement?'全画面解除':'全画面';syncOrientation()});
+document.addEventListener('fullscreenchange',()=>{$('full').textContent=document.fullscreenElement?'全画面解除':'全画面';settleViewport()});
 function toggleOptions(){$('text-reset').disabled=$('reset').disabled;showSettings($('options').hidden)}
 $('options-toggle').onclick=toggleOptions;$('text-options-toggle').onclick=toggleOptions;$('options-close').onclick=()=>showSettings(false);
 function chooseOrientation(direction){
@@ -682,7 +695,7 @@ function renderCatalog(){
   for(const row of rows){
    const card=document.createElement('article');card.className='card origin-'+row.origin;card.id=row.id;
    const local=getLocalThumb(row.id);
-   const standard=defaultThumbs.has(row.id)?'./thumbnails/'+row.id+'.png?v=0.1.51':'';
+   const standard=defaultThumbs.has(row.id)?'./thumbnails/'+row.id+'.png?v=0.1.52':'';
    const thumb=local||standard;
    if(thumb){const img=document.createElement('img');img.className='catalog-thumb';img.src=thumb;img.alt=row.title+'の起動画面';img.loading='lazy';img.onerror=()=>{if(img.getAttribute('src')===standard){defaultThumbs.delete(row.id);img.remove()}else if(standard)img.src=standard;else img.remove()};card.append(img);if(shortcutGames.has(row.id)){img.setAttribute('aria-label',row.title+'のショートカットメニュー');bindShortcutPress(img,(anchor,point)=>showShortcutMenu(row,anchor,point))}}
    const title=document.createElement('h3');title.textContent=row.title;card.append(title);if(shortcutGames.has(row.id)){title.setAttribute('aria-label',row.title+'のショートカットメニュー');bindShortcutPress(title,(anchor,point)=>showShortcutMenu(row,anchor,point))}
@@ -736,10 +749,10 @@ async function refresh(){
 }
 async function initAutoLibrary({autoStart=true}={}){
  await Promise.all([
-  (async()=>{try{const reply=await fetch('./auto-library.json?v=0.1.51',{cache:'no-store'});if(reply.ok)autoEntries=validateAutoManifest(await reply.json())}catch{}})(),
-  (async()=>{try{const reply=await fetch('./bundled/boot-status.json?v=0.1.51',{cache:'no-store'});if(reply.ok)bootResults=await reply.json()}catch{}})(),
-  (async()=>{try{const reply=await fetch('./thumbnails.json?v=0.1.51',{cache:'no-store'});if(reply.ok)defaultThumbs=validateThumbManifest(await reply.json())}catch{}})(),
-  (async()=>{try{const reply=await fetch('./shortcut-games.json?v=0.1.51',{cache:'no-store'});if(reply.ok){const ids=await reply.json();if(Array.isArray(ids))shortcutGames=new Set(ids.filter(shortcutId))}}catch{}})()
+  (async()=>{try{const reply=await fetch('./auto-library.json?v=0.1.52',{cache:'no-store'});if(reply.ok)autoEntries=validateAutoManifest(await reply.json())}catch{}})(),
+  (async()=>{try{const reply=await fetch('./bundled/boot-status.json?v=0.1.52',{cache:'no-store'});if(reply.ok)bootResults=await reply.json()}catch{}})(),
+  (async()=>{try{const reply=await fetch('./thumbnails.json?v=0.1.52',{cache:'no-store'});if(reply.ok)defaultThumbs=validateThumbManifest(await reply.json())}catch{}})(),
+  (async()=>{try{const reply=await fetch('./shortcut-games.json?v=0.1.52',{cache:'no-store'});if(reply.ok){const ids=await reply.json();if(Array.isArray(ids))shortcutGames=new Set(ids.filter(shortcutId))}}catch{}})()
  ]);
  renderCatalog();$('edit-library').disabled=false;if($('registration-dialog').open)renderRegistrationEditor();if(autoStart)runAutoLibrary();
 }
@@ -811,7 +824,7 @@ async function launch(item,entry=null){
  }finally{if(token===epoch){launching=false;download=null}}
 }
 // Browser installation is handled by the browser, not an extra library action.
-if('serviceWorker' in navigator)navigator.serviceWorker.register('./sw.js?v=0.1.51',{type:'module',updateViaCache:'none'}).catch(()=>{});
+if('serviceWorker' in navigator)navigator.serviceWorker.register('./sw.js?v=0.1.52',{type:'module',updateViaCache:'none'}).catch(()=>{});
 const startupURL=new URL(location.href);
 const startupGame=!startupURL.searchParams.has('shared')&&!startupURL.searchParams.has('shareError')?(shortcutId(document.body.dataset.game)?document.body.dataset.game:directGame(startupURL.href)):null;
 if(startupGame)$('catalog-groups').hidden=true;

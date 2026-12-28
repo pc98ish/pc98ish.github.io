@@ -2,6 +2,10 @@
 
 Smartphone-friendly PC-98 freeware player. Independent project; not affiliated with NEC or Bio_100%.
 
+## Preview 0.1.52
+
+- Keep the entire player within measured visible viewport bounds in browser tabs and installed apps, including fullscreen orientation transitions. Recheck dimensions as Android browser UI settles and apply the same bounds to virtual rotation and every control mode.
+
 ## Preview 0.1.51
 
 - Jw_cad: optional real directory selected via File System Access API; stable FAT12 snapshots automatically export root-level DOS 8.3 JWC/DXF/JWK drawing files, with an IndexedDB recovery disk, manual sync and final sync on return to the list. Existing distinct external content is never overwritten; new external drawing names import on next launch. No deletes or network transmission. Unsupported browsers keep the existing disk save.
