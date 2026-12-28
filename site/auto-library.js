@@ -1,3 +1,4 @@
+import {bundled} from './bundled.js';
 // Only project-hosted, reviewed packages may be automatically installed.
 export function validateAutoManifest(doc){
  if(doc?.schema!==1||!Array.isArray(doc.entries)||doc.entries.length>100)throw Error('自動登録リストが不正です');
@@ -5,6 +6,12 @@ export function validateAutoManifest(doc){
  for(const e of doc.entries){
   if(!e||typeof e.id!=='string'||! /^[a-z0-9][a-z0-9-]{0,69}$/.test(e.id)||e.id==='boot'||ids.has(e.id))throw Error('自動登録IDが不正です');
   ids.add(e.id);
+  if(typeof e.title!=='string'||!e.title.trim()||e.title.length>120)throw Error('自動登録タイトルが不正です');
+  if(e.group!==undefined&&!['bio','games','utility','os'].includes(e.group))throw Error('自動登録グループが不正です');
+  if(e.type==='builtin'){
+   if(!Object.hasOwn(bundled,e.id)||!e.group)throw Error('内蔵ソフトIDまたはグループが不正です: '+e.id);
+   continue;
+  }
   const archive=e.type==='archive',disk=e.type==='disk';
   const pathOK=archive?/^approved\/[A-Za-z0-9_.-]+\.(lzh|lha|zip)$/i.test(e.path):disk&&/^bundled\/[A-Za-z0-9_.-]+\.hdm$/i.test(e.path);
   if(!pathOK||e.path.includes('..')||typeof e.title!=='string'||!e.title.trim()||e.title.length>120||!Number.isSafeInteger(e.size)||e.size<1||e.size>64*1024*1024||(total+=e.size)>128*1024*1024||! /^[a-f0-9]{64}$/.test(e.sha256))throw Error('自動登録ファイル情報が不正です');
@@ -25,6 +32,7 @@ export async function fetchAutoFile(entry,fetcher=fetch){
 export async function installAutoQueue(entries,{has,skipped,attempted,canContinue,read,prepare,add,onResult}){
  for(const entry of entries){
   if(!canContinue())break;
+  if(entry.type==='builtin')continue;
   if(has(entry.id)||skipped(entry.id)||attempted.has(entry.id))continue;
   attempted.add(entry.id);
   try{

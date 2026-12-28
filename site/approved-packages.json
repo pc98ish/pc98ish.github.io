@@ -228,6 +228,24 @@
       "permission": "F1GP.DOC: free redistribution of unchanged archive without payment; do not classify as PDS; inquire before magazine or book coverage.",
       "audioRights": "User-supplied archive contains executable, race/course data, replay data and manual; no music files or music credits identified.",
       "source": "User-supplied F1GP083.LZH"
+    },
+    {
+      "id": "freedos",
+      "title": "FreeDOS(98)",
+      "type": "builtin",
+      "group": "os"
+    },
+    {
+      "id": "basic",
+      "title": "ELKS BASIC",
+      "type": "builtin",
+      "group": "os"
+    },
+    {
+      "id": "elks",
+      "title": "ELKS PC-98",
+      "type": "builtin",
+      "group": "os"
     }
   ]
 }

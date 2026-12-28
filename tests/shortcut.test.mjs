@@ -25,9 +25,9 @@ test('separate stable manifest identities and address-bar-free display',()=>{
  assert.equal(installMode('https://pc98ish.github.io/launch/ching/?install=1',true),false);
  assert.equal(installMode('https://pc98ish.github.io/launch/ching/'),false);
 });
-test('only approved packages and boot-confirmed built-ins get shortcuts',()=>{
+test('only entries in the generated catalog get shortcuts',()=>{
  const a=shortcutCatalog([{id:'ching',title:'青海'},{id:'starchase',title:'Star Chase'}],{freedos:true,elks:false,starchase:true},{freedos:{title:'FreeDOS'},elks:{title:'ELKS'},starchase:{title:'Star Chase'}});
- assert.deepEqual(a.map(x=>x.id),['ching','starchase','freedos']);
+ assert.deepEqual(a.map(x=>x.id),['ching','starchase']);
 });
 test('generated icons are square and correctly sized; markup escapes titles',()=>{
  const rgba=new Uint8Array(160*100*4);rgba.fill(255);
@@ -69,7 +69,7 @@ test('build emits per-title manifest, icon assets, entry page and offline regist
  try{
   await mkdir(join(root,'bundled'));await mkdir(join(root,'thumbnails'));
   const put=(p,x)=>writeFile(join(root,p),JSON.stringify(x));
-  await put('auto-library.json',{entries:[{id:'ching',title:'青海'}]});
+  await put('auto-library.json',{entries:[{id:'ching',title:'青海'},{id:'freedos',title:'FreeDOS(98)',type:'builtin',group:'os'}]});
   await put('bundled/boot-status.json',{freedos:true});
   await put('manifest.webmanifest',{icons:[{src:'favicon.png',sizes:'192x192',purpose:'any',type:'image/png'},{src:'favicon512.png',sizes:'512x512',purpose:'any',type:'image/png'}]});
   await put('offline-assets.json',['index.html']);await writeFile(join(root,'index.html'),'<head><title>PC98ish</title><link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="favicon.png"><link rel="apple-touch-icon" href="favicon.png"></head><body>Preview 0.1.52</body>');

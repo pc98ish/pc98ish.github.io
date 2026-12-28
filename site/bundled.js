@@ -4,8 +4,8 @@ export const bundled = {
  freedos: {title:'FreeDOS(98)',disk:'freedos.hdm'},
  elks: {title:'ELKS PC-98',disk:'elks.hdm'},
  basic: {title:'ELKS BASIC',disk:'elks.hdm',startup:'basic'},
- starchase: {title:'Star Chase', disk:'starchase.hdm'},
- numberdash: {title:'Number Dash', disk:'numberdash.hdm'},
+ starchase: {title:'Star Chase', disk:'starchase.hdm', autoDisk:true},
+ numberdash: {title:'Number Dash', disk:'numberdash.hdm', autoDisk:true},
  hello98: {title:'HelloWorld-PC98',disk:'hello98.hdm'}
 };
 export function startupCommand(mode,stage,screen) {
@@ -17,3 +17,4 @@ export function startupCommand(mode,stage,screen) {
  if(mode==='microef'&&stage===3&&/ELKS BASIC/i.test(screen)&&/Ok/i.test(screen))return 'RUN\n';
  return null;
 }
+

@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import {playableCatalog,removeManualRegistration,restoreManualRegistration} from '../site/catalog-view.js';
 test('one catalog lists playable titles only, with local data taking precedence',()=>{
  const local=new Map([['superdepth',{id:'superdepth',title:'Super Depth',bytes:'existing save'}],['starchase',{id:'starchase',title:'Star Chase'}],['custom',{id:'custom',title:'My local game'}],['boot',{id:'boot',title:'DOS'}]]);
- const hosted=[{id:'starchase',title:'Star Chase'},{id:'superdepth',title:'Super Depth'},{id:'fd',title:'FD'},{id:'car2',title:'Car II'},{id:'newgame',title:'New game'}];
+ const hosted=[{id:'starchase',title:'Star Chase'},{id:'superdepth',title:'Super Depth'},{id:'fd',title:'FD'},{id:'car2',title:'Car II'},{id:'newgame',title:'New game'},{id:'numberdash',title:'Number Dash',type:'builtin',group:'games'},{id:'freedos',title:'FreeDOS(98)',type:'builtin',group:'os'}];
  const result=playableCatalog(local,hosted,{starchase:true,numberdash:true,freedos:true,microef:false,basic:false});
  assert.equal(result.filter(r=>r.id==='superdepth').length,1);
  assert.deepEqual(result.find(r=>r.id==='superdepth'),{id:'superdepth',title:'Super Depth',group:'bio',description:'Bio_100% · DEPTH100.LZH',source:'local',origin:'manual'});
@@ -34,7 +34,7 @@ test('Ching appears in other games only once playable',()=>{
 
 test('default origin survives auto installation and offline catalog; manual duplicates remain manual',()=>{
  const items=new Map([['ching',{id:'ching',title:'青海',autoInstalled:true,bytes:'saved drawing'}],['jwc',{id:'jwc',title:'Jw_cad',autoInstalled:false}],['superdepth',{id:'superdepth',title:'Super Depth'}]]);
- const hosted=[{id:'ching',title:'青海'},{id:'jwc',title:'Jw_cad'},{id:'superdepth',title:'Super Depth'},{id:'poy',title:'POY'}];
+ const hosted=[{id:'ching',title:'青海'},{id:'jwc',title:'Jw_cad'},{id:'superdepth',title:'Super Depth'},{id:'poy',title:'POY'},{id:'freedos',title:'FreeDOS(98)',type:'builtin',group:'os'}];
  const rows=playableCatalog(items,hosted,{freedos:true});
  const byId=id=>rows.find(r=>r.id===id);
  assert.equal(byId('ching').source,'local');assert.equal(byId('ching').origin,'default');
@@ -81,4 +81,15 @@ test('explicit local re-import restores a hidden saved disk without replacing it
  assert.equal(restored.bytes,'saved score');assert.equal(restored.autoInstalled,false);
  assert.equal(playableCatalog(items,[],{}).find(r=>r.id==='ching').origin,'manual');
  assert.equal(writes.length,1);
+});
+
+test('built-in definitions and boot checks never add unregistered titles',()=>{
+ const boot={microef:true,starchase:true,numberdash:true,freedos:true,basic:true,elks:true};
+ const cachedGames=new Map([['starchase',{id:'starchase',title:'Star Chase',autoInstalled:true,bytes:'saved'}]]);
+ const registry=[{id:'freedos',title:'FreeDOS(98)',type:'builtin',group:'os'}];
+ assert.deepEqual(playableCatalog(cachedGames,registry,boot).map(x=>x.id),['freedos']);
+ assert.deepEqual(playableCatalog(new Map(),[],boot),[]);
+ assert.equal(cachedGames.get('starchase').bytes,'saved');
+ const restored=playableCatalog(cachedGames,[{id:'starchase',title:'Star Chase',type:'disk',group:'games'}],boot);
+ assert.equal(restored[0].source,'local');
 });

@@ -2,7 +2,6 @@ import {readFile,writeFile,mkdir} from 'node:fs/promises';
 import {join} from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {shortcutCatalog,shortcutManifest} from '../site/shortcut-core.js';
-import {bundled} from '../site/bundled.js';
 import {readGeneratedThumbnail,pngRGBA} from './thumbnail-image.mjs';
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 // Remove dark outer padding from the existing thumbnail, then crop to a square.
@@ -48,10 +47,10 @@ export function playerHTML(base,id,title,icon,version){
 }
 export async function generateShortcuts(root){
  const readJSON=async path=>JSON.parse(await readFile(join(root,path),'utf8'));
- const entries=(await readJSON('auto-library.json')).entries,boot=await readJSON('bundled/boot-status.json');
+ const entries=(await readJSON('auto-library.json')).entries;
  const base=await readFile(join(root,'index.html'),'utf8');const version=base.match(/Preview (\d+\.\d+\.\d+)/)?.[1];if(!version)throw Error('Missing release version');
  const parent=await readJSON('manifest.webmanifest'),baseIcons=parent.icons;
- const records=shortcutCatalog(entries,boot,bundled),assets=await readJSON('offline-assets.json');
+ const records=shortcutCatalog(entries),assets=await readJSON('offline-assets.json');
  for(const {id,title} of records){
   const dir='launch/'+id;await mkdir(join(root,dir),{recursive:true});
   let rgba;try{rgba=readGeneratedThumbnail(await readFile(join(root,'thumbnails',id+'.png')))}catch{}

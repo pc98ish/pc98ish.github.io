@@ -2,6 +2,10 @@
 
 Smartphone-friendly PC-98 freeware player. Independent project; not affiliated with NEC or Bio_100%.
 
+## Preview 0.1.57
+
+- Single maintained standard catalog: [site/approved-packages.json](site/approved-packages.json). Built-in startup definitions and boot-test fixtures do not decide visibility. Remove Micro E-Forest, Star Chase and Number Dash from the published catalog while keeping existing local saves. See [catalog management](docs/CATALOG.md) and [development rules](AGENTS.md).
+
 ## Preview 0.1.56
 
 - Make the validated standard catalog authoritative for automatically downloaded titles. Hide removed catalog entries without deleting stored games or save data, and keep the last validated list for offline use. Manual registrations remain independent.
