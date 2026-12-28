@@ -2,9 +2,9 @@
 
 Smartphone-friendly PC-98 freeware player. Independent project; not affiliated with NEC or Bio_100%.
 
-## Preview 0.1.45
+## Preview 0.1.46
 
-- 標準搭載ソフトのサムネイル（またはタイトル）を長押し・右クリックすると、ゲーム専用のホーム画面追加メニューを開きます。個別のPWAとして追加すると一覧を経由せず起動し、対応ブラウザではアドレスバーなしの独立ウィンドウで表示します。iOS/iPadOSはSafariの共有メニュー、macOSはSafariのDockへの追加も利用できます。手動登録のみのソフトは対象外です。
+- 標準搭載ソフトのサムネイル（またはタイトル）を長押し・右クリックすると、ゲーム専用のホーム画面追加メニューを開きます。個別のPWAとして追加すると一覧を経由せず起動し、対応ブラウザではアドレスバーなしの独立ウィンドウで表示します。各ゲームの専用URL範囲にプレイヤーを置き、インストールの確認画面を呼べる場合はページ内ボタンから直接表示します。単なるブラウザショートカットでは最初のゲーム操作で全画面表示を試みます。画面方向ボタンは実際の表示方向を基準にします。iOS/iPadOSはSafariの共有メニュー、macOSはSafariのDockへの追加も利用できます。手動登録のみのソフトは対象外です。
 
 - Refresh the PC98ish icon with a compact centered VX-inspired computer, four clear grille slots, ivory floppy drive faceplates, keyboard, and more legible bitmap text; version the icon, manifest, page assets, and offline cache together. Online page loads revalidate without clearing local registrations.
 

@@ -5,7 +5,7 @@ import {join} from 'node:path';
 import {tmpdir} from 'node:os';
 import {shortcutId,directGame,gameLink,installLink,installMode,shortcutManifest,shortcutCatalog} from '../site/shortcut-core.js';
 import {bindShortcutPress} from '../site/shortcut-press.js';
-import {generateShortcuts,squareIcon,launcherHTML} from '../scripts/generate-shortcuts.mjs';
+import {generateShortcuts,squareIcon,launcherHTML,playerHTML} from '../scripts/generate-shortcuts.mjs';
 import {pngThumbnail} from '../scripts/thumbnail-image.mjs';
 
 test('game route validates an explicit ID and never accepts an arbitrary URL',()=>{
@@ -18,8 +18,8 @@ test('separate stable manifest identities and address-bar-free display',()=>{
  const a=shortcutManifest('ching','青海',[]),b=shortcutManifest('poy','POY',[]);
  assert.notEqual(a.id,b.id);assert.equal(a.display,'standalone');
  const url='https://pc98ish.github.io/launch/ching/manifest.webmanifest';
- assert.equal(new URL(a.start_url,url).href,'https://pc98ish.github.io/launch/ching/');
- assert.equal(new URL(a.scope,url).href,'https://pc98ish.github.io/');
+ assert.equal(new URL(a.start_url,url).href,'https://pc98ish.github.io/launch/ching/play.html');
+ assert.equal(new URL(a.scope,url).href,'https://pc98ish.github.io/launch/ching/');
  assert.equal(installMode('https://pc98ish.github.io/launch/ching/?install=1'),true);
  assert.equal(installMode('https://pc98ish.github.io/launch/ching/?install=1',true),false);
  assert.equal(installMode('https://pc98ish.github.io/launch/ching/'),false);
@@ -33,8 +33,8 @@ test('generated icons are square and correctly sized; markup escapes titles',()=
  for(const n of [192,512])for(const mask of [false,true]){
   const png=squareIcon(rgba,n,mask);assert.equal(png.readUInt32BE(16),n);assert.equal(png.readUInt32BE(20),n);
  }
- const html=launcherHTML('ching','<青海> & "test"','icon-192.png','0.1.45');
- assert.match(html,/&lt;青海&gt; &amp; &quot;test&quot;/);assert.match(html,/apple-touch-icon/);assert.match(html,/shortcut-page\.js\?v=0\.1\.45/);
+ const html=launcherHTML('ching','<青海> & "test"','icon-192.png','0.1.46');
+ assert.match(html,/&lt;青海&gt; &amp; &quot;test&quot;/);assert.match(html,/apple-touch-icon/);assert.match(html,/shortcut-page\.js\?v=0\.1\.46/);
 });
 test('long press opens exactly once, moving cancels, right click works',t=>{
  t.mock.timers.enable({apis:['setTimeout']});
@@ -57,7 +57,7 @@ test('build emits per-title manifest, icon assets, entry page and offline regist
   await put('auto-library.json',{entries:[{id:'ching',title:'青海'}]});
   await put('bundled/boot-status.json',{freedos:true});
   await put('manifest.webmanifest',{icons:[{src:'favicon.png',sizes:'192x192',purpose:'any',type:'image/png'},{src:'favicon512.png',sizes:'512x512',purpose:'any',type:'image/png'}]});
-  await put('offline-assets.json',['index.html']);await writeFile(join(root,'index.html'),'Preview 0.1.45');
+  await put('offline-assets.json',['index.html']);await writeFile(join(root,'index.html'),'<head><title>PC98ish</title><link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="favicon.png"><link rel="apple-touch-icon" href="favicon.png"></head><body>Preview 0.1.46</body>');
   const rgba=new Uint8Array(160*100*4).fill(255);await writeFile(join(root,'thumbnails/ching.png'),pngThumbnail(rgba));
   await generateShortcuts(root);
   const get=async p=>JSON.parse(await readFile(join(root,p),'utf8'));
@@ -65,6 +65,12 @@ test('build emits per-title manifest, icon assets, entry page and offline regist
   assert.equal(manifest.name,'青海');assert.equal(manifest.display,'standalone');assert.equal(manifest.icons.length,4);
   assert.ok((await get('offline-assets.json')).includes('launch/ching/maskable-512.png'));
   assert.ok((await get('offline-assets.json')).includes('launch/ching/index.html'));
+  assert.ok((await get('offline-assets.json')).includes('launch/ching/play.html'));
+  const player=await readFile(join(root,'launch/ching/play.html'),'utf8');
+  assert.match(player,/<base href="..\/..\/">/);assert.match(player,/data-game="ching"/);
+  assert.match(player,/href="launch\/ching\/manifest.webmanifest\?v=0.1.46"/);
+  assert.match(player,/<title>青海<\/title>/);
+  assert.match(player,/href="launch\/ching\/icon-192.png"/);
   assert.deepEqual(await get('shortcut-games.json'),['ching','freedos']);
   const fallback=await get('launch/freedos/manifest.webmanifest');assert.equal(fallback.icons[0].src,'../../favicon.png');
  }finally{await rm(root,{recursive:true,force:true})}

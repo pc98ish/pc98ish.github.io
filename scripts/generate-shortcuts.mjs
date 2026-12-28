@@ -21,12 +21,22 @@ export function squareIcon(rgba,size,maskable){
 export function launcherHTML(id,title,icon,version){
  return `<!doctype html>
 <html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#172235"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="${esc(title)}"><title>${esc(title)}</title><link rel="manifest" href="manifest.webmanifest?v=${version}"><link rel="icon" href="${esc(icon)}"><link rel="apple-touch-icon" href="${esc(icon)}"><link rel="stylesheet" href="../../style.css?v=${version}"></head>
-<body data-game="${esc(id)}" class="shortcut-page"><main id="shortcut-setup" hidden><img class="shortcut-icon" src="${esc(icon)}" width="96" height="96" alt=""><h1>${esc(title)}</h1><button class="primary" id="shortcut-install-native" hidden>ホーム画面に追加</button><p id="shortcut-instructions"></p><p class="status" id="shortcut-install-message" role="status"></p><a id="shortcut-play" href="../../?game=${esc(id)}">ゲームを起動</a><a id="shortcut-back" href="../../">PC98ishに戻る</a></main><script type="module" src="../../shortcut-page.js?v=${version}"></script><noscript><a href="../../?game=${esc(id)}">ゲームを起動</a></noscript></body></html>\n`;
+<body data-game="${esc(id)}" class="shortcut-page"><main id="shortcut-setup" hidden><img class="shortcut-icon" src="${esc(icon)}" width="96" height="96" alt=""><h1>${esc(title)}</h1><button class="primary" id="shortcut-install-native" hidden>ホーム画面に追加</button><p id="shortcut-instructions"></p><p class="status" id="shortcut-install-message" role="status"></p><a id="shortcut-play" href="play.html">ゲームを起動</a><a id="shortcut-back" href="../../">PC98ishに戻る</a></main><script type="module" src="../../shortcut-page.js?v=${version}"></script><noscript><a href="play.html">ゲームを起動</a></noscript></body></html>\n`;
+}
+// The actual player stays inside this game's own installed-app scope.
+export function playerHTML(base,id,title,icon,version){
+ const path='launch/'+id+'/';
+ return base.replace('<head>','<head><base href="../../">')
+  .replace(/<title>[^<]*<\/title>/,'<title>'+esc(title)+'</title>')
+  .replace(/(<link rel="manifest" href=")[^"]+/, '$1'+path+'manifest.webmanifest?v='+version)
+  .replace(/(<link rel="icon"[^>]*href=")[^"]+/, '$1'+path+esc(icon))
+  .replace(/(<link rel="apple-touch-icon" href=")[^"]+/, '$1'+path+esc(icon))
+  .replace('<body>','<body data-game="'+esc(id)+'">');
 }
 export async function generateShortcuts(root){
  const readJSON=async path=>JSON.parse(await readFile(join(root,path),'utf8'));
  const entries=(await readJSON('auto-library.json')).entries,boot=await readJSON('bundled/boot-status.json');
- const version=(await readFile(join(root,'index.html'),'utf8')).match(/Preview (\d+\.\d+\.\d+)/)?.[1];if(!version)throw Error('Missing release version');
+ const base=await readFile(join(root,'index.html'),'utf8');const version=base.match(/Preview (\d+\.\d+\.\d+)/)?.[1];if(!version)throw Error('Missing release version');
  const parent=await readJSON('manifest.webmanifest'),baseIcons=parent.icons;
  const records=shortcutCatalog(entries,boot,bundled),assets=await readJSON('offline-assets.json');
  for(const {id,title} of records){
@@ -43,7 +53,8 @@ export async function generateShortcuts(root){
   const icon=icons.find(i=>i.purpose==='any'&&i.sizes==='192x192').src;
   await writeFile(join(root,dir,'manifest.webmanifest'),JSON.stringify(shortcutManifest(id,title,icons),null,2)+'\n');
   await writeFile(join(root,dir,'index.html'),launcherHTML(id,title,icon,version));
-  assets.push(dir+'/index.html',dir+'/manifest.webmanifest');
+  await writeFile(join(root,dir,'play.html'),playerHTML(base,id,title,icon,version));
+  assets.push(dir+'/index.html',dir+'/play.html',dir+'/manifest.webmanifest');
  }
  await writeFile(join(root,'shortcut-games.json'),JSON.stringify(records.map(r=>r.id))+'\n');
  assets.push('shortcut-games.json');

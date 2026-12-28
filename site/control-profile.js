@@ -35,3 +35,8 @@ export class MouseButtons{
  output(frame){let mask=this.held;for(let i=0;i<2;i++)if(frame<this.until[i])mask|=1<<i;return mask}
  reset(){this.held=0;this.until=[0,0];return 0}
 }
+
+// The rotation button offers the opposite of the actual displayed orientation,
+ // not the saved preference (a browser can reject orientation locking).
+export function displayOrientation(type,portrait){return /^(portrait|landscape)/.test(type||'')?type.split('-')[0]:portrait?'portrait':'landscape'}
+export function oppositeOrientation(orientation){return orientation==='portrait'?'landscape':'portrait'}

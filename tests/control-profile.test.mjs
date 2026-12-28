@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {defaultProfile,normalizeProfile,mouseDelta,MouseButtons} from '../site/control-profile.js';
+import {defaultProfile,normalizeProfile,mouseDelta,MouseButtons,displayOrientation,oppositeOrientation} from '../site/control-profile.js';
 test('default profiles distinguish known utilities and games',()=>{
  assert.deepEqual([defaultProfile('basic').orientation,defaultProfile('basic').controls],['portrait','keyboard']);
  assert.equal(defaultProfile('fd',true).controls,'keyboard');
@@ -47,4 +47,11 @@ test('migrate the old default-muted profiles once, without changing other settin
  assert.equal(legacy.sound,true);assert.equal(legacy.soundPreferenceVersion,1);
  assert.equal(legacy.orientation,'portrait');assert.equal(legacy.controls,'mouse');assert.equal(legacy.volume,65);
  assert.equal(normalizeProfile({...legacy,sound:false},d).sound,false);
+});
+
+test('rotation button uses the real display orientation, not the requested preference',()=>{
+ assert.equal(oppositeOrientation(displayOrientation(null,true)),'landscape');
+ assert.equal(oppositeOrientation(displayOrientation(null,false)),'portrait');
+ assert.equal(displayOrientation('landscape-secondary',true),'landscape');
+ assert.equal(displayOrientation('portrait-primary',false),'portrait');
 });

@@ -1,12 +1,18 @@
-import {shortcutId,installMode} from './shortcut-core.js?v=0.1.45';
+import {shortcutId,installMode} from './shortcut-core.js?v=0.1.46';
 const id=document.body.dataset.game;
 const root=new URL('../../',location.href);
-const target=new URL(root);target.searchParams.set('game',id);
+const target=new URL('play.html',location.href);
 const standalone=matchMedia('(display-mode: standalone)').matches||matchMedia('(display-mode: fullscreen)').matches||navigator.standalone===true;
 let promptEvent=null;
 const install=document.getElementById('shortcut-install-native');
 const message=document.getElementById('shortcut-install-message');
-function available(){install.hidden=!(promptEvent||typeof navigator.install==='function')}
+const instructions=document.getElementById('shortcut-instructions');
+let fallbackText='';
+function available(){
+ const ready=!!(promptEvent||typeof navigator.install==='function');
+ install.hidden=!ready;
+ instructions.textContent=ready?'「ホーム画面に追加」を押すと、ブラウザの確認画面が開きます。':fallbackText;
+}
 window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();promptEvent=e;available()});
 window.addEventListener('appinstalled',()=>{promptEvent=null;install.hidden=true;message.textContent='追加しました。ホーム画面から起動できます。'});
 if(shortcutId(id)){
@@ -17,8 +23,7 @@ if(shortcutId(id)){
   document.getElementById('shortcut-setup').hidden=false;
   document.getElementById('shortcut-play').href=target.href;
   document.getElementById('shortcut-back').href=root.href;
-  if('serviceWorker' in navigator)navigator.serviceWorker.register(new URL('sw.js?v=0.1.45',root),{type:'module',updateViaCache:'none'}).catch(()=>{});
-  available();
+  if('serviceWorker' in navigator)navigator.serviceWorker.register(new URL('sw.js?v=0.1.46',root),{type:'module',updateViaCache:'none'}).catch(()=>{});
   install.addEventListener('click',async()=>{
    try{
     if(promptEvent){const e=promptEvent;promptEvent=null;await e.prompt();const choice=await e.userChoice;if(choice?.outcome==='accepted')message.textContent='追加しました。ホーム画面から起動できます。';else message.textContent='追加をキャンセルしました。';}
@@ -28,6 +33,7 @@ if(shortcutId(id)){
   });
   const ua=navigator.userAgent;
   const appleMobile=/iPhone|iPad|iPod/i.test(ua)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
-  document.getElementById('shortcut-instructions').textContent=appleMobile?'Safariの共有メニュー →「ホーム画面に追加」。':/Android/i.test(ua)?'Chromeの︙メニュー →「ホーム画面に追加」または「アプリをインストール」。':/Macintosh/i.test(ua)?'Safariのファイル →「Dockに追加」、またはChromeのインストールメニュー。':'Chrome / Edge のメニュー →「アプリをインストール」。';
+  fallbackText=appleMobile?'Safariの共有メニュー →「ホーム画面に追加」。':/Android/i.test(ua)?'Chromeの︙ →「アプリをインストール」を選択。表示されない場合は「ホーム画面に追加」（通常のショートカットになります）。':/Macintosh/i.test(ua)?'Safariのファイル →「Dockに追加」、またはChromeのインストールメニュー。':'Chrome / Edge のメニュー →「アプリをインストール」。';
+  available();
  }
 }else location.replace(root.href);

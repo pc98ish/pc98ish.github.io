@@ -6,7 +6,7 @@ export function directGame(url){const id=new URL(url,'https://pc98ish.github.io/
 export function installMode(url,standalone=false){return !standalone&&new URL(url,'https://pc98ish.github.io/').searchParams.get('install')==='1'}
 export function shortcutManifest(id,title,icons){
  if(!shortcutId(id)||typeof title!=='string'||!title.trim())throw Error('Invalid shortcut');
- return {id:'/launch/'+id+'/',name:title,short_name:title,start_url:'./',scope:'../../',display:'standalone',theme_color:'#172235',background_color:'#f5f4ef',icons};
+ return {id:'/launch/'+id+'/',name:title,short_name:title,start_url:'./play.html',scope:'./',display:'standalone',theme_color:'#172235',background_color:'#f5f4ef',icons};
 }
 export function shortcutCatalog(entries,boot,bundled){
  const records=new Map();
