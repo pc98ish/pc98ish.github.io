@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {playableCatalog,removeManualRegistration} from '../site/catalog-view.js';
+import {playableCatalog,removeManualRegistration,restoreManualRegistration} from '../site/catalog-view.js';
 test('one catalog lists playable titles only, with local data taking precedence',()=>{
  const local=new Map([['superdepth',{id:'superdepth',title:'Super Depth',bytes:'existing save'}],['starchase',{id:'starchase',title:'Star Chase'}],['custom',{id:'custom',title:'My local game'}],['boot',{id:'boot',title:'DOS'}]]);
  const hosted=[{id:'starchase',title:'Star Chase'},{id:'superdepth',title:'Super Depth'},{id:'fd',title:'FD'},{id:'car2',title:'Car II'},{id:'newgame',title:'New game'}];
@@ -40,7 +40,8 @@ test('default origin survives auto installation and offline catalog; manual dupl
  assert.equal(byId('ching').source,'local');assert.equal(byId('ching').origin,'default');
  assert.equal(byId('jwc').origin,'manual');assert.equal(byId('superdepth').origin,'manual');
  assert.equal(byId('poy').origin,'default');assert.equal(byId('freedos').origin,'default');
- assert.equal(playableCatalog(items,[],{}).find(r=>r.id==='ching').origin,'default');
+ assert.equal(playableCatalog(items,[],{}).some(r=>r.id==='ching'),false);
+ assert.equal(playableCatalog(items,null,{}).find(r=>r.id==='ching').origin,'default');
 });
 
 test('removing one manual registration exposes the default and protects other saved disks',async()=>{
@@ -53,4 +54,31 @@ test('removing one manual registration exposes the default and protects other sa
  assert.deepEqual(deleted,['superdepth']);
  const rows=playableCatalog(items,[{id:'superdepth',title:'Super Depth'}],{});
  assert.equal(rows.find(r=>r.id==='superdepth').origin,'default');assert.equal(items.get('jwc').bytes,'saved drawing');
+});
+
+
+test('removed standard games disappear on existing and new devices without deleting saved data',()=>{
+ const items=new Map([['ching',{id:'ching',title:'青海',autoInstalled:true,bytes:'saved score'}],['custom-auto',{id:'custom-auto',title:'Other',autoInstalled:true,bytes:'saved disk'}],['jwc',{id:'jwc',title:'Jw_cad',autoInstalled:false,bytes:'drawing'}]]);
+ const old=[{id:'ching',title:'青海'},{id:'custom-auto',title:'Other'}];
+ assert.equal(playableCatalog(items,old,{}).filter(r=>r.origin==='default').length,2);
+ for(const id of ['ching','custom-auto']){
+  assert.equal(playableCatalog(items,[],{}).some(r=>r.id===id),false);
+  assert.equal(playableCatalog(new Map(),[],{}).some(r=>r.id===id),false);
+ }
+ assert.equal(playableCatalog(items,[],{}).find(r=>r.id==='jwc').origin,'manual');
+ assert.equal(items.get('ching').bytes,'saved score');
+ assert.equal(items.get('custom-auto').bytes,'saved disk');
+ assert.equal(playableCatalog(items,old,{}).find(r=>r.id==='ching').source,'local');
+});
+test('explicit local re-import restores a hidden saved disk without replacing its bytes',async()=>{
+ const items=new Map([['ching',{id:'ching',title:'青海',autoInstalled:true,bytes:'saved score'}]]);
+ const writes=[];
+ await assert.rejects(restoreManualRegistration(items,'ching',[],async()=>{throw Error('denied')}));
+ assert.equal(items.get('ching').autoInstalled,true);
+ await restoreManualRegistration(items,'ching',[{id:'ching'}],async x=>writes.push(x));
+ assert.equal(writes.length,0);
+ const restored=await restoreManualRegistration(items,'ching',[],async x=>writes.push(x));
+ assert.equal(restored.bytes,'saved score');assert.equal(restored.autoInstalled,false);
+ assert.equal(playableCatalog(items,[],{}).find(r=>r.id==='ching').origin,'manual');
+ assert.equal(writes.length,1);
 });

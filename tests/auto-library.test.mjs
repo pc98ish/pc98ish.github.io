@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {createHash} from 'node:crypto';
-import {validateAutoManifest,fetchAutoFile,installAutoQueue} from '../site/auto-library.js';
+import {validateAutoManifest,fetchAutoFile,installAutoQueue,loadLastAutoManifest,rememberAutoManifest} from '../site/auto-library.js';
 const bytes=new Uint8Array([1,2,3]);
 const sha=createHash('sha256').update(bytes).digest('hex');
 const disk={id:'starchase',title:'Star Chase',type:'disk',path:'bundled/starchase.hdm',size:3,sha256:sha};
@@ -42,4 +42,18 @@ test('background install pauses when the player is busy',async()=>{
  prepare:async()=>({bytes}),add:async()=>{n++;allowed=false;return true},onResult:()=>{}};
  await installAutoQueue([disk,archive],ops);assert.equal(n,1);
  allowed=true;await installAutoQueue([disk,archive],ops);assert.equal(n,2);
+});
+
+
+test('last validated list survives offline startup, including a deliberate empty list',()=>{
+ const data=new Map();
+ const storage={getItem:k=>data.get(k)??null,setItem:(k,v)=>data.set(k,v)};
+ assert.equal(loadLastAutoManifest(storage),null);
+ assert.equal(rememberAutoManifest([archive],storage),true);
+ assert.deepEqual(loadLastAutoManifest(storage),[archive]);
+ assert.equal(rememberAutoManifest([{...archive,sha256:'invalid'}],storage),false);
+ assert.deepEqual(loadLastAutoManifest(storage),[archive]);
+ assert.equal(rememberAutoManifest([],storage),true);
+ assert.deepEqual(loadLastAutoManifest(storage),[]);
+ assert.equal(loadLastAutoManifest({getItem(){throw Error('denied')}}),null);
 });

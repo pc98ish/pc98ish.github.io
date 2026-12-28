@@ -37,3 +37,22 @@ export async function installAutoQueue(entries,{has,skipped,attempted,canContinu
   }catch(error){onResult(entry,'failed',error)}
  }
 }
+
+
+// Persist only validated manifest metadata, not game or save bytes. An empty
+// successful manifest is distinct from never having received a manifest.
+const catalogCacheKey='pc98ish-last-auto-manifest-v1';
+export function loadLastAutoManifest(storage){
+ try{
+  const raw=(storage??globalThis.localStorage).getItem(catalogCacheKey);
+  return raw===null?null:validateAutoManifest(JSON.parse(raw));
+ }catch{return null}
+}
+export function rememberAutoManifest(entries,storage){
+ try{
+  const doc={schema:1,entries};
+  validateAutoManifest(doc);
+  (storage??globalThis.localStorage).setItem(catalogCacheKey,JSON.stringify(doc));
+  return true;
+ }catch{return false}
+}

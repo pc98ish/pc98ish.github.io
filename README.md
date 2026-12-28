@@ -2,6 +2,10 @@
 
 Smartphone-friendly PC-98 freeware player. Independent project; not affiliated with NEC or Bio_100%.
 
+## Preview 0.1.56
+
+- Make the validated standard catalog authoritative for automatically downloaded titles. Hide removed catalog entries without deleting stored games or save data, and keep the last validated list for offline use. Manual registrations remain independent.
+
 ## Preview 0.1.55
 
 - Bound startup storage and manifest waits, show a recovery message, allow session-only use when persistent storage is unavailable, and tolerate older embedded browser APIs.
