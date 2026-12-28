@@ -1,6 +1,7 @@
-import {validateAutoManifest,fetchAutoFile} from './auto-library.js?v=0.1.50';
-import {parseFile} from './import-file.js?v=0.1.50';
+import {validateAutoManifest,fetchAutoFile} from './auto-library.js?v=0.1.51';
+import {parseFile} from './import-file.js?v=0.1.51';
 import {makeFat12} from './fat.js';
+import {drawings,sameBytes,exportDrawings,importNewDrawings,folderSetting} from './folder-sync.js?v=0.1.51';
 import {lateral,direction} from './input.js';
 import {bundled} from './bundled.js';
 import {TWO_HD} from './disk-import.js';
@@ -9,17 +10,17 @@ const standalone=matchMedia('(display-mode: standalone)').matches||matchMedia('(
 const directLaunch=!!(document.body.dataset.game||new URL(location.href).searchParams.get('game'));
 let fullscreenOnInteraction=false,fullscreenPending=false,selectedOrientation=null,virtualRotation=false;
 const status=(s,play=false)=>$(play?'play-status':'global-status').textContent=s;
-import {pcatArchive,PCAT_ID} from './pcat-support.js?v=0.1.50';
-import {names,recognize,isUtility} from './game-catalog.js?v=0.1.50';
-import {takeSharedFiles,validateFiles} from './share-inbox.js?v=0.1.50';
-import {nativeText} from './text-keyboard.js?v=0.1.50';
-import {defaultProfile,normalizeProfile,mouseDelta,displayOrientation,oppositeOrientation,layoutPoint,layoutRect,orientationLayout} from './control-profile.js?v=0.1.50';
-import {playableCatalog,removeManualRegistration} from './catalog-view.js?v=0.1.50';
-import {shortcutId,installLink,directGame} from './shortcut-core.js?v=0.1.50';
-import {bindShortcutPress} from './shortcut-press.js?v=0.1.50';
-import {initialZoom,constrainZoom,gestureZoom,guestPoint,directButton} from './screen-zoom.js?v=0.1.50';
-import {guestCell} from './cursor-tap.js?v=0.1.50';
-import {THUMB_WIDTH,THUMB_HEIGHT,thumbId,validateThumbManifest,playThumbSession,beginPlayThumb,notePlayThumb,samplePlayThumb} from './thumbnail.js?v=0.1.50';
+import {pcatArchive,PCAT_ID} from './pcat-support.js?v=0.1.51';
+import {names,recognize,isUtility} from './game-catalog.js?v=0.1.51';
+import {takeSharedFiles,validateFiles} from './share-inbox.js?v=0.1.51';
+import {nativeText} from './text-keyboard.js?v=0.1.51';
+import {defaultProfile,normalizeProfile,mouseDelta,displayOrientation,oppositeOrientation,layoutPoint,layoutRect,orientationLayout} from './control-profile.js?v=0.1.51';
+import {playableCatalog,removeManualRegistration} from './catalog-view.js?v=0.1.51';
+import {shortcutId,installLink,directGame} from './shortcut-core.js?v=0.1.51';
+import {bindShortcutPress} from './shortcut-press.js?v=0.1.51';
+import {initialZoom,constrainZoom,gestureZoom,guestPoint,directButton} from './screen-zoom.js?v=0.1.51';
+import {guestCell} from './cursor-tap.js?v=0.1.51';
+import {THUMB_WIDTH,THUMB_HEIGHT,thumbId,validateThumbManifest,playThumbSession,beginPlayThumb,notePlayThumb,samplePlayThumb} from './thumbnail.js?v=0.1.51';
 const canvas=$('screen'),ctx=canvas.getContext('2d',{alpha:false});
 const localThumbs=new Map();let defaultThumbs=new Set();
 const thumbKey=id=>'pc98ish-play-thumb-v2:'+id;
@@ -408,10 +409,89 @@ function drawDemo(){canvas.width=640;canvas.height=400;ctx.fillStyle='#0c1422';c
  ctx.fillStyle='#96def3';ctx.fillRect(demoX-18,demoY-18,36,36);ctx.font='20px monospace';ctx.fillText('PC98ish INPUT TEST',18,32);ctx.font='16px monospace';ctx.fillText('ARROWS  |  '+[...held.keys()].join(' '),18,375);
 }
 function tick(){if(!playing)return;raf=requestAnimationFrame(tick);if(document.hidden)return;if(tilt&&sensorSeen&&performance.now()-sensorSeen>1000)releaseTilt();if(demo)drawDemo()}
-function stopWorker(){if(thumbSession?.best&&current?.id)saveLocalThumb(current.id,thumbSession.best);thumbSession=null;clearAudioQueue();clearTimeout(saveTimer);$('save-disk').disabled=true;clearTimeout(watchdog);worker?.terminate();worker=null;ready=false}
+// A selected folder is real user storage, never a directory on the web server.
+let folderHandle=null,folderAllowed=false,folderKnown=new Map(),folderTimer=0,folderPending=0,folderBusy=false,folderManual=false,folderCandidate=null,folderLast=null,folderGeneration=0,folderExit=false,folderOutcome=null;
+const folderText=message=>{$('folder-status').textContent=message};
+function folderControls(){
+ const supported=typeof window.showDirectoryPicker==='function';
+ $('jwc-folder').hidden=profileId!=='jwc';
+ $('folder-select').disabled=!supported||folderBusy;
+ $('folder-clear').hidden=!folderHandle;
+ $('folder-clear').disabled=folderBusy;
+ $('folder-save').disabled=!(folderAllowed&&ready&&!folderBusy&&!folderPending&&current?.id==='jwc');
+ if(!supported)folderText('このブラウザは実フォルダの指定に対応していません。ディスク保存は利用できます。');
+}
+function stopFolderPoll(){
+ clearInterval(folderTimer);folderTimer=0;clearTimeout(folderPending);folderPending=0;folderCandidate=null;folderLast=null;folderManual=false;folderGeneration++;
+}
+function requestFolderSnapshot(manual=false){
+ if(!folderAllowed||!worker||!ready||current?.id!=='jwc'||folderBusy||folderPending)return;
+ folderManual=manual;folderOutcome=null;send('folderSnapshot');
+ folderPending=setTimeout(()=>{folderPending=0;folderManual=false;folderOutcome=false;folderText('ディスクの読み出しがタイムアウトしました。');folderControls()},5000);
+ folderControls();
+}
+function startFolderPoll(){
+ stopFolderPoll();
+ if(folderAllowed&&current?.id==='jwc'){folderTimer=setInterval(()=>requestFolderSnapshot(false),1500);requestFolderSnapshot(false)}
+ folderControls();
+}
+async function prepareFolder(item){
+ folderHandle=null;folderAllowed=false;folderKnown=new Map();
+ if(item.id!=='jwc'||typeof window.showDirectoryPicker!=='function'){folderControls();return item}
+ try{
+  folderHandle=await folderSetting();
+  if(!folderHandle){folderText('未設定');return item}
+  folderAllowed=await folderHandle.queryPermission({mode:'readwrite'})==='granted';
+  if(!folderAllowed){folderText(folderHandle.name+'：保存先を選び直してください');return item}
+  const result=await importNewDrawings(folderHandle,item.bytes);
+  folderKnown=result.known;
+  folderText(folderHandle.name+'：自動同期 ON'+(result.added?'（'+result.added+'件読み込み）':'')+(result.conflicts.length?'／同名の内容違い: '+result.conflicts.join(', '):''));
+  if(result.bytes!==item.bytes){const updated={...item,bytes:result.bytes};await dbOp('readwrite','put',updated);items.set(item.id,updated);return updated}
+ }catch(e){folderAllowed=false;folderText('フォルダを利用できません: '+e.message)}
+ finally{folderControls()}
+ return item;
+}
+async function receiveFolderSnapshot(bytes,w){
+ const manual=folderManual;
+ clearTimeout(folderPending);folderPending=0;folderManual=false;
+ if(!folderAllowed||worker!==w||current?.id!=='jwc'||folderBusy){folderControls();return}
+ if(!manual&&!sameBytes(folderCandidate,bytes)){folderCandidate=bytes;folderControls();return}
+ if(!manual&&sameBytes(folderLast,bytes)){folderControls();return}
+ folderBusy=true;folderControls();const generation=folderGeneration,dir=folderHandle,known=folderKnown;
+ try{
+  const files=drawings(bytes);
+  // Persist a recovery copy before writing any external file.
+  const updated={...current,bytes};
+  if(!sameBytes(current.bytes,bytes)){await dbOp('readwrite','put',updated);items.set(updated.id,updated);if(worker===w)current=updated}
+  const result=await exportDrawings(dir,files,known);
+  if(generation!==folderGeneration||worker!==w)return;
+  folderLast=bytes;folderCandidate=bytes;folderOutcome=result.conflicts.length===0;
+  const message=result.conflicts.length?'同名ファイルを上書きせず保留: '+result.conflicts.join(', '):result.written.length?'保存完了: '+result.written.join(', '):'自動同期 ON（'+files.length+'件）';
+  folderText(dir.name+'：'+message);
+  if(manual||result.written.length||result.conflicts.length)status(message,true);
+ }catch(e){
+  if(generation===folderGeneration){folderOutcome=false;folderText('同期できません: '+e.message);if(e.name==='NotAllowedError'||e.name==='SecurityError'){folderAllowed=false;clearInterval(folderTimer)}if(manual)status('フォルダに保存できません: '+e.message,true)}
+ }finally{folderBusy=false;folderControls()}
+}
+$('folder-select').onclick=async()=>{
+ if(current?.id!=='jwc'||typeof window.showDirectoryPicker!=='function'||folderBusy)return;
+ const w=worker;folderBusy=true;folderControls();
+ try{
+  const dir=await window.showDirectoryPicker({id:'pc98ish-jwc',mode:'readwrite',startIn:'documents'});
+  if(worker!==w||current?.id!=='jwc')return;
+  await folderSetting(dir);folderHandle=dir;folderAllowed=true;folderKnown=new Map();folderText(dir.name+'：自動同期 ON（既存図面の読み込みは次回起動時）');startFolderPoll();
+ }catch(e){if(e.name!=='AbortError')folderText('保存先を選べません: '+e.message)}
+ finally{folderBusy=false;folderControls();if(folderAllowed&&!folderPending)requestFolderSnapshot(false)}
+};
+$('folder-save').onclick=()=>requestFolderSnapshot(true);
+$('folder-clear').onclick=async()=>{
+ if(folderBusy)return;
+ try{await folderSetting(null);stopFolderPoll();folderHandle=null;folderAllowed=false;folderKnown=new Map();folderText('未設定（外部ファイルはそのまま）')}catch(e){folderText('解除できません: '+e.message)}folderControls();
+};
+function stopWorker(){stopFolderPoll();if(thumbSession?.best&&current?.id)saveLocalThumb(current.id,thumbSession.best);thumbSession=null;clearAudioQueue();clearTimeout(saveTimer);$('save-disk').disabled=true;clearTimeout(watchdog);worker?.terminate();worker=null;ready=false}
 function showPlayer(title,isDemo=false,id='demo'){
  document.title=title;fullscreenOnInteraction=false;selectedOrientation=null;playing=true;demo=isDemo;document.body.classList.add('playing');$('library').hidden=true;$('player').hidden=false;$('game-title').textContent=title;$('overlay').hidden=!isDemo;$('reset').disabled=isDemo;
- profileId=id;quickOriginalControls=null;showQuickControls(false);directRight=false;profile=loadProfile(id);saveProfile();resetScreenZoom();showSymbolBank(true);applyProfile();$('save-disk').hidden=true;clearAudioQueue();syncAudioState();if(profile.sound&&!isDemo)requestAudio();
+ profileId=id;folderControls();quickOriginalControls=null;showQuickControls(false);directRight=false;profile=loadProfile(id);saveProfile();resetScreenZoom();showSymbolBank(true);applyProfile();$('save-disk').hidden=true;clearAudioQueue();syncAudioState();if(profile.sound&&!isDemo)requestAudio();
  canvas.width=640;canvas.height=400;ctx.fillStyle='#000';ctx.fillRect(0,0,640,400);
  cancelAnimationFrame(raf);raf=requestAnimationFrame(tick);
 }
@@ -453,15 +533,17 @@ $('function-toggle').onclick=()=>{setFunctionKeys($('function-keys').hidden);sho
 function startWorker(item){
  stopWorker();releaseAll();current=item;ready=false;$('save-disk').hidden=!items.has(item.id);status('起動中…',true);
  const pcat=item.engine==='pcat';thumbSession=thumbId(item.id)&&!getLocalThumb(item.id)?playThumbSession():null;$('sound-board').parentElement.hidden=pcat;
- const w=pcat?new Worker(new URL('./pcat-worker.js?v=0.1.50',import.meta.url)):new Worker(new URL('./player-worker.js?v=0.1.50',import.meta.url),{type:'module'});worker=w;
+ const w=pcat?new Worker(new URL('./pcat-worker.js?v=0.1.51',import.meta.url)):new Worker(new URL('./player-worker.js?v=0.1.51',import.meta.url),{type:'module'});worker=w;
  let lastMessage=performance.now();
  const check=()=>{if(worker!==w)return;if(performance.now()-lastMessage>12000&&!document.hidden){status('応答がありません。再起動または強制終了できます。',true)}watchdog=setTimeout(check,4000)};
  watchdog=setTimeout(check,4000);
  w.onmessage=({data:m})=>{if(worker!==w)return;lastMessage=performance.now();
-  if(m.type==='ready'){ready=true;if(!item.archive||pcat)beginPlayThumb(thumbSession,performance.now());$('save-disk').disabled=!items.has(item.id);status(pcat?'PC/AT（DOSBox）起動中…':current?.archive?'FreeDOS起動中… ソフトを自動実行します。':'',true);send('audio',{enabled:audioOn});send('visible',{visible:!document.hidden});for(const k of held.keys())send('key',{key:k,on:true})}
+  if(m.type==='ready'){ready=true;if(item.id==='jwc')startFolderPoll();if(!item.archive||pcat)beginPlayThumb(thumbSession,performance.now());$('save-disk').disabled=!items.has(item.id);status(pcat?'PC/AT（DOSBox）起動中…':current?.archive?'FreeDOS起動中… ソフトを自動実行します。':'',true);send('audio',{enabled:audioOn});send('visible',{visible:!document.hidden});for(const k of held.keys())send('key',{key:k,on:true})}
   else if(m.type==='screen'){if(canvas.width!==m.width||canvas.height!==m.height){canvas.width=m.width;canvas.height=m.height}ctx.putImageData(new ImageData(m.rgba,m.width,m.height),0,0);const thumb=samplePlayThumb(thumbSession,m,performance.now());if(thumb)saveLocalThumb(item.id,thumb);send('screenAck');}
   else if(m.type==='thumbnail'){/* Legacy worker thumbnails are superseded by play-based sampling. */}
   else if(m.type==='audio'){try{playAudio(m.samples,m.sampleRate)}catch{}}
+  else if(m.type==='folder-snapshot'){receiveFolderSnapshot(m.bytes,w)}
+  else if(m.type==='folder-snapshot-error'){clearTimeout(folderPending);folderPending=0;folderOutcome=false;folderText('ディスクを読み出せません: '+m.message);folderControls()}
   else if(m.type==='disk-saved'){
    if(!items.has(item.id)||!(m.bytes instanceof Uint8Array)||(pcat?m.bytes.length<1||m.bytes.length>64*1024*1024:m.bytes.length!==item.bytes.length)||$('save-disk').disabled===false)return;
    clearTimeout(saveTimer);const updated={...current,bytes:m.bytes};
@@ -481,10 +563,25 @@ function startWorker(item){
 }
 $('save-disk').onclick=()=>{
  if(!worker||!ready||!current||!items.has(current.id))return;
+ if(current.id==='jwc'&&folderAllowed){requestFolderSnapshot(true);return}
  $('save-disk').disabled=true;status('仮想ディスクを保存中…',true);send('saveDisk');
  clearTimeout(saveTimer);const w=worker;saveTimer=setTimeout(()=>{if(worker===w){$('save-disk').disabled=false;status('保存の応答がありません。強制終了できます。',true)}},8000);
 };
-$('back').onclick=closePlayer;$('force').onclick=closePlayer;
+$('back').onclick=async()=>{
+ if(folderExit)return;
+ if(current?.id!=='jwc'||!folderAllowed||!ready){closePlayer();return}
+ folderExit=true;$('back').disabled=true;const w=worker;
+ try{
+  status('図面を保存しています…',true);
+  const until=performance.now()+10000,wait=async()=>{while(worker===w&&(folderBusy||folderPending)&&performance.now()<until)await new Promise(r=>setTimeout(r,100));};
+  clearInterval(folderTimer);await wait();if(worker!==w)return;
+  if(folderBusy||folderPending){status('同期が完了していません。再度お試しください。',true);return}
+  requestFolderSnapshot(true);await wait();if(worker!==w)return;
+  if(folderOutcome===true){closePlayer();return}
+  status('図面の同期を確認できません。設定の保存先をご確認ください。',true);
+ }finally{folderExit=false;$('back').disabled=false;if(worker===w&&folderAllowed)folderTimer=setInterval(()=>requestFolderSnapshot(false),1500)}
+};
+$('force').onclick=closePlayer;
 $('demo').onclick=()=>{stopWorker();releaseAll();demoX=320;demoY=200;showPlayer('操作確認',true);enterFullscreen();status('方向キーで四角を動かす操作確認',true)};
 $('reset').onclick=()=>{if(current){showPlayer(current.title,false,current.id);startWorker(current)}};
 $('full').onclick=()=>{fullscreenOnInteraction=false;if(document.fullscreenElement)document.exitFullscreen().catch(()=>{});else enterFullscreen(displayedOrientation(),true)};
@@ -585,7 +682,7 @@ function renderCatalog(){
   for(const row of rows){
    const card=document.createElement('article');card.className='card origin-'+row.origin;card.id=row.id;
    const local=getLocalThumb(row.id);
-   const standard=defaultThumbs.has(row.id)?'./thumbnails/'+row.id+'.png?v=0.1.50':'';
+   const standard=defaultThumbs.has(row.id)?'./thumbnails/'+row.id+'.png?v=0.1.51':'';
    const thumb=local||standard;
    if(thumb){const img=document.createElement('img');img.className='catalog-thumb';img.src=thumb;img.alt=row.title+'の起動画面';img.loading='lazy';img.onerror=()=>{if(img.getAttribute('src')===standard){defaultThumbs.delete(row.id);img.remove()}else if(standard)img.src=standard;else img.remove()};card.append(img);if(shortcutGames.has(row.id)){img.setAttribute('aria-label',row.title+'のショートカットメニュー');bindShortcutPress(img,(anchor,point)=>showShortcutMenu(row,anchor,point))}}
    const title=document.createElement('h3');title.textContent=row.title;card.append(title);if(shortcutGames.has(row.id)){title.setAttribute('aria-label',row.title+'のショートカットメニュー');bindShortcutPress(title,(anchor,point)=>showShortcutMenu(row,anchor,point))}
@@ -639,10 +736,10 @@ async function refresh(){
 }
 async function initAutoLibrary({autoStart=true}={}){
  await Promise.all([
-  (async()=>{try{const reply=await fetch('./auto-library.json?v=0.1.50',{cache:'no-store'});if(reply.ok)autoEntries=validateAutoManifest(await reply.json())}catch{}})(),
-  (async()=>{try{const reply=await fetch('./bundled/boot-status.json?v=0.1.50',{cache:'no-store'});if(reply.ok)bootResults=await reply.json()}catch{}})(),
-  (async()=>{try{const reply=await fetch('./thumbnails.json?v=0.1.50',{cache:'no-store'});if(reply.ok)defaultThumbs=validateThumbManifest(await reply.json())}catch{}})(),
-  (async()=>{try{const reply=await fetch('./shortcut-games.json?v=0.1.50',{cache:'no-store'});if(reply.ok){const ids=await reply.json();if(Array.isArray(ids))shortcutGames=new Set(ids.filter(shortcutId))}}catch{}})()
+  (async()=>{try{const reply=await fetch('./auto-library.json?v=0.1.51',{cache:'no-store'});if(reply.ok)autoEntries=validateAutoManifest(await reply.json())}catch{}})(),
+  (async()=>{try{const reply=await fetch('./bundled/boot-status.json?v=0.1.51',{cache:'no-store'});if(reply.ok)bootResults=await reply.json()}catch{}})(),
+  (async()=>{try{const reply=await fetch('./thumbnails.json?v=0.1.51',{cache:'no-store'});if(reply.ok)defaultThumbs=validateThumbManifest(await reply.json())}catch{}})(),
+  (async()=>{try{const reply=await fetch('./shortcut-games.json?v=0.1.51',{cache:'no-store'});if(reply.ok){const ids=await reply.json();if(Array.isArray(ids))shortcutGames=new Set(ids.filter(shortcutId))}}catch{}})()
  ]);
  renderCatalog();$('edit-library').disabled=false;if($('registration-dialog').open)renderRegistrationEditor();if(autoStart)runAutoLibrary();
 }
@@ -706,13 +803,15 @@ async function launch(item,entry=null){
    if(token!==epoch)return;
    builtinBoot={id:'builtin-freedos',title:'FreeDOS(98)',filename:'freedos.hdm',bytes,kind:'fdd'};
   }
-  if(token!==epoch)return;$('reset').disabled=false;startWorker(item);status('')
+  if(token!==epoch)return;
+  item=await prepareFolder(item);if(token!==epoch)return;
+  $('reset').disabled=false;startWorker(item);status('')
  }catch(e){
   if(token===epoch)status('起動できません: '+e.message+'。一覧に戻って再度お試しください。',true)
  }finally{if(token===epoch){launching=false;download=null}}
 }
 // Browser installation is handled by the browser, not an extra library action.
-if('serviceWorker' in navigator)navigator.serviceWorker.register('./sw.js?v=0.1.50',{type:'module',updateViaCache:'none'}).catch(()=>{});
+if('serviceWorker' in navigator)navigator.serviceWorker.register('./sw.js?v=0.1.51',{type:'module',updateViaCache:'none'}).catch(()=>{});
 const startupURL=new URL(location.href);
 const startupGame=!startupURL.searchParams.has('shared')&&!startupURL.searchParams.has('shareError')?(shortcutId(document.body.dataset.game)?document.body.dataset.game:directGame(startupURL.href)):null;
 if(startupGame)$('catalog-groups').hidden=true;

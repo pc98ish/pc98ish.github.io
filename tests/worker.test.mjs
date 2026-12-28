@@ -39,6 +39,7 @@ test('guest frames, input and forced termination are isolated from host',async()
   const frame=await waitFor('screen');assert.equal(frame.rgba.length,16);w.postMessage({type:'screenAck'});
   next=waitFor('audio');w.postMessage({type:'audio',enabled:true});const audio=await next;assert.equal(audio.sampleRate,44100);assert.deepEqual(audio.samples,new Int16Array([0,123,-123,0]));
   next=waitFor('disk-saved');w.postMessage({type:'saveDisk'});assert.deepEqual((await next).bytes,new Uint8Array([42]));
+  next=waitFor('folder-snapshot');w.postMessage({type:'folderSnapshot'});assert.deepEqual((await next).bytes,new Uint8Array([42]));
   next=waitFor('typed');w.postMessage({type:'tap',char:'A'});assert.deepEqual(await next,{type:'typed',code:29,opts:{shift:true,ctrl:false}});
   next=waitFor('native-text');w.postMessage({type:'text',text:'10 PRINT A'});assert.equal((await next).text,'10 PRINT A');
   next=waitFor('typed');w.postMessage({type:'tap',code:'Enter'});assert.deepEqual(await next,{type:'typed',code:28,opts:{shift:false,ctrl:false}});

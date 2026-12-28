@@ -1,10 +1,10 @@
 // All guest execution lives here; terminating this Worker never calls into a frozen guest.
 import {startupCommand} from './bundled.js';
-import {keyboardTap} from './text-keyboard.js?v=0.1.50';
-import {MouseButtons,SOUND_BOARDS} from './control-profile.js?v=0.1.50';
-import {cursorStep} from './cursor-tap.js?v=0.1.50';
-import {chingMouseStep} from './ching-touch.js?v=0.1.50';
-import {thumbnailPixels,canCaptureThumbnail} from './thumbnail.js?v=0.1.50';
+import {keyboardTap} from './text-keyboard.js?v=0.1.51';
+import {MouseButtons,SOUND_BOARDS} from './control-profile.js?v=0.1.51';
+import {cursorStep} from './cursor-tap.js?v=0.1.51';
+import {chingMouseStep} from './ching-touch.js?v=0.1.51';
+import {thumbnailPixels,canCaptureThumbnail} from './thumbnail.js?v=0.1.51';
 const mouse=new MouseButtons();let lastMouse=0,cursorTarget=null;
 const directQueue=[];let directActive=null,directAfter=0;
 function cancelDirect(){directQueue.length=0;directActive=null;directAfter=0}
@@ -75,13 +75,13 @@ self.onmessage=async({data:m})=>{try{
   if(current.archive){pc.insertDisk('fdd',0,m.boot.filename,m.boot.bytes);pc.insertDisk('fdd',1,current.filename,current.bytes)}
   else {pc.insertDisk(current.kind,0,current.filename,current.bytes);if(current.dataDisk)pc.insertDisk('fdd',1,'microef.hdm',current.dataDisk)}
   pc.reset();send('ready');tick();
- }else if(m.type==='saveDisk'){
+ }else if(m.type==='saveDisk'||m.type==='folderSnapshot'){
   try{
    if(!pc||!current?.filename)throw Error('ディスクがありません');
    const bytes=pc.readDisk(current.filename);
    if(bytes.length!==current.bytes.length)throw Error('ディスクのサイズが変わりました');
-   postMessage({type:'disk-saved',bytes},[bytes.buffer]);
-  }catch(e){send('disk-save-error',{message:e.message})}
+   postMessage({type:m.type==='folderSnapshot'?'folder-snapshot':'disk-saved',bytes},[bytes.buffer]);
+  }catch(e){send(m.type==='folderSnapshot'?'folder-snapshot-error':'disk-save-error',{message:e.message})}
   }else if(m.type==='chingTouch'){
   if(pc&&['ching','jwc'].includes(current?.id)&&Number.isInteger(m.x)&&m.x>=0&&m.x<640&&Number.isInteger(m.y)&&m.y>=0&&m.y<400&&directQueue.length<8)directQueue.push({x:m.x,y:m.y,button:[1,2].includes(m.button)?m.button:0,deadline:pc.frames+120});
  }else if(m.type==='mouseMove'){

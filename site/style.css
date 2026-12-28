@@ -274,3 +274,8 @@ body.playing.layout-rotated #player{
 .player.native-input-active .native-key-row button{min-height:24px;height:clamp(24px,calc(var(--native-height,100dvh) * .065),31px);padding:1px 0;line-height:1}
 .player.native-input-active .native-symbol-row button{font-size:clamp(13px,calc(3.8 * var(--layout-vw,1vw)),17px)}
 .player.native-input-active .native-bottom-row button{min-height:22px;height:22px;font-size:12px}
+
+.folder-setting{border-top:1px solid #526078;padding:8px 0 3px;display:grid;gap:4px}
+.folder-setting p{font-size:12px;line-height:1.45;margin:0;overflow-wrap:anywhere;color:#c8d8e5}
+.folder-setting strong{font-size:13px}
+.folder-setting .settings-actions{justify-content:flex-start}
