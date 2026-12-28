@@ -26,6 +26,57 @@
       "source": "User-supplied DEPTH100.LZH"
     },
 
+,
+{
+  "id": "tochipuyo",
+  "title": "栃ぷよ Extra",
+  "type": "archive",
+  "path": "approved/tp100.lzh",
+  "size": 136753,
+  "sha256": "04264ec735be9d5fd6bc681ac54de175c50fdae200293066e25c681121c184d9",
+  "command": "TP1.EXE",
+  "permission": "Freeware; redistribution permission not explicitly confirmed.",
+  "audioRights": "Audio rights not verified.",
+  "source": "User-supplied tp100.lzh"
+},
+{
+  "id": "mimiris",
+  "title": "ぽよぽよMiMiリス",
+  "type": "archive",
+  "path": "approved/n3_011.lzh",
+  "size": 65944,
+  "sha256": "42834c8b0f4c69d6a8e2ea0ceb2947f9ea01741fb443cf6650d0d2f3f6135804",
+  "command": "N3.EXE",
+  "permission": "N3.DOC: unchanged redistribution permitted; notification requested.",
+  "audioRights": "N3.DOC states that BGM is not implemented.",
+  "source": "User-supplied n3_011.lzh"
+},
+{
+  "id": "tetosos",
+  "title": "テトソス",
+  "type": "archive",
+  "path": "approved/teto.lzh",
+  "size": 102058,
+  "sha256": "b91266eea01b0e4443753edfa39648c20913d2fc2dc40e800f1674e0d57f11be",
+  "command": "TETO.BAT",
+  "permission": "TETO.DOC: unchanged redistribution permitted under stated conditions.",
+  "audioRights": "FM BGM included; music credits in TETO.DOC.",
+  "source": "User-supplied teto.lzh"
+},
+{
+  "id": "dynablaster",
+  "title": "Dyna Blaster (Bomberman)",
+  "type": "archive",
+  "path": "approved/Bomberman_DOS_EN.zip",
+  "size": 379207,
+  "sha256": "c2602ea82ea13a7363cdf229a30d0f2ef46aea2fccbf34c2fa95f2da826b6869",
+  "command": "DYNA.EXE",
+  "permission": "Redistribution permission not verified.",
+  "audioRights": "MIDI music included; redistribution rights not verified.",
+  "source": "User-supplied Bomberman_DOS_EN.zip"
+},
+
+    
 {
   "id": "car2",
   "title": "Car II GRANDPRIX",
