@@ -35,8 +35,7 @@
       "command": "TP1.EXE",
       "permission": "Freeware; redistribution permission not explicitly confirmed.",
       "audioRights": "Audio rights not verified.",
-      "source": "User-supplied tp100.lzh",
-      "publish": false
+      "source": "User-supplied tp100.lzh"
     },
     {
       "id": "mimiris",
@@ -48,8 +47,7 @@
       "command": "N3.EXE",
       "permission": "N3.DOC: unchanged redistribution permitted; notification requested.",
       "audioRights": "N3.DOC states that BGM is not implemented.",
-      "source": "User-supplied n3_011.lzh",
-      "publish": false
+      "source": "User-supplied n3_011.lzh"
     },
     {
       "id": "tetosos",
@@ -61,8 +59,7 @@
       "command": "TETO.BAT",
       "permission": "TETO.DOC: unchanged redistribution permitted under stated conditions.",
       "audioRights": "FM BGM included; music credits in TETO.DOC.",
-      "source": "User-supplied teto.lzh",
-      "publish": false
+      "source": "User-supplied teto.lzh"
     },
 
     {
