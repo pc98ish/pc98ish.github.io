@@ -132,3 +132,25 @@ test('native installation prompt survives early delivery; fallback stays short a
  assert.equal(pending['shortcut-instructions'].hidden,false);
  assert.match(pending['shortcut-instructions'].textContent,/Chromeの︙/);
 });
+
+test('Play button keeps short tap and keyboard activation; long press suppresses the launch click',t=>{
+ t.mock.timers.enable({apis:['setTimeout']});
+ const el=new EventTarget();el.isConnected=true;el.classList={add(){}};el.setAttribute=()=>{};
+ let opened=0,played=0;
+ bindShortcutPress(el,()=>opened++,{playButton:true});
+ el.addEventListener('click',()=>played++);
+ const trigger=(type,props={})=>el.dispatchEvent(Object.assign(new Event(type,{cancelable:true}),props));
+ const down=()=>trigger('pointerdown',{button:0,isPrimary:true,pointerId:1,clientX:5,clientY:5});
+ const up=()=>trigger('pointerup',{pointerId:1});
+ down();t.mock.timers.tick(100);up();trigger('click',{detail:1});assert.equal(played,1);assert.equal(opened,0);
+ down();t.mock.timers.tick(550);up();trigger('click',{detail:1});assert.equal(opened,1);assert.equal(played,1);
+ down();up();trigger('click',{detail:1});assert.equal(played,2);
+ assert.equal(trigger('keydown',{key:'Enter'}),true);assert.equal(trigger('keydown',{key:' '}),true);
+ trigger('click',{detail:0});assert.equal(played,3);assert.equal(opened,1);
+ trigger('keydown',{key:'F10',shiftKey:true});assert.equal(opened,2);
+});
+test('Play long press is attached independently of the thumbnail',async()=>{
+ const app=await readFile(new URL('../site/app.js',import.meta.url),'utf8');
+ assert.match(app,/if\(shortcutGames.has\(row.id\)\)bindShortcutPress\(button,[^\n]+\{playButton:true\}\);button.onclick/);
+ assert.match(app,/shortcut-icon-note'\).hidden=defaultThumbs.has\(row.id\)/);
+});

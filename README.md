@@ -2,6 +2,10 @@
 
 Smartphone-friendly PC-98 freeware player. Independent project; not affiliated with NEC or Bio_100%.
 
+## Preview 0.1.63
+
+- Open the per-game installation menu by long-pressing 遊ぶ, even without a thumbnail. Ordinary taps and keyboard activation still play; suppress the long-press release click. Indicate when the published launcher uses the shared icon instead of a dedicated icon. No change to saved thumbnails, game data, catalog, or sound.
+
 ## Preview 0.1.62
 
 - Preserve long-press → インストール for per-game shortcuts. Capture Chrome's installation event before the manifest is loaded, retain the native confirmation button when available, and replace the explanatory page with a compact launcher and explicit fallback help only on request. No catalog or sound settings changed.
