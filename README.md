@@ -2,6 +2,10 @@
 
 Smartphone-friendly PC-98 freeware player. Independent project; not affiliated with NEC or Bio_100%.
 
+## Preview 0.1.62
+
+- Preserve long-press → インストール for per-game shortcuts. Capture Chrome's installation event before the manifest is loaded, retain the native confirmation button when available, and replace the explanatory page with a compact launcher and explicit fallback help only on request. No catalog or sound settings changed.
+
 ## Preview 0.1.61
 
 - Recognize the installed One Must Fall: 2097 archive `omf2097.zip` as PC/AT, choose `OMF.EXE` automatically, and use the dedicated arcade controls. Standard catalog visibility remains controlled only by approved-packages.json; no game archive or publication flag is added by this change.

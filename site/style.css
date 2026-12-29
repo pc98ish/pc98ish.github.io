@@ -242,8 +242,8 @@ body:not(.playing) main{padding-top:12px}
 .shortcut-page h1,.shortcut-page p{margin:0}
 .shortcut-page h1{font-size:22px;overflow-wrap:anywhere}
 .shortcut-page .status:empty{display:none}
-.shortcut-page #shortcut-install-native{width:100%;min-height:46px}
-.shortcut-page #shortcut-install-native[hidden]{display:none}
+.shortcut-page #shortcut-install-native,.shortcut-page #shortcut-install-help{width:100%;min-height:46px}
+.shortcut-page #shortcut-install-native[hidden],.shortcut-page #shortcut-install-help[hidden],.shortcut-page #shortcut-instructions[hidden]{display:none}
 
 
 /* Browser-denied rotation fallback: rotate the whole player, not its canvas.

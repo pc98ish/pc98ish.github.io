@@ -4,6 +4,7 @@ import {mkdtemp,mkdir,writeFile,readFile,rm} from 'node:fs/promises';
 import {join} from 'node:path';
 import {inflateSync} from 'node:zlib';
 import {tmpdir} from 'node:os';
+import {runInNewContext} from 'node:vm';
 import {shortcutId,directGame,gameLink,installLink,installMode,shortcutManifest,shortcutCatalog} from '../site/shortcut-core.js';
 import {bindShortcutPress} from '../site/shortcut-press.js';
 import {generateShortcuts,squareIcon,iconCrop,launcherHTML,playerHTML} from '../scripts/generate-shortcuts.mjs';
@@ -96,4 +97,38 @@ test('playing updates the document title and leaving a dedicated launcher return
  assert.match(app,/function showPlayer[^\n]*\n document.title=title/);
  assert.ok(app.includes("document.title='PC98ish'"));
  assert.ok(app.includes("if(document.body.dataset.game){location.replace(new URL('./',document.baseURI).href);return}"));
+});
+
+test('install prompt is captured before manifest loading and the launcher is compact',()=>{
+ const html=launcherHTML('ching','青海','icon.png','0.1.62');
+ assert.ok(html.indexOf('beforeinstallprompt')<html.indexOf('rel="manifest"'));
+ assert.match(html,/pc98InstallPrompt=e/);
+ assert.match(html,/id="shortcut-install-native" hidden>インストール/);
+ assert.match(html,/id="shortcut-install-help" type="button">インストール方法/);
+ assert.match(html,/id="shortcut-instructions" hidden/);
+});
+
+test('native installation prompt survives early delivery; fallback stays short and on demand',async()=>{
+ const source=(await readFile(new URL('../site/shortcut-page.js',import.meta.url),'utf8')).replace(/^import [^\n]+\n/,'');
+ const make=prompt=>{
+  const names=['shortcut-install-native','shortcut-install-help','shortcut-install-message','shortcut-instructions','shortcut-setup','shortcut-play','shortcut-back'];
+  const nodes=Object.fromEntries(names.map(n=>[n,{hidden:true,textContent:'',addEventListener(k,fn){this[k]=fn},focus(){}}]));
+  const window=new EventTarget();window.pc98InstallPrompt=prompt;
+  runInNewContext(source,{window,document:{body:{dataset:{game:'ching'}},getElementById:id=>nodes[id]},location:{href:'https://pc98ish.github.io/launch/ching/?install=1'},history:{replaceState(){}},navigator:{userAgent:'Android Chrome'},matchMedia:()=>({matches:false}),URL,shortcutId,installMode});
+  return nodes;
+ };
+ let prompts=0;
+ const ready=make({prompt:async()=>{prompts++},userChoice:Promise.resolve({outcome:'accepted'})});
+ assert.equal(ready['shortcut-install-native'].hidden,false);
+ assert.equal(ready['shortcut-install-help'].hidden,true);
+ assert.equal(ready['shortcut-instructions'].hidden,true);
+ await ready['shortcut-install-native'].click();
+ assert.equal(prompts,1);assert.equal(ready['shortcut-install-native'].hidden,true);
+ assert.equal(ready['shortcut-install-message'].textContent,'追加しました。');
+ const pending=make(null);
+ assert.equal(pending['shortcut-install-help'].hidden,false);
+ assert.equal(pending['shortcut-instructions'].hidden,true);
+ pending['shortcut-install-help'].click();
+ assert.equal(pending['shortcut-instructions'].hidden,false);
+ assert.match(pending['shortcut-instructions'].textContent,/Chromeの︙/);
 });
