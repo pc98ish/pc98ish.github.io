@@ -1,9 +1,9 @@
 import {makeFat12,CAPACITY,dosName} from './fat.js';
 import {openArchive} from './archive-core.js';
 import {chooseBootEntry,isDisk,isHard,diskName,archiveDiskEntries} from './disk-import.js';
-import {chooseCommand,flatNames} from './game-catalog.js?v=0.1.66';
-import {prepareJwc,JWC_COMMAND} from './jwc-floppy.js?v=0.1.66';
-import {pcatArchive,pcatCommand,pcatPaths,makePcatBundle} from './pcat-support.js?v=0.1.66';
+import {chooseCommand,flatNames} from './game-catalog.js?v=0.1.67';
+import {prepareJwc,JWC_COMMAND} from './jwc-floppy.js?v=0.1.67';
+import {pcatArchive,pcatCommand,pcatPaths,makePcatBundle} from './pcat-support.js?v=0.1.67';
 async function readAuxiliary(path){const r=await fetch(new URL(path,import.meta.url));if(!r.ok)throw Error('マウスドライバを取得できません');return new Uint8Array(await r.arrayBuffer())}
 export async function parseFile(file,isBoot=false,gameId='',autoCommand=null,readAux=readAuxiliary,platform='auto'){
  if(file.size>64*1024*1024)throw Error('64MB以下のファイルを選択してください');

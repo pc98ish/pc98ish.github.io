@@ -2,6 +2,10 @@
 
 Smartphone-friendly PC-98 freeware player. Independent project; not affiliated with NEC or Bio_100%.
 
+## Preview 0.1.67
+
+- Click or tap a catalog thumbnail to launch the same title as Play, including manually registered titles. Native button keyboard activation is supported. For published shortcuts, preserve long press / right click for installation and sharing, without launching on release.
+
 ## Preview 0.1.66
 
 - Synchronize desktop mouse positions in 青海 (Ching) with the verified Zumi guest cursor instead of accumulating host movement deltas. Clamp hover to the guest bounds, re-align when the mouse returns inside, and execute clicks only after the guest cursor reaches the target. Preserve touch gestures, relative touchpad operation and all other titles.

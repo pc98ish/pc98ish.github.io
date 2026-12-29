@@ -179,3 +179,12 @@ test('shortcut menu offers sharing and copying with text fallback',async()=>{
  const html=await readFile(new URL('../site/index.html',import.meta.url),'utf8');
  assert.match(html,/id="shortcut-share">共有/);assert.match(html,/id="shortcut-copy">URLをコピー/);
 });
+
+test('catalog thumbnail is a native play button with the existing long press guard',async()=>{
+ const app=await readFile(new URL('../site/app.js',import.meta.url),'utf8');
+ assert.match(app,/const imagePlay=document.createElement\('button'\);imagePlay.type='button'/);
+ assert.match(app,/imagePlay.append\(img\);card.append\(imagePlay\)/);
+ assert.match(app,/if\(shortcutGames.has\(row.id\)\)bindShortcutPress\(imagePlay,[^\n]+\{playButton:true\}\)/);
+ assert.match(app,/imagePlay.onclick=\(\)=>playCatalogTitle\(row\)/);
+ assert.match(app,/img.onerror=\(\)=>\{[^\n]+imagePlay.remove\(\)/);
+});
