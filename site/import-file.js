@@ -1,9 +1,10 @@
+import {t} from './i18n.js?v=0.1.72';
 import {makeFat12,CAPACITY,dosName} from './fat.js';
 import {openArchive} from './archive-core.js';
 import {chooseBootEntry,isDisk,isHard,diskName,archiveDiskEntries} from './disk-import.js';
-import {chooseCommand,flatNames} from './game-catalog.js?v=0.1.71';
-import {prepareJwc,JWC_COMMAND} from './jwc-floppy.js?v=0.1.71';
-import {pcatArchive,pcatCommand,pcatPaths,makePcatBundle} from './pcat-support.js?v=0.1.71';
+import {chooseCommand,flatNames} from './game-catalog.js?v=0.1.72';
+import {prepareJwc,JWC_COMMAND} from './jwc-floppy.js?v=0.1.72';
+import {pcatArchive,pcatCommand,pcatPaths,makePcatBundle} from './pcat-support.js?v=0.1.72';
 async function readAuxiliary(path){const r=await fetch(new URL(path,import.meta.url));if(!r.ok)throw Error('マウスドライバを取得できません');return new Uint8Array(await r.arrayBuffer())}
 export async function parseFile(file,isBoot=false,gameId='',autoCommand=null,readAux=readAuxiliary,platform='auto'){
  if(file.size>64*1024*1024)throw Error('64MB以下のファイルを選択してください');
@@ -30,7 +31,7 @@ export async function parseFile(file,isBoot=false,gameId='',autoCommand=null,rea
   const commands=files.filter(f=>!f.name.includes('/')&&/\.(EXE|COM|BAT)$/i.test(f.name)).map(f=>f.name.toUpperCase());if(!commands.length)throw Error('実行ファイルが見つかりません');
   let command=autoCommand||pcatCommand(filename)||chooseCommand(commands,gameId);
   if(command&&!commands.includes(command))throw Error('指定された実行ファイルが書庫にありません');
-  if(!command){const val=prompt('実行ファイルを選択: '+commands.join(', '),commands[0]);if(val===null)throw Error('登録を中止しました');command=val.toUpperCase();if(!commands.includes(command))throw Error('書庫に含まれないファイル名です')}
+  if(!command){const val=prompt(t('実行ファイルを選択: ')+commands.join(', '),commands[0]);if(val===null)throw Error('登録を中止しました');command=val.toUpperCase();if(!commands.includes(command))throw Error('書庫に含まれないファイル名です')}
   if(pcat)return {bytes:await makePcatBundle(files,command),filename:'game.jsdos',kind:'pcat',engine:'pcat',archive:true,command};
   return {bytes:makeFat12(files),filename:'game.hdm',kind:'fdd',archive:true,command};
  }finally{await archive.close()}

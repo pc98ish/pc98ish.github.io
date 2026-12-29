@@ -2,6 +2,10 @@
 
 Smartphone-friendly PC-98 freeware player. Independent project; not affiliated with NEC or Bio_100%.
 
+## Preview 0.1.72
+
+- Localized library, controls, registration, archive viewer and shortcut setup in Japanese, English, French, Spanish, Portuguese, Korean and Simplified Chinese. Browser language is the default; unsupported languages fall back to English. The library language selector saves a manual preference or restores browser detection. Translations are included in the offline assets; guest software, titles and local files are not translated or modified.
+
 ## Preview 0.1.71
 
 - FreeDOS workstation installs EL_BASIC, FD and CALPET in memory from unchanged, checksum-pinned original archives. B: remains the separate folder-backed data disk. EL_BASIC is a command-line compiler and runner, not an interactive BASIC prompt.

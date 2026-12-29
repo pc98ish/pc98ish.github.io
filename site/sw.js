@@ -1,5 +1,6 @@
-import {storeSharedFiles} from './share-inbox.js?v=0.1.71';
-const VERSION='0.1.71',CACHE='pc98ish-offline-'+VERSION,scope=self.registration.scope;
+import {t} from './i18n.js?v=0.1.72';
+import {storeSharedFiles} from './share-inbox.js?v=0.1.72';
+const VERSION='0.1.72',CACHE='pc98ish-offline-'+VERSION,scope=self.registration.scope;
 self.addEventListener('install',e=>e.waitUntil((async()=>{
  // Cache the release's engine and DOS disk so already registered games can start offline.
  // A cache failure must not disable the existing Android file share target.
@@ -31,7 +32,7 @@ self.addEventListener('fetch',e=>{
   e.respondWith((async()=>{
    try{return await fetch(e.request,{cache:'no-store'})}catch{
     try{const cache=await caches.open(CACHE);url.search='';const path=url.pathname.endsWith('/')?new URL(url.href+'index.html'):url;const page=await cache.match(path)||await cache.match(new URL('index.html',scope));if(page)return page}catch{}
-    return new Response('オフラインのため起動できません。最初のアクセスは通信が必要です。',{status:503,headers:{'Content-Type':'text/plain; charset=utf-8'}});
+    return new Response(t('オフラインのため起動できません。最初のアクセスは通信が必要です。'),{status:503,headers:{'Content-Type':'text/plain; charset=utf-8'}});
    }
   })());return;
  }

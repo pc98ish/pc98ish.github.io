@@ -354,3 +354,12 @@ body.playing.layout-rotated #player{
 
 /* Five mode selector: wrap on small devices; keep the native pointer for apps without a guest cursor. */
 .quick-control-menu{flex-wrap:wrap}.quick-control-menu button{flex:1 1 auto}.screen-mode.screen-mouse canvas{cursor:default}.screen-mode.screen-mouse canvas.ching-hide-host{cursor:none}
+
+/* Keep the language switch in the library header, never over the guest screen. */
+#language-select{font:inherit;font-size:12px;max-width:120px;min-width:0;padding:7px 3px;border:1px solid var(--line);border-radius:8px;background:white;color:var(--ink)}
+header:has(#language-select){flex-wrap:wrap;gap:8px}
+@media(max-width:420px){header:has(#language-select){padding:8px;gap:6px}header:has(#language-select) .brand{font-size:19px}header:has(#language-select) .brand img{width:36px;height:36px}#language-select{max-width:104px}}
+/* Translations can be longer than Japanese; keep all header controls reachable. */
+html:not([lang="ja"]) .player-head{flex-wrap:wrap}
+html:not([lang="ja"]) .player-head button{white-space:normal;overflow-wrap:anywhere}
+html:not([lang="ja"]) .minor button{overflow-wrap:anywhere;min-width:0}

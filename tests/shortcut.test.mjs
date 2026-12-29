@@ -109,12 +109,12 @@ test('install prompt is captured before manifest loading and the launcher is com
 });
 
 test('native installation prompt survives early delivery; fallback stays short and on demand',async()=>{
- const source=(await readFile(new URL('../site/shortcut-page.js',import.meta.url),'utf8')).replace(/^import [^\n]+\n/,'');
+ const source=(await readFile(new URL('../site/shortcut-page.js',import.meta.url),'utf8')).replace(/^import [^\n]+\n/gm,'');
  const make=prompt=>{
   const names=['shortcut-install-native','shortcut-install-help','shortcut-install-message','shortcut-instructions','shortcut-setup','shortcut-play','shortcut-back'];
   const nodes=Object.fromEntries(names.map(n=>[n,{hidden:true,textContent:'',addEventListener(k,fn){this[k]=fn},focus(){}}]));
   const window=new EventTarget();window.pc98InstallPrompt=prompt;
-  runInNewContext(source,{window,document:{body:{dataset:{game:'ching'}},getElementById:id=>nodes[id]},location:{href:'https://pc98ish.github.io/launch/ching/?install=1'},history:{replaceState(){}},navigator:{userAgent:'Android Chrome'},matchMedia:()=>({matches:false}),URL,shortcutId,installMode});
+  runInNewContext(source,{window,document:{body:{dataset:{game:'ching'}},getElementById:id=>nodes[id]},location:{href:'https://pc98ish.github.io/launch/ching/?install=1'},history:{replaceState(){}},navigator:{userAgent:'Android Chrome'},matchMedia:()=>({matches:false}),URL,shortcutId,installMode,t:s=>s,localizeStatic:()=>{}});
   return nodes;
  };
  let prompts=0;

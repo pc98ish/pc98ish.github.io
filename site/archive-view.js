@@ -1,8 +1,9 @@
+import {t,msg} from './i18n.js?v=0.1.72';
 import {archiveKind,byteSize,downloadName,looksBinary,decodeText,hexDump,MAX_ARCHIVE} from './archive-utils.js';
 const $=id=>document.getElementById(id);
 let worker=null,entries=[],archiveName='',active=null,preview=null,busy=false;
 const dialog=$('archive-dialog'),fileInput=$('archive-file'),list=$('archive-list');
-const status=message=>$('archive-status').textContent=message;
+const status=message=>$('archive-status').textContent=msg(message);
 function setBusy(value){
  busy=value;$('archive-zip').disabled=busy||!entries.length;
  $('archive-download').disabled=busy||active===null;
@@ -24,13 +25,13 @@ fileInput.onchange=()=>{
  const file=fileInput.files?.[0];fileInput.value='';if(!file||!dialog.open)return;
  reset();archiveName=file.name;$('archive-name').textContent=archiveName;
  try{archiveKind(file.name);if(file.size>MAX_ARCHIVE)throw Error('書庫ファイルは64MBまでです。');
-  const w=new Worker(new URL('./archive-worker.js?v=0.1.71',import.meta.url),{type:'module'});worker=w;
+  const w=new Worker(new URL('./archive-worker.js?v=0.1.72',import.meta.url),{type:'module'});worker=w;
   setBusy(true);status('書庫を読み込んでいます…');
   w.onmessage=({data:m})=>{
    if(worker!==w)return;
    setBusy(false);
    if(m.type==='list'){
-    entries=m.entries;$('archive-info').textContent=entries.length+' ファイル · 解凍後 '+byteSize(m.total);
+    entries=m.entries;$('archive-info').textContent=t('{0} ファイル · 解凍後 {1}',entries.length,byteSize(m.total));
     renderList();setBusy(false);status(entries.length?'ファイルを選ぶと中身を表示できます。':'書庫にファイルがありません。');
    }else if(m.type==='preview'){
     if(active!==m.id)return;preview={bytes:m.bytes,total:m.total};
@@ -42,7 +43,7 @@ fileInput.onchange=()=>{
     saveBytes(m.bytes,downloadName(archiveName.replace(/\.(lzh|lha|zip)$/i,'')+'_extracted.zip'),'application/zip');status('ZIPの保存を開始しました。');
    }else if(m.type==='error'){
     if(m.operation==='open'){stop();entries=[];setBusy(false)}
-    if(m.operation==='preview')$('archive-preview').textContent='表示できません: '+m.message;
+    if(m.operation==='preview')$('archive-preview').textContent=msg('表示できません: '+m.message);
     status('処理できません: '+m.message);
    }
   };
@@ -64,7 +65,7 @@ function select(id){
  if(busy||!worker)return;
  active=id;preview=null;
  $('archive-detail').hidden=false;$('archive-selected').textContent=entries[id].name;
- $('archive-preview').textContent='読み込み中…';$('archive-preview-info').textContent='';
+ $('archive-preview').textContent=t('読み込み中…');$('archive-preview-info').textContent='';
  renderList();setBusy(true);status('選択したファイルを解凍しています…');
  worker.postMessage({type:'preview',id});
 }
@@ -73,12 +74,12 @@ function renderPreview(){
  const {bytes,total}=preview,isHex=$('archive-preview-mode').value==='hex';
  $('archive-encoding').disabled=isHex;
  if(isHex){
-  $('archive-preview').textContent=hexDump(bytes)||'（空のファイル）';
-  $('archive-preview-info').textContent=byteSize(Math.min(total,4096))+' / '+byteSize(total)+' を16進数表示';
+  $('archive-preview').textContent=hexDump(bytes)||t('（空のファイル）');
+  $('archive-preview-info').textContent=t('{0} / {1} を16進数表示',byteSize(Math.min(total,4096)),byteSize(total));
  }else{
   const {text,encoding}=decodeText(bytes,$('archive-encoding').value);
-  $('archive-preview').textContent=text||'（空のファイル）';
-  $('archive-preview-info').textContent=(encoding==='shift_jis'?'Shift-JIS':encoding.toUpperCase())+' · '+byteSize(bytes.length)+' / '+byteSize(total)+' を表示';
+  $('archive-preview').textContent=text||t('（空のファイル）');
+  $('archive-preview-info').textContent=t('{0} を表示',(encoding==='shift_jis'?'Shift-JIS':encoding.toUpperCase())+' · '+byteSize(bytes.length)+' / '+byteSize(total));
  }
 }
 $('archive-preview-mode').onchange=renderPreview;

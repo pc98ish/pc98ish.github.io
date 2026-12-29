@@ -1,28 +1,31 @@
-import {validateAutoManifest,fetchAutoFile,loadLastAutoManifest,rememberAutoManifest} from './auto-library.js?v=0.1.71';
-import {parseFile} from './import-file.js?v=0.1.71';
+import {t,msg,describe,localizeStatic,setupLanguageSelect} from './i18n.js?v=0.1.72';
+import {validateAutoManifest,fetchAutoFile,loadLastAutoManifest,rememberAutoManifest} from './auto-library.js?v=0.1.72';
+import {parseFile} from './import-file.js?v=0.1.72';
 import {makeFat12} from './fat.js';
-import {assembleWorkstation} from './workstation.js?v=0.1.71';
-import {drawings,workFiles,workFileName,sameBytes,exportDrawings,importNewDrawings,folderSetting} from './folder-sync.js?v=0.1.71';
+import {assembleWorkstation} from './workstation.js?v=0.1.72';
+import {drawings,workFiles,workFileName,sameBytes,exportDrawings,importNewDrawings,folderSetting} from './folder-sync.js?v=0.1.72';
 import {lateral,direction} from './input.js';
 import {bundled} from './bundled.js';
 import {TWO_HD} from './disk-import.js';
-import {withDeadline,jsonWithDeadline} from './startup.js?v=0.1.71';
+import {withDeadline,jsonWithDeadline} from './startup.js?v=0.1.72';
 const $=id=>document.getElementById(id);
+localizeStatic();
+setupLanguageSelect($('language-select'),()=>{if(playing||launching||fileBusy||$('archive-dialog').open){status(t('登録処理中です。完了後に言語を変更してください。'));return false}return true});
 const standalone=matchMedia('(display-mode: standalone)').matches||matchMedia('(display-mode: fullscreen)').matches||navigator.standalone===true;
 const directLaunch=!!(document.body.dataset.game||new URL(location.href).searchParams.get('game'));
 let fullscreenOnInteraction=false,fullscreenPending=false,selectedOrientation=null,virtualRotation=false;
-const status=(s,play=false)=>$(play?'play-status':'global-status').textContent=s;
-import {pcatArchive,isOmfGame,omfKeys,arcadeStick} from './pcat-support.js?v=0.1.71';
-import {names,recognize,isUtility} from './game-catalog.js?v=0.1.71';
-import {takeSharedFiles,validateFiles} from './share-inbox.js?v=0.1.71';
-import {nativeText} from './text-keyboard.js?v=0.1.71';
-import {defaultProfile,catalogDefaultProfile,storedProfile,serializeProfile,normalizeProfile,mouseDelta,displayOrientation,oppositeOrientation,layoutPoint,layoutRect,orientationLayout,playerViewport} from './control-profile.js?v=0.1.71';
-import {playableCatalog,removeManualRegistration,restoreManualRegistration} from './catalog-view.js?v=0.1.71';
-import {shortcutId,installLink,shareLink,directGame} from './shortcut-core.js?v=0.1.71';
-import {bindShortcutPress} from './shortcut-press.js?v=0.1.71';
-import {initialZoom,constrainZoom,gestureZoom,guestPoint,directButton,chingHideHostCursor} from './screen-zoom.js?v=0.1.71';
-import {guestCell} from './cursor-tap.js?v=0.1.71';
-import {THUMB_WIDTH,THUMB_HEIGHT,thumbId,validateThumbManifest,playThumbSession,beginPlayThumb,notePlayThumb,samplePlayThumb} from './thumbnail.js?v=0.1.71';
+const status=(s,play=false)=>$(play?'play-status':'global-status').textContent=msg(s);
+import {pcatArchive,isOmfGame,omfKeys,arcadeStick} from './pcat-support.js?v=0.1.72';
+import {names,recognize,isUtility} from './game-catalog.js?v=0.1.72';
+import {takeSharedFiles,validateFiles} from './share-inbox.js?v=0.1.72';
+import {nativeText} from './text-keyboard.js?v=0.1.72';
+import {defaultProfile,catalogDefaultProfile,storedProfile,serializeProfile,normalizeProfile,mouseDelta,displayOrientation,oppositeOrientation,layoutPoint,layoutRect,orientationLayout,playerViewport} from './control-profile.js?v=0.1.72';
+import {playableCatalog,removeManualRegistration,restoreManualRegistration} from './catalog-view.js?v=0.1.72';
+import {shortcutId,installLink,shareLink,directGame} from './shortcut-core.js?v=0.1.72';
+import {bindShortcutPress} from './shortcut-press.js?v=0.1.72';
+import {initialZoom,constrainZoom,gestureZoom,guestPoint,directButton,chingHideHostCursor} from './screen-zoom.js?v=0.1.72';
+import {guestCell} from './cursor-tap.js?v=0.1.72';
+import {THUMB_WIDTH,THUMB_HEIGHT,thumbId,validateThumbManifest,playThumbSession,beginPlayThumb,notePlayThumb,samplePlayThumb} from './thumbnail.js?v=0.1.72';
 const canvas=$('screen'),ctx=canvas.getContext('2d',{alpha:false});
 const localThumbs=new Map();let defaultThumbs=new Set();
 const thumbKey=id=>'pc98ish-play-thumb-v2:'+id;
@@ -56,8 +59,8 @@ function setGameKeys(item){
   b.dataset.key=def?def[0]:key;
   b.textContent=def?def[1]:label;
   if(def){
-   const detail=document.createElement('small');detail.textContent=def[2];b.append(detail);
-   b.setAttribute('aria-label',def[2]+' '+def[1]);b.title=def[2]+' ('+def[0]+')';
+   const detail=document.createElement('small');detail.textContent=t(def[2]);b.append(detail);
+   b.setAttribute('aria-label',t(def[2])+' '+def[1]);b.title=t(def[2])+' ('+def[0]+')';
   }else{
    if(aria===null)b.removeAttribute('aria-label');else b.setAttribute('aria-label',aria);
    if(title===null)b.removeAttribute('title');else b.title=title;
@@ -137,7 +140,7 @@ for(const b of document.querySelectorAll('[data-native-key],[data-native-char],#
 $('native-form').querySelector('button').addEventListener('pointerdown',e=>e.preventDefault());
 function showSymbolBank(symbols){
  $('native-symbols').hidden=!symbols;$('native-other').hidden=symbols;
- const toggle=$('native-bank-toggle');toggle.textContent=symbols?'F・特殊':'記号';toggle.setAttribute('aria-pressed',String(symbols));
+ const toggle=$('native-bank-toggle');toggle.textContent=symbols?t('F・特殊'):t('記号');toggle.setAttribute('aria-pressed',String(symbols));
 }
 $('native-bank-toggle').addEventListener('pointerdown',e=>e.preventDefault());
 $('native-bank-toggle').onclick=()=>{showSymbolBank($('native-symbols').hidden);touchFeedback()};
@@ -198,7 +201,7 @@ for(const event of ['pointerup','pointercancel','lostpointercapture'])zoomWrap.a
 });
 $('zoom-reset').addEventListener('pointerdown',e=>e.preventDefault());
 $('zoom-reset').onclick=resetScreenZoom;
-function syncDirectMode(){const b=$('direct-click-mode');b.hidden=profileId!=='jwc'||!directTouch();b.textContent=directRight?'タップ:R':'タップ:L';b.setAttribute('aria-pressed',String(directRight))}
+function syncDirectMode(){const b=$('direct-click-mode');b.hidden=profileId!=='jwc'||!directTouch();b.textContent=directRight?t('タップ:R'):t('タップ:L');b.setAttribute('aria-pressed',String(directRight))}
 $('direct-click-mode').onclick=()=>{directRight=!directRight;syncDirectMode();touchFeedback()};
 function showQuickControls(open){
  const menu=$('quick-control-menu');menu.hidden=!open;$('quick-controls').setAttribute('aria-expanded',String(open));
@@ -273,7 +276,7 @@ function syncOrientation(){
  body.classList.toggle('layout-rotated',rotated);
  if(changed){releaseAll();resetScreenZoom();zero=null;syncNativeViewport()}
  $('orientation-select').value=layout;
- $('mode-switch').textContent=oppositeOrientation(layout)==='portrait'?'縦画面':'横画面';
+ $('mode-switch').textContent=oppositeOrientation(layout)==='portrait'?t('縦画面'):t('横画面');
 }
 async function lockSelectedOrientation(direction=profile.orientation){
  if(!playing)return;
@@ -379,7 +382,7 @@ for(const b of document.querySelectorAll('[data-mouse-button]')){
  b.addEventListener('contextmenu',e=>e.preventDefault());
 }
 function releaseTilt(){setKey('tilt-left','ArrowLeft',false);setKey('tilt-right','ArrowRight',false);tiltDir=0}
-function setTiltState(v){tilt=v;releaseTilt();zero=null;filtered=0;$('tilt').textContent='傾斜操作 '+(v?'ON':'OFF');$('tilt').setAttribute('aria-pressed',String(v))}
+function setTiltState(v){tilt=v;releaseTilt();zero=null;filtered=0;$('tilt').textContent=t(v?'傾斜操作 ON':'傾斜操作 OFF');$('tilt').setAttribute('aria-pressed',String(v))}
 let sensorSeen=0;
 window.addEventListener('deviceorientation',e=>{
  if(!tilt||!playing||document.hidden)return;
@@ -434,10 +437,10 @@ function touchFeedback(){
 }
 function syncSoundButtons(){
  const enabled=!!profile.sound,actual=enabled&&audioOn;
- $('sound-quick').textContent=actual?'音ON':enabled?'音開始':'音OFF';
- $('sound-quick').setAttribute('aria-label',actual?'ゲーム音を消す':enabled?'ゲーム音を開始':'ゲーム音を有効にする');
+ $('sound-quick').textContent=t(actual?'音ON':enabled?'音開始':'音OFF');
+ $('sound-quick').setAttribute('aria-label',t(actual?'ゲーム音を消す':enabled?'ゲーム音を開始':'ゲーム音を有効にする'));
  $('sound-quick').classList.toggle('audio-wait',enabled&&!actual);
- $('sound').textContent=actual?'音声 ON':enabled?'音声を開始':'音声 OFF';
+ $('sound').textContent=t(actual?'音声 ON':enabled?'音声を開始':'音声 OFF');
 }
 function clearAudioQueue(){
  for(const source of audioSources){try{source.stop()}catch{}}audioSources.clear();audioAt=audio?.currentTime||0;
@@ -507,16 +510,16 @@ function drawDemo(){canvas.width=640;canvas.height=400;ctx.fillStyle='#0c1422';c
 function tick(){if(!playing)return;raf=requestAnimationFrame(tick);if(document.hidden)return;if(tilt&&sensorSeen&&performance.now()-sensorSeen>1000)releaseTilt();if(demo)drawDemo()}
 // A selected folder is real user storage, never a directory on the web server.
 let folderOwner=null,folderHandle=null,folderAllowed=false,folderKnown=new Map(),folderTimer=0,folderPending=0,folderBusy=false,folderManual=false,folderCandidate=null,folderLast=null,folderGeneration=0,folderExit=false,folderOutcome=null;
-const folderText=message=>{$('folder-status').textContent=message};
+const folderText=message=>{$('folder-status').textContent=msg(message)};
 const folderTitle=id=>id==='freedos'||id==='jwc';
 const folderActive=()=>current?.id==='freedos'||current?.id==='jwc'&&folderAllowed;
 function folderControls(){
  const supported=typeof window.showDirectoryPicker==='function';
  const location=$('work-folder-location');location.hidden=profileId!=='freedos';
  const workHandle=folderOwner==='freedos'?folderHandle:null;
- location.textContent=workHandle?'B: → '+workHandle.name+(folderAllowed?'（同期）':'（要許可）'):'B: → 端末内（フォルダ未設定）';
- location.title=location.textContent+'／フォルダ名（絶対パスはブラウザから取得不可）';
- $('jwc-folder').hidden=!folderTitle(profileId);$('folder-label').textContent=profileId==='freedos'?'作業フォルダ（B:）':'図面の保存フォルダ';
+ location.textContent=workHandle?'B: → '+workHandle.name+t(folderAllowed?'（同期）':'（要許可）'):t('B: → 端末内（フォルダ未設定）');
+ location.title=location.textContent+t('／フォルダ名（絶対パスはブラウザから取得不可）');
+ $('jwc-folder').hidden=!folderTitle(profileId);$('folder-label').textContent=t(profileId==='freedos'?'作業フォルダ（B:）':'図面の保存フォルダ');
  $('folder-select').disabled=!supported||folderBusy;
  $('folder-clear').hidden=!folderHandle;
  $('folder-clear').disabled=folderBusy;
@@ -550,10 +553,10 @@ async function prepareFolder(item){
   folderHandle=await folderSetting(undefined,item.id);
   if(!folderHandle){folderText('未設定');return item}
   folderAllowed=await folderHandle.queryPermission({mode:'readwrite'})==='granted';
-  if(!folderAllowed){folderText(folderHandle.name+'：保存先を選び直してください');return item}
+  if(!folderAllowed){folderText(t('{0}：保存先を選び直してください',folderHandle.name));return item}
   const result=await importNewDrawings(folderHandle,work?item.dataDisk:item.bytes,work?workFileName:undefined);
   folderKnown=result.known;
-  folderText(folderHandle.name+'：自動同期 ON'+(result.added?'（'+result.added+'件読み込み）':'')+(result.conflicts.length?'／同名の内容違い: '+result.conflicts.join(', '):''));
+  folderText(t('{0}：自動同期 ON',folderHandle.name)+(result.added?t('（{0}件読み込み）',result.added):'')+(result.conflicts.length?t('／同名の内容違い: ')+result.conflicts.join(', '):''));
   if(work){await folderSetting(result.bytes,'freedos-data');return {...item,dataDisk:result.bytes}}
   if(result.bytes!==item.bytes){const updated={...item,bytes:result.bytes};await dbOp('readwrite','put',updated);items.set(item.id,updated);return updated}
  }catch(e){folderAllowed=false;folderText('フォルダを利用できません: '+e.message)}
@@ -580,8 +583,8 @@ async function receiveFolderSnapshot(bytes,w){
   const result=folderAllowed&&dir?await exportDrawings(dir,files,known,work?workFileName:undefined):{conflicts:[],written:[]};
   if(generation!==folderGeneration||worker!==w)return;
   folderLast=bytes;folderCandidate=bytes;folderOutcome=result.conflicts.length===0;
-  const message=result.conflicts.length?'同名ファイルを上書きせず保留: '+result.conflicts.join(', '):result.written.length?'保存完了: '+result.written.join(', '):'自動同期 ON（'+files.length+'件）';
-  folderText(folderAllowed&&dir?dir.name+'：'+message:'仮想B: 保存済み（'+files.length+'件）');
+  const message=result.conflicts.length?'同名ファイルを上書きせず保留: '+result.conflicts.join(', '):result.written.length?'保存完了: '+result.written.join(', '):t('自動同期 ON（{0}件）',files.length);
+  folderText(folderAllowed&&dir?dir.name+'：'+msg(message):t('仮想B: 保存済み（{0}件）',files.length));
   if(manual||result.written.length||result.conflicts.length)status(message,true);
  }catch(e){
   if(generation===folderGeneration){folderOutcome=false;folderText('同期できません: '+e.message);if(e.name==='NotAllowedError'||e.name==='SecurityError'){folderAllowed=false;if(current?.id!=='freedos')clearInterval(folderTimer)}if(manual)status('フォルダに保存できません: '+e.message,true)}
@@ -593,7 +596,7 @@ $('folder-select').onclick=async()=>{
  try{
   const dir=await window.showDirectoryPicker({id:'pc98ish-'+id,mode:'readwrite',startIn:folderOwner===id&&folderHandle?folderHandle:'documents'});
   if(worker!==w||current?.id!==id)return;
-  await folderSetting(dir,id);folderHandle=dir;folderAllowed=true;folderKnown=new Map();folderText(dir.name+'：自動同期 ON（既存ファイルは一覧に戻り、再起動すると読み込み）');startFolderPoll();
+  await folderSetting(dir,id);folderHandle=dir;folderAllowed=true;folderKnown=new Map();folderText(t('{0}：自動同期 ON（既存ファイルは一覧に戻り、再起動すると読み込み）',dir.name));startFolderPoll();
  }catch(e){if(e.name!=='AbortError')folderText('保存先を選べません: '+e.message)}
  finally{folderBusy=false;folderControls();if(folderActive()&&!folderPending)requestFolderSnapshot(false)}
 };
@@ -643,12 +646,12 @@ function closePlayer(){
  const url=new URL(location.href);if(url.searchParams.has('game')){url.searchParams.delete('game');history.replaceState(null,'',url)}
  refresh().then(runAutoLibrary)
 }
-function setFunctionKeys(enabled){releaseAll();$('function-keys').hidden=!enabled;$('function-toggle').setAttribute('aria-pressed',String(enabled));$('function-toggle').textContent='補助キー '+(enabled?'ON':'OFF')}
+function setFunctionKeys(enabled){releaseAll();$('function-keys').hidden=!enabled;$('function-toggle').setAttribute('aria-pressed',String(enabled));$('function-toggle').textContent=t(enabled?'補助キー ON':'補助キー OFF')}
 $('function-toggle').onclick=()=>{setFunctionKeys($('function-keys').hidden);showSettings(false)};
 function startWorker(item){
  stopWorker();releaseAll();current=item;if(isOmfGame(item)&&!autoEntries?.some(e=>e.id===item.id)&&profile.controls==='game'&&!profiles.get(item.id)?.overrides?.controls){profile={...profile,controls:'game2'};applyProfile();}setGameKeys(item);ready=false;$('save-disk').hidden=!storageUsable||!items.has(item.id);status('起動中…',true);
  const pcat=item.engine==='pcat';thumbSession=thumbId(item.id)&&!getLocalThumb(item.id)?playThumbSession():null;$('sound-board').parentElement.hidden=pcat;
- const w=pcat?new Worker(new URL('./pcat-worker.js?v=0.1.71',import.meta.url)):new Worker(new URL('./player-worker.js?v=0.1.71',import.meta.url),{type:'module'});worker=w;
+ const w=pcat?new Worker(new URL('./pcat-worker.js?v=0.1.72',import.meta.url)):new Worker(new URL('./player-worker.js?v=0.1.72',import.meta.url),{type:'module'});worker=w;
  let lastMessage=performance.now();
  const check=()=>{if(worker!==w)return;if(performance.now()-lastMessage>12000&&!document.hidden){chingGuestCursor=null;clearChingHostCursor();status('応答がありません。再起動または強制終了できます。',true)}watchdog=setTimeout(check,4000)};
  watchdog=setTimeout(check,4000);
@@ -666,7 +669,7 @@ function startWorker(item){
   }
   else if(m.type==='disk-save-error'){clearTimeout(saveTimer);$('save-disk').disabled=false;status('ディスクの保存に失敗: '+m.message,true)}
   else if(m.type==='status'){if(m.message.startsWith('DOS起動済み。'))beginPlayThumb(thumbSession,performance.now());status(m.message,true)}
-  else if(m.type==='error'){stopWorker();releaseAll();status('実行エラー: '+m.message+'。再起動または強制終了できます。',true)}
+  else if(m.type==='error'){stopWorker();releaseAll();status(t('実行エラー: {0}。再起動または強制終了できます。',msg(m.message)),true)}
  };
  w.onerror=e=>{if(worker!==w)return;stopWorker();releaseAll();status('エンジンの起動に失敗: '+e.message,true)};
  const {originalArchive,...launchData}=item;
@@ -697,10 +700,10 @@ $('back').onclick=async()=>{
  }finally{folderExit=false;$('back').disabled=false;if(worker===w&&folderActive())folderTimer=setInterval(()=>requestFolderSnapshot(false),1500)}
 };
 $('force').onclick=closePlayer;
-$('demo').onclick=()=>{stopWorker();releaseAll();demoX=320;demoY=200;showPlayer('操作確認',true);enterFullscreen();status('方向キーで四角を動かす操作確認',true)};
+$('demo').onclick=()=>{stopWorker();releaseAll();demoX=320;demoY=200;showPlayer(t('操作確認'),true);enterFullscreen();status('方向キーで四角を動かす操作確認',true)};
 $('reset').onclick=()=>{if(current){showPlayer(current.title,false,current.id);startWorker(current)}};
 $('full').onclick=()=>{fullscreenOnInteraction=false;if(document.fullscreenElement)document.exitFullscreen().catch(()=>{});else enterFullscreen(displayedOrientation(),true)};
-document.addEventListener('fullscreenchange',()=>{$('full').textContent=document.fullscreenElement?'全画面解除':'全画面';settleViewport()});
+document.addEventListener('fullscreenchange',()=>{$('full').textContent=t(document.fullscreenElement?'全画面解除':'全画面');settleViewport()});
 function toggleOptions(){$('text-reset').disabled=$('reset').disabled;showSettings($('options').hidden)}
 $('options-toggle').onclick=toggleOptions;$('text-options-toggle').onclick=toggleOptions;$('options-close').onclick=()=>showSettings(false);
 function chooseOrientation(direction){
@@ -780,10 +783,10 @@ async function copyShortcutURL(){
  const url=selectedShareURL();if(!url)return;
  try{
   await navigator.clipboard.writeText(url);
-  $('shortcut-share-status').textContent='URLをコピーしました。';
+  $('shortcut-share-status').textContent=t('URLをコピーしました。');
  }catch{
   const input=$('shortcut-url');input.value=url;input.hidden=false;input.focus();input.select();
-  $('shortcut-share-status').textContent='選択したURLをコピーしてください。';
+  $('shortcut-share-status').textContent=t('選択したURLをコピーしてください。');
  }
 }
 $('shortcut-copy').onclick=copyShortcutURL;
@@ -819,7 +822,7 @@ $('card-settings-save').onclick=()=>{
  if(!cardSettingsId||!cardSettingsProfile)return;
  const next=normalizeProfile({...cardSettingsProfile,controls:$('card-controls').value,orientation:$('card-orientation').value,screenMouse:$('card-controls').value==='mouse'?cardSettingsProfile.screenMouse:$('card-screen-mouse').checked},gameDefaults(cardSettingsId));
  if(writeProfile(cardSettingsId,next))cardSettings.close();
- else $('card-settings-status').textContent='設定を端末に保存できません。現在のページ内でのみ有効です。';
+ else $('card-settings-status').textContent=t('設定を端末に保存できません。現在のページ内でのみ有効です。');
 };
 const autoAttempted=new Set(),autoPending=new Map();
 async function addAuto(item){
@@ -872,22 +875,22 @@ function renderCatalog(){
   for(const row of rows){
    const card=document.createElement('article');card.className='card origin-'+row.origin;card.id=row.id;
    const local=getLocalThumb(row.id);
-   const standard=defaultThumbs.has(row.id)?'./thumbnails/'+row.id+'.png?v=0.1.71':'';
+   const standard=defaultThumbs.has(row.id)?'./thumbnails/'+row.id+'.png?v=0.1.72':'';
    const thumb=local||standard;
    if(thumb){
-    const imagePlay=document.createElement('button');imagePlay.type='button';imagePlay.className='catalog-thumb-play';imagePlay.setAttribute('aria-label',row.title+'を遊ぶ');
-    const img=document.createElement('img');img.className='catalog-thumb';img.src=thumb;img.alt=row.title+'の起動画面';img.loading='lazy';img.draggable=false;
+    const imagePlay=document.createElement('button');imagePlay.type='button';imagePlay.className='catalog-thumb-play';imagePlay.setAttribute('aria-label',t('{0}を遊ぶ',row.title));
+    const img=document.createElement('img');img.className='catalog-thumb';img.src=thumb;img.alt=t('{0}の起動画面',row.title);img.loading='lazy';img.draggable=false;
     img.onerror=()=>{if(img.getAttribute('src')===standard){defaultThumbs.delete(row.id);imagePlay.remove()}else if(standard)img.src=standard;else imagePlay.remove()};
     imagePlay.append(img);card.append(imagePlay);
     if(shortcutGames.has(row.id))bindShortcutPress(imagePlay,(anchor,point)=>showShortcutMenu(row,anchor,point),{playButton:true});
     imagePlay.onclick=()=>playCatalogTitle(row);
    }
-   const title=document.createElement('h3');title.textContent=row.title;card.append(title);if(shortcutGames.has(row.id)){title.setAttribute('aria-label',row.title+'のショートカットメニュー');bindShortcutPress(title,(anchor,point)=>showShortcutMenu(row,anchor,point))}
-   const origin=document.createElement('span');origin.className='origin-label';origin.textContent=row.origin==='manual'?'手動登録':'標準搭載';card.append(origin);
-   if(row.description){const p=document.createElement('p');p.textContent=row.description;card.append(p)}
-   const button=document.createElement('button');button.className='primary play-button';button.textContent='遊ぶ';button.setAttribute('aria-label',row.title+'を遊ぶ');if(shortcutGames.has(row.id))bindShortcutPress(button,(anchor,point)=>showShortcutMenu(row,anchor,point),{playButton:true});button.onclick=()=>playCatalogTitle(row);
+   const title=document.createElement('h3');title.textContent=row.title;card.append(title);if(shortcutGames.has(row.id)){title.setAttribute('aria-label',t('{0}のショートカットメニュー',row.title));bindShortcutPress(title,(anchor,point)=>showShortcutMenu(row,anchor,point))}
+   const origin=document.createElement('span');origin.className='origin-label';origin.textContent=t(row.origin==='manual'?'手動登録':'標準搭載');card.append(origin);
+   if(row.description){const p=document.createElement('p');p.textContent=describe(row.description);card.append(p)}
+   const button=document.createElement('button');button.className='primary play-button';button.textContent=t('遊ぶ');button.setAttribute('aria-label',t('{0}を遊ぶ',row.title));if(shortcutGames.has(row.id))bindShortcutPress(button,(anchor,point)=>showShortcutMenu(row,anchor,point),{playButton:true});button.onclick=()=>playCatalogTitle(row);
    const actions=document.createElement('div');actions.className='card-actions';actions.append(button);
-   const gear=document.createElement('button');gear.type='button';gear.className='card-settings';gear.textContent='⚙';gear.setAttribute('aria-label',row.title+'の操作設定');gear.title='操作設定';gear.onclick=()=>editCardProfile(row);actions.append(gear);card.append(actions);list.append(card);
+   const gear=document.createElement('button');gear.type='button';gear.className='card-settings';gear.textContent='⚙';gear.setAttribute('aria-label',t('{0}の操作設定',row.title));gear.title=t('操作設定');gear.onclick=()=>editCardProfile(row);actions.append(gear);card.append(actions);list.append(card);
   }
  }
 }
@@ -899,20 +902,20 @@ function renderRegistrationEditor(){
   const entry=autoEntries?.find(e=>e.id===row.id),standard=!!entry;
   const line=document.createElement('div');line.className='registration-row';
   const info=document.createElement('div');const name=document.createElement('strong');name.textContent=row.title;info.append(name);
-  if(standard){const hint=document.createElement('span');hint.className='note';hint.textContent='標準版あり';info.append(hint)}
-  const button=document.createElement('button');button.type='button';button.textContent=standard?'標準版に切替':'登録解除';button.className='registration-remove';
+  if(standard){const hint=document.createElement('span');hint.className='note';hint.textContent=t('標準版あり');info.append(hint)}
+  const button=document.createElement('button');button.type='button';button.textContent=t(standard?'標準版に切替':'登録解除');button.className='registration-remove';
   button.disabled=fileBusy;button.onclick=()=>removeRegistration(row,standard);line.append(info,button);list.append(line);
  }
 }
 async function removeRegistration(row,standard){
  if(fileBusy||launching||playing||items.get(row.id)?.autoInstalled===true)return;
- const message=row.title+' の手動登録を解除しますか？\nこのソフトの仮想ディスク内のセーブ・ハイスコア・作図データも削除されます。'+(standard?'\n標準版は引き続き利用できます。':'');
+ const message=t('{0} の手動登録を解除しますか？\nこのソフトの仮想ディスク内のセーブ・ハイスコア・作図データも削除されます。',row.title)+(standard?'\n'+t('標準版は引き続き利用できます。'):'');
  if(!confirm(message))return;
  fileBusy=true;$('open').disabled=true;renderRegistrationEditor();
  try{
   const removed=await removeManualRegistration(items,row.id,id=>dbOp('readwrite','delete',id));
-  if(removed){localThumbs.delete(row.id);try{localStorage.removeItem(thumbKey(row.id))}catch{}autoAttempted.delete(row.id);$('registration-status').textContent=row.title+' の手動登録を解除しました。';renderCatalog()}
- }catch{$('registration-status').textContent='登録解除に失敗しました。保存データは変更していません。'}
+  if(removed){localThumbs.delete(row.id);try{localStorage.removeItem(thumbKey(row.id))}catch{}autoAttempted.delete(row.id);$('registration-status').textContent=t('{0} の手動登録を解除しました。',row.title);renderCatalog()}
+ }catch{$('registration-status').textContent=t('登録解除に失敗しました。保存データは変更していません。')}
  finally{fileBusy=false;$('open').disabled=false;renderRegistrationEditor();runAutoLibrary()}
 }
 $('edit-library').onclick=()=>{if(playing||launching||fileBusy)return;$('registration-status').textContent='';renderRegistrationEditor();$('registration-dialog').showModal()};
@@ -936,12 +939,12 @@ async function refresh(){
 async function initAutoLibrary({autoStart=true}={}){
  let listError=false;
  await Promise.all([
-  (async()=>{try{autoEntries=validateAutoManifest(await jsonWithDeadline('./auto-library.json?v=0.1.71'));rememberAutoManifest(autoEntries)}catch{listError=true}})(),
-  (async()=>{try{defaultThumbs=validateThumbManifest(await jsonWithDeadline('./thumbnails.json?v=0.1.71'))}catch{}})(),
-  (async()=>{try{const ids=await jsonWithDeadline('./shortcut-games.json?v=0.1.71');if(Array.isArray(ids))shortcutGames=new Set(ids.filter(shortcutId))}catch{}})()
+  (async()=>{try{autoEntries=validateAutoManifest(await jsonWithDeadline('./auto-library.json?v=0.1.72'));rememberAutoManifest(autoEntries)}catch{listError=true}})(),
+  (async()=>{try{defaultThumbs=validateThumbManifest(await jsonWithDeadline('./thumbnails.json?v=0.1.72'))}catch{}})(),
+  (async()=>{try{const ids=await jsonWithDeadline('./shortcut-games.json?v=0.1.72');if(Array.isArray(ids))shortcutGames=new Set(ids.filter(shortcutId))}catch{}})()
  ]);
  renderCatalog();$('edit-library').disabled=false;if($('registration-dialog').open)renderRegistrationEditor();
- if(listError)status((autoEntries===null?'標準搭載ソフトの一覧を取得できませんでした。端末に保存済みのソフトを表示しています。':'最新の一覧を取得できませんでした。最後に取得した一覧を表示しています。')+(!storageUsable?' 端末保存も利用できません。':''));
+ if(listError)status(t(autoEntries===null?'標準搭載ソフトの一覧を取得できませんでした。端末に保存済みのソフトを表示しています。':'最新の一覧を取得できませんでした。最後に取得した一覧を表示しています。')+(!storageUsable?' '+t('端末保存も利用できません。'):''));
  if(autoStart)runAutoLibrary();
 }
 $('open').onclick=()=>{if(fileBusy||launching||playing)return;const f=$('register-file');f.value='';f.click()};
@@ -956,12 +959,12 @@ async function importGames(files){
    try{
     const platform=$('import-platform').value;
     const id=pcatArchive(f.name)?recognize(f.name)||crypto.randomUUID():platform==='pcat'?crypto.randomUUID():recognize(f.name)||crypto.randomUUID();
-    status((i+1)+' / '+files.length+' '+f.name+' を準備中…');
+    status((i+1)+' / '+files.length+' '+t('{0} を準備中…',f.name));
     if(items.has(id)){saved.push(await restoreManualRegistration(items,id,autoEntries,record=>dbOp('readwrite','put',record)));continue}
     const parsed=await parseFile(f,false,id,null,undefined,platform);
     const item={...parsed,id,title:names[id]||f.name.replace(/\.[^.]+$/,'')+(parsed.engine==='pcat'?'（PC/AT）':''),autoInstalled:false};
     saved.push(await save(item));
-   }catch(e){errors.push(f.name+': '+e.message)}
+   }catch(e){errors.push(f.name+': '+msg(e.message))}
   }
   await refresh();
   status(errors.join('\n'));
@@ -981,7 +984,7 @@ async function loadBundled(id,title){
  try{
   const response=await fetch('./bundled/'+app.disk,{signal});if(!response.ok)throw Error('起動データがありません');
   let bytes=new Uint8Array(await response.arrayBuffer());if(bytes.length!==1261568)throw Error('起動データのサイズが正しくありません');
-  if(id==='freedos'){status('実用ソフトを準備しています…',true);bytes=await assembleWorkstation(bytes,async path=>{const r=await fetch('./'+path,{signal});if(!r.ok)throw Error(path+' を読み込めません');return new Uint8Array(await r.arrayBuffer())})}
+  if(id==='freedos'){status('実用ソフトを準備しています…',true);bytes=await assembleWorkstation(bytes,async path=>{const r=await fetch('./'+path,{signal});if(!r.ok)throw Error(t('{0} を読み込めません',path));return new Uint8Array(await r.arrayBuffer())})}
   let dataDisk;if(app.data){const resp=await fetch('./bundled/'+app.data,{signal});if(!resp.ok)throw Error('ゲームデータがありません');const data=new Uint8Array(await resp.arrayBuffer());dataDisk=makeFat12([{name:'MICROEF.BAS',data}])}
   if(token!==epoch)return;
   let item={...app,id,bytes,filename:app.disk,kind:'fdd',dataDisk};
@@ -1012,11 +1015,11 @@ async function launch(item,entry=null){
   item=await prepareFolder(item);if(token!==epoch)return;
   $('reset').disabled=false;startWorker(item);status('')
  }catch(e){
-  if(token===epoch)status('起動できません: '+e.message+'。一覧に戻って再度お試しください。',true)
+  if(token===epoch)status(t('起動できません: {0}。一覧に戻って再度お試しください。',msg(e.message)),true)
  }finally{if(token===epoch){launching=false;download=null}}
 }
 // Browser installation is handled by the browser, not an extra library action.
-try{if('serviceWorker' in navigator)navigator.serviceWorker.register('./sw.js?v=0.1.71',{type:'module',updateViaCache:'none'}).catch(()=>{})}catch{}
+try{if('serviceWorker' in navigator)navigator.serviceWorker.register('./sw.js?v=0.1.72',{type:'module',updateViaCache:'none'}).catch(()=>{})}catch{}
 const startupURL=new URL(location.href);
 const startupGame=!startupURL.searchParams.has('shared')&&!startupURL.searchParams.has('shareError')?(shortcutId(document.body.dataset.game)?document.body.dataset.game:directGame(startupURL.href)):null;
 if(startupGame)$('catalog-groups').hidden=true;
