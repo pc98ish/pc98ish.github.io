@@ -6,6 +6,28 @@ export function defaultProfile(id,utility=false){
  const mouse=['sengokuturb','ching','jwc','poy','biohja','crayshoot','c2ed'].includes(id);
  return {orientation:mouse?'landscape':keyboard?'portrait':'landscape',controls:mouse?'mouse':keyboard?'keyboard':'game',screenMouse:mouse,mouseSpeed:1.5,tapClick:true,sound:true,soundPreferenceVersion:1,volume:80,soundBoard:'86',haptic:true};
 }
+// The registry is authoritative for standard titles; legacy defaults remain
+// for local-only imports and migration of previously persisted full profiles.
+export function catalogDefaultProfile(id,utility=false,entry=null){
+ const legacy=defaultProfile(id,utility);
+ if(!entry)return legacy;
+ const controls=CONTROL_MODES.includes(entry.controls)?entry.controls:legacy.controls;
+ const orientation=entry.orientation==='portrait'||entry.orientation==='landscape'?entry.orientation:
+  entry.controls!==undefined?(controls==='keyboard'?'portrait':'landscape'):legacy.orientation;
+ return {...legacy,controls,orientation,screenMouse:entry.controls===undefined?legacy.screenMouse:controls==='mouse'};
+}
+export function profileOverrides(value,defaults){
+ const normalized=normalizeProfile(value,defaults);
+ return Object.fromEntries(Object.keys(defaults).filter(k=>normalized[k]!==defaults[k]).map(k=>[k,normalized[k]]));
+}
+export function storedProfile(value,legacy,defaults){
+ if(!value||typeof value!=='object')return {...defaults};
+ const overrides=value.profileVersion===2?value.overrides:profileOverrides(value,legacy);
+ return normalizeProfile({...defaults,...overrides},defaults);
+}
+export function serializeProfile(value,defaults){
+ return {profileVersion:2,overrides:profileOverrides(value,defaults)};
+}
 export function normalizeProfile(value,defaults){
  const p=value&&typeof value==='object'?value:{};
  return {

@@ -1,4 +1,4 @@
-import {shortcutId,installMode} from './shortcut-core.js?v=0.1.63';
+import {shortcutId,installMode} from './shortcut-core.js?v=0.1.64';
 const id=document.body.dataset.game;
 const root=new URL('../../',location.href);
 const target=new URL('play.html',location.href);
@@ -27,7 +27,7 @@ if(shortcutId(id)){
   document.getElementById('shortcut-setup').hidden=false;
   document.getElementById('shortcut-play').href=target.href;
   document.getElementById('shortcut-back').href=root.href;
-  if('serviceWorker' in navigator)navigator.serviceWorker.register(new URL('sw.js?v=0.1.63',root),{type:'module',updateViaCache:'none'}).catch(()=>{});
+  if('serviceWorker' in navigator)navigator.serviceWorker.register(new URL('sw.js?v=0.1.64',root),{type:'module',updateViaCache:'none'}).catch(()=>{});
   const ua=navigator.userAgent;
   const appleMobile=/iPhone|iPad|iPod/i.test(ua)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
   const fallbackText=appleMobile?'共有 → ホーム画面に追加':/Android/i.test(ua)?'Chromeの︙ → アプリをインストール（またはホーム画面に追加）':/Macintosh/i.test(ua)?'Safari：ファイル → Dockに追加／Chrome：︙ → インストール':'ブラウザのメニュー → アプリをインストール';

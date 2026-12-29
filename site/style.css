@@ -330,3 +330,14 @@ body.playing.layout-rotated #player{
 .player.omf-controls .right-controls .fire .x{background:radial-gradient(circle at 35% 25%,#df7c44,#a74c2d 72%);border-color:#b88a70;transform:translateY(-6%)}
 .player.omf-controls .right-controls .fire button.active{box-shadow:inset 0 3px 9px #0007,0 1px 0 #112131;filter:brightness(1.18)}
 :where(body.layout-portrait) .player.omf-controls .dpad{grid-template-rows:auto}
+
+#catalog-groups .card-actions{display:flex;align-items:stretch;gap:6px;margin-top:auto}
+#catalog-groups .card-actions .play-button{flex:1;min-width:0;margin:0}
+#catalog-groups .card-actions .card-settings{flex:0 0 44px;min-height:46px;font-size:22px;margin:0;padding:0;line-height:1;touch-action:manipulation}
+#card-settings-dialog h2{font-size:18px;overflow-wrap:anywhere}
+#card-settings-dialog label{display:grid;gap:6px;margin:12px 0;font-size:14px}
+#card-settings-dialog label select{width:100%;font:inherit;padding:10px 6px;border:1px solid var(--line);border-radius:8px;background:#fff}
+#card-settings-dialog .card-settings-check{display:flex;align-items:center}
+#card-settings-dialog .card-settings-actions{display:flex;flex-wrap:wrap;gap:8px}
+#card-settings-dialog .card-settings-actions button{flex:1;width:auto;margin:0;padding:8px 4px;font-size:14px}
+#card-settings-status:empty{display:none}

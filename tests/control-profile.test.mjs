@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {defaultProfile,normalizeProfile,mouseDelta,MouseButtons,displayOrientation,oppositeOrientation,layoutPoint,layoutRect,orientationLayout,playerViewport} from '../site/control-profile.js';
+import {defaultProfile,catalogDefaultProfile,storedProfile,serializeProfile,normalizeProfile,mouseDelta,MouseButtons,displayOrientation,oppositeOrientation,layoutPoint,layoutRect,orientationLayout,playerViewport} from '../site/control-profile.js';
 test('default profiles distinguish known utilities and games',()=>{
  assert.deepEqual([defaultProfile('basic').orientation,defaultProfile('basic').controls],['portrait','keyboard']);
  assert.equal(defaultProfile('fd',true).controls,'keyboard');
@@ -90,4 +90,24 @@ test('visible viewport clamps browser fullscreen oversize and fits rotated layou
  const box=playerViewport({innerWidth:412,innerHeight:900,clientWidth:412,clientHeight:900,visualWidth:412,visualHeight:840,offsetTop:5});
  assert.deepEqual(box,{left:0,top:5,width:412,height:840});
  assert.deepEqual(orientationLayout('portrait','landscape',box.width,box.height),{layout:'landscape',rotated:true,width:840,height:412});
+});
+
+test('registry defaults control orientation and mouse settings without a title-specific list',()=>{
+ const d=catalogDefaultProfile('flixx',false,{controls:'mouse',orientation:'landscape'});
+ assert.equal(d.controls,'mouse');assert.equal(d.screenMouse,true);assert.equal(d.orientation,'landscape');
+ const k=catalogDefaultProfile('newgame',false,{controls:'keyboard'});
+ assert.equal(k.controls,'keyboard');assert.equal(k.orientation,'portrait');
+ assert.deepEqual(catalogDefaultProfile('poy'),defaultProfile('poy'));
+});
+test('legacy saved automatic defaults migrate to new standard without dropping actual choices',()=>{
+ const old=defaultProfile('flixx');
+ const next=catalogDefaultProfile('flixx',false,{controls:'mouse',orientation:'landscape'});
+ assert.deepEqual(storedProfile(old,old,next),next);
+ const saved=storedProfile({...old,volume:45,orientation:'portrait',sound:false},old,next);
+ assert.equal(saved.controls,'mouse');assert.equal(saved.volume,45);assert.equal(saved.orientation,'portrait');assert.equal(saved.sound,false);
+ const custom=storedProfile({...old,controls:'keyboard'},old,next);assert.equal(custom.controls,'keyboard');
+ const encoded=serializeProfile({...next,controls:'game',orientation:'portrait'},next);
+ assert.deepEqual(encoded,{profileVersion:2,overrides:{orientation:'portrait',controls:'game'}});
+ assert.deepEqual(storedProfile(JSON.parse(JSON.stringify(encoded)),old,next),{...next,controls:'game',orientation:'portrait'});
+ assert.deepEqual(storedProfile(serializeProfile(next,next),old,next),next);
 });

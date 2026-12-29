@@ -1,4 +1,5 @@
 import {bundled} from './bundled.js';
+import {CONTROL_MODES} from './control-profile.js';
 // Only project-hosted, reviewed packages may be automatically installed.
 export function validateAutoManifest(doc){
  if(doc?.schema!==1||!Array.isArray(doc.entries)||doc.entries.length>100)throw Error('自動登録リストが不正です');
@@ -8,6 +9,8 @@ export function validateAutoManifest(doc){
   ids.add(e.id);
   if(typeof e.title!=='string'||!e.title.trim()||e.title.length>120)throw Error('自動登録タイトルが不正です');
   if(e.group!==undefined&&!['bio','games','utility','os'].includes(e.group))throw Error('自動登録グループが不正です');
+  if(e.controls!==undefined&&!CONTROL_MODES.includes(e.controls))throw Error('操作方法が不正です: '+e.id);
+  if(e.orientation!==undefined&&!['landscape','portrait'].includes(e.orientation))throw Error('画面方向が不正です: '+e.id);
   if(e.type==='builtin'){
    if(!Object.hasOwn(bundled,e.id)||!e.group)throw Error('内蔵ソフトIDまたはグループが不正です: '+e.id);
    continue;

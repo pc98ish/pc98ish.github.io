@@ -1,8 +1,8 @@
 <!doctype html>
 <html lang="ja">
-<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content"><meta name="theme-color" content="#172235"><title>PC98ish — PC-98 レトロゲームプレイヤー</title><meta name="description" content="PC-98のフリーゲームをスマートフォンで楽しむためのブラウザプレイヤー。タッチ・傾斜操作に対応。"><link rel="manifest" href="manifest.webmanifest?v=0.1.63"><link rel="icon" type="image/png" sizes="192x192" href="icon-compact-v6-192.png"><link rel="apple-touch-icon" href="icon-compact-v6-192.png"><link rel="stylesheet" href="style.css?v=0.1.63"></head>
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content"><meta name="theme-color" content="#172235"><title>PC98ish — PC-98 レトロゲームプレイヤー</title><meta name="description" content="PC-98のフリーゲームをスマートフォンで楽しむためのブラウザプレイヤー。タッチ・傾斜操作に対応。"><link rel="manifest" href="manifest.webmanifest?v=0.1.64"><link rel="icon" type="image/png" sizes="192x192" href="icon-compact-v6-192.png"><link rel="apple-touch-icon" href="icon-compact-v6-192.png"><link rel="stylesheet" href="style.css?v=0.1.64"></head>
 <body>
-<header><a class="brand" href="./"><img src="icon-compact-v6-192.png" width="48" height="48" alt="" style="display:block;flex:none;border-radius:8px">PC98ish</a><span class="version">Preview 0.1.63</span><button id="edit-library" type="button" disabled>編集</button></header>
+<header><a class="brand" href="./"><img src="icon-compact-v6-192.png" width="48" height="48" alt="" style="display:block;flex:none;border-radius:8px">PC98ish</a><span class="version">Preview 0.1.64</span><button id="edit-library" type="button" disabled>編集</button></header>
 <main>
 <section id="library" class="library">
 <p id="global-status" class="status" role="status"></p>
@@ -106,6 +106,14 @@
 <p id="play-status" role="status" class="status"></p>
 </section>
 <dialog id="shortcut-dialog" aria-labelledby="shortcut-title"><strong id="shortcut-title"></strong><small id="shortcut-icon-note" hidden>専用アイコン未設定（共通アイコンで追加）</small><button type="button" id="shortcut-add">インストール</button><button type="button" id="shortcut-cancel">キャンセル</button></dialog>
+<dialog id="card-settings-dialog" aria-labelledby="card-settings-title">
+<h2 id="card-settings-title"></h2>
+<label>操作方法<select id="card-controls"><option value="game">ゲームキー</option><option value="keyboard">スマホのキーボード</option><option value="mouse">マウス・タッチパッド</option><option value="screen">画面のみ</option></select></label>
+<label>画面の向き<select id="card-orientation"><option value="landscape">横画面</option><option value="portrait">縦画面</option></select></label>
+<label class="card-settings-check"><input id="card-screen-mouse" type="checkbox"> 画面上でもマウスを操作</label>
+<p class="status" id="card-settings-status" role="status"></p>
+<div class="card-settings-actions"><button id="card-profile-defaults" type="button">標準に戻す</button><button id="card-settings-cancel" type="button">キャンセル</button><button id="card-settings-save" class="primary" type="button">保存</button></div>
+</dialog>
 <dialog id="registration-dialog" aria-labelledby="registration-title">
 <div class="archive-head"><h2 id="registration-title">登録の編集</h2><button id="registration-close" type="button">閉じる</button></div>
 <label class="import-platform">登録する機種 <select id="import-platform"><option value="auto">自動判定（通常はPC-98）</option><option value="pcat">PC/AT・DOS/V</option></select></label>
@@ -134,7 +142,7 @@
 </main>
 <footer>PC98ish · Retro computing, rediscovered.</footer>
 <script>setTimeout(function(){var p=document.getElementById("catalog-loading");if(p&&!p.hidden)p.textContent="読み込みに時間がかかっています。再読み込みするか、Chromeで開いてください。";},12000);</script>
-<script type="module" src="app.js?v=0.1.63"></script>
-<script type="module" src="archive-view.js?v=0.1.63"></script>
+<script type="module" src="app.js?v=0.1.64"></script>
+<script type="module" src="archive-view.js?v=0.1.64"></script>
 </body></html>
 

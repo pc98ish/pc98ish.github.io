@@ -13,6 +13,13 @@
 - type: builtin — 既存の内蔵起動定義を使うソフト。id / title / type / group を指定する。
   group は games / bio / utility / os のいずれか。ファイルサイズやハッシュは
   必要に応じてビルドが生成する。起動定義を変更する場合のみ bundled.js を編集する。
+- controls — 起動時の標準操作方式。game（ゲームキー）、keyboard（文字入力）、
+  mouse（マウス・タッチパッド）、screen（画面のみ）のいずれか。
+- orientation — landscape（横画面）または portrait（縦画面）。
+  例: FLIXX は `"controls": "mouse", "orientation": "landscape"`。
+  一覧の歯車で端末固有の操作設定を変更できる。同じChromeプロファイルの個別
+  ホーム画面起動にもソフトIDで引き継ぐ。「標準に戻す」でJSONの標準値に戻る。
+  個人設定はJSONに書き戻さない。手動登録のみのソフトには旧来の標準値を使用する。
 - 削除するには entries の該当オブジェクトを削除する。publish: false は
   明示的に一時非公開にする場合だけ指定する。自動的に追加しない。
 - JSON の構文、ID重複、実ファイルのハッシュ、起動確認はビルドで検査する。

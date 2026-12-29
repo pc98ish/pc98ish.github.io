@@ -154,3 +154,14 @@ test('Play long press is attached independently of the thumbnail',async()=>{
  assert.match(app,/if\(shortcutGames.has\(row.id\)\)bindShortcutPress\(button,[^\n]+\{playButton:true\}\);button.onclick/);
  assert.match(app,/shortcut-icon-note'\).hidden=defaultThumbs.has\(row.id\)/);
 });
+
+test('catalog settings and game launches use the same stable per-ID profile store',async()=>{
+ const app=await readFile(new URL('../site/app.js',import.meta.url),'utf8');
+ assert.match(app,/cardSettingsProfile=loadProfile\(row.id\)/);
+ assert.match(app,/writeProfile\(cardSettingsId,next\)/);
+ assert.match(app,/profile=loadProfile\(id\)/);
+ assert.match(app,/autoEntries\?\.find\(e=>e.id===id\)/);
+ assert.match(app,/gear.onclick=\(\)=>editCardProfile\(row\)/);
+ const html=await readFile(new URL('../site/index.html',import.meta.url),'utf8');
+ assert.match(html,/id="card-controls"/);assert.match(html,/id="card-orientation"/);
+});

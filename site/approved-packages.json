@@ -3,6 +3,8 @@
   "entries": [
     {
       "id": "sc",
+      "controls": "game",
+      "orientation": "landscape",
       "title": "Stardust Chaser",
       "type": "archive",
       "path": "approved/SC100.LZH",
@@ -16,6 +18,8 @@
 
 {
   "id": "omf2097",
+  "controls": "game",
+  "orientation": "landscape",
   "title": "One Must Fall: 2097",
   "type": "archive",
   "group": "games",
@@ -30,6 +34,8 @@
     
     {
       "id": "superdepth",
+      "controls": "game",
+      "orientation": "landscape",
       "title": "Super Depth",
       "type": "archive",
       "path": "approved/DEPTH100.LZH",
@@ -42,6 +48,8 @@
     },
     {
       "id": "car2",
+      "controls": "game",
+      "orientation": "landscape",
       "title": "Car II GRANDPRIX",
       "type": "archive",
       "path": "approved/C2GP100.LZH",
@@ -54,6 +62,8 @@
     },
     {
       "id": "carax92",
+      "controls": "game",
+      "orientation": "landscape",
       "title": "Carax'92",
       "type": "archive",
       "path": "approved/CX92_100.LZH",
@@ -66,6 +76,8 @@
     },
     {
       "id": "poy",
+      "controls": "mouse",
+      "orientation": "landscape",
       "title": "POY",
       "type": "archive",
       "path": "approved/POY100.LZH",
@@ -78,6 +90,8 @@
     },
     {
       "id": "camelzoo",
+      "controls": "game",
+      "orientation": "landscape",
       "title": "Camel-Zoo",
       "type": "archive",
       "path": "approved/CZ102.LZH",
@@ -90,6 +104,8 @@
     },
     {
       "id": "mogler",
+      "controls": "game",
+      "orientation": "landscape",
       "title": "MOGLER",
       "type": "archive",
       "path": "approved/MOG003.LZH",
@@ -102,6 +118,8 @@
     },
     {
       "id": "dynamo",
+      "controls": "game",
+      "orientation": "landscape",
       "title": "Dynamo",
       "type": "archive",
       "path": "approved/DYNAMO16.LZH",
@@ -114,6 +132,8 @@
     },
     {
       "id": "snowwars",
+      "controls": "game",
+      "orientation": "landscape",
       "title": "metys's SnowWars",
       "type": "archive",
       "path": "approved/METYS100.LZH",
@@ -126,6 +146,8 @@
     },
     {
       "id": "goggle2",
+      "controls": "game",
+      "orientation": "landscape",
       "title": "GOGGLE-II",
       "type": "archive",
       "path": "approved/GGL2_100.LZH",
@@ -138,6 +160,8 @@
     },
     {
       "id": "flixx",
+      "controls": "mouse",
+      "orientation": "landscape",
       "title": "FLIXX",
       "type": "archive",
       "path": "approved/FLIXX100.LZH",
@@ -150,6 +174,8 @@
     },
     {
       "id": "nyahax93",
+      "controls": "game",
+      "orientation": "landscape",
       "title": "NyaHaX'93",
       "type": "archive",
       "path": "approved/NX93_110.LZH",
@@ -162,6 +188,8 @@
     },
     {
       "id": "twins",
+      "controls": "game",
+      "orientation": "landscape",
       "title": "TWINS",
       "type": "archive",
       "path": "approved/TWINS110.LZH",
@@ -174,6 +202,8 @@
     },
     {
       "id": "sengokuturb",
+      "controls": "mouse",
+      "orientation": "landscape",
       "title": "戦国TURB",
       "type": "archive",
       "path": "approved/STB120.LZH",
@@ -186,6 +216,8 @@
     },
     {
       "id": "viper",
+      "controls": "game",
+      "orientation": "landscape",
       "title": "Viper",
       "type": "archive",
       "path": "approved/VIPER083.LZH",
@@ -198,6 +230,8 @@
     },
     {
       "id": "gets",
+      "controls": "game",
+      "orientation": "landscape",
       "title": "GETS!",
       "type": "archive",
       "path": "approved/GETS.LZH",
@@ -210,6 +244,8 @@
     },
     {
       "id": "ching",
+      "controls": "mouse",
+      "orientation": "landscape",
       "title": "青海",
       "type": "archive",
       "path": "approved/CHING25.LZH",
@@ -222,6 +258,8 @@
     },
     {
       "id": "jwc",
+      "controls": "mouse",
+      "orientation": "landscape",
       "title": "Jw_cad 1.57a",
       "type": "archive",
       "path": "approved/JWC157A.LZH",
@@ -234,6 +272,8 @@
     },
     {
       "id": "f1gp",
+      "controls": "game",
+      "orientation": "landscape",
       "title": "Folmura-1 GrandPrix '92",
       "type": "archive",
       "path": "approved/F1GP083.LZH",
@@ -246,18 +286,24 @@
     },
     {
       "id": "freedos",
+      "controls": "keyboard",
+      "orientation": "portrait",
       "title": "FreeDOS(98)",
       "type": "builtin",
       "group": "os"
     },
     {
       "id": "basic",
+      "controls": "keyboard",
+      "orientation": "portrait",
       "title": "ELKS BASIC",
       "type": "builtin",
       "group": "os"
     },
     {
       "id": "elks",
+      "controls": "keyboard",
+      "orientation": "portrait",
       "title": "ELKS PC-98",
       "type": "builtin",
       "group": "os"

@@ -2,6 +2,10 @@
 
 Smartphone-friendly PC-98 freeware player. Independent project; not affiliated with NEC or Bio_100%.
 
+## Preview 0.1.64
+
+- Store standard control mode and orientation in approved-packages.json, including mouse mode for FLIXX. Add per-title settings next to Play. Save device overrides by stable ID for both catalog and installed-app launches; migrate old auto-filled defaults without replacing non-default choices. Preserve saved disks, game entries, sound settings and shortcut behavior.
+
 ## Preview 0.1.63
 
 - Open the per-game installation menu by long-pressing 遊ぶ, even without a thumbnail. Ordinary taps and keyboard activation still play; suppress the long-press release click. Indicate when the published launcher uses the shared icon instead of a dedicated icon. No change to saved thumbnails, game data, catalog, or sound.

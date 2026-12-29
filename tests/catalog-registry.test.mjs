@@ -31,3 +31,13 @@ test('current maintained registry validates without reading game files',async()=
  const source=JSON.parse(await readFile(new URL('../site/approved-packages.json',import.meta.url),'utf8'));
  assert.ok(Array.isArray(validateRegistry(source)));
 });
+
+test('registry operation settings are validated and survive compilation',async()=>{
+ const entry={...builtin('freedos','os'),controls:'mouse',orientation:'portrait'};
+ assert.deepEqual(await buildCatalog(doc([entry]),bios,()=>{}),[entry]);
+ assert.throws(()=>validateRegistry(doc([{...entry,controls:'foo'}])));
+ assert.throws(()=>validateRegistry(doc([{...entry,orientation:'sideways'}])));
+ const source=JSON.parse(await readFile(new URL('../site/approved-packages.json',import.meta.url),'utf8'));
+ assert.equal(source.entries.find(e=>e.id==='flixx').controls,'mouse');
+ assert.ok(source.entries.every(e=>e.controls&&e.orientation));
+});
