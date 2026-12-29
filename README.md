@@ -2,6 +2,10 @@
 
 Smartphone-friendly PC-98 freeware player. Independent project; not affiliated with NEC or Bio_100%.
 
+## Preview 0.1.74
+
+- Local game shortcuts now expose full-bleed maskable icons at 192 and 512 pixels, matching standard shortcuts and avoiding Android launcher white insets. Existing cached thumbnails also work through the maskable routes, with no registration or disk changes.
+
 ## Preview 0.1.73
 
 - Manual registrations now support the same long-press install menu as the standard library. Local-only shortcuts have separate manifest IDs, a per-title icon from the saved screenshot when available, and a local virtual launch route. The title/icon metadata stays in device Cache Storage; neither registered archives nor disk saves are uploaded. Sharing is disabled for private registrations. Browser and OS installation support still varies.

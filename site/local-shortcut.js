@@ -1,6 +1,6 @@
 // Local-only PWA shortcuts. Cache Storage holds only a title and icon images;
 // the original registration and virtual disk remain in the existing IndexedDB.
-import {shortcutId,shortcutManifest,launcherHTML,playerHTML} from './shortcut-core.js?v=0.1.73';
+import {shortcutId,shortcutManifest,launcherHTML,playerHTML} from './shortcut-core.js?v=0.1.74';
 export const LOCAL_SHORTCUT_CACHE='pc98ish-local-shortcuts-v1';
 export const localShortcutPath=id=>shortcutId(id)?'local-launch/'+id+'/':null;
 export const localInstallLink=id=>localShortcutPath(id)?'./'+localShortcutPath(id)+'?install=1':null;
@@ -10,7 +10,7 @@ export function canShortcut(row,standardIds){
 export function localRoute(url,scope){
  if(!url.href.startsWith(scope))return null;
  const relative=url.pathname.slice(new URL(scope).pathname.length);
- const match=/^local-launch\/([^/]+)\/(|index\.html|play\.html|manifest\.webmanifest|icon-(?:192|512)\.png)$/.exec(relative);
+ const match=/^local-launch\/([^/]+)\/(|index\.html|play\.html|manifest\.webmanifest|icon-(?:maskable-)?(?:192|512)\.png)$/.exec(relative);
  return match&&shortcutId(match[1])?{id:match[1],file:match[2]||'index.html'}:null;
 }
 const commonIcons=[192,512].flatMap(n=>[
@@ -18,7 +18,12 @@ const commonIcons=[192,512].flatMap(n=>[
  {src:'../../icon-compact-maskable-v6-'+n+'.png',sizes:n+'x'+n,type:'image/png',purpose:'maskable'}
 ]);
 export function localManifest(id,title,custom){
- const icons=custom?[192,512].map(n=>({src:'icon-'+n+'.png',sizes:n+'x'+n,type:'image/png',purpose:'any'})):commonIcons;
+ // Android adds a large white inset to ordinary legacy icons. Offer a full-
+ // bleed maskable image at each size, just as the standard game shortcuts do.
+ const icons=custom?[192,512].flatMap(n=>[
+  {src:'icon-'+n+'.png',sizes:n+'x'+n,type:'image/png',purpose:'any'},
+  {src:'icon-maskable-'+n+'.png',sizes:n+'x'+n,type:'image/png',purpose:'maskable'}
+ ]):commonIcons;
  return {...shortcutManifest(id,title,icons),id:'/local-launch/'+id+'/'};
 }
 function metaURL(root,id){return new URL(localShortcutPath(id)+'metadata.json',root).href}
@@ -35,7 +40,10 @@ export async function serveLocalShortcut({id,file},scope,version,openCache,loadI
  const manifest=localManifest(id,meta.title,meta.custom);
  if(file==='manifest.webmanifest')return response(JSON.stringify(manifest),'application/manifest+json; charset=utf-8');
  if(file.startsWith('icon-')){
-  const icon=await cache.match(new URL(localShortcutPath(id)+file,scope).href);
+  // Both variants use the same opaque, edge-to-edge image. Aliasing keeps
+  // pre-0.1.74 cached thumbnails valid without regenerating or deleting data.
+  const storedFile=file.replace('icon-maskable-','icon-');
+  const icon=await cache.match(new URL(localShortcutPath(id)+storedFile,scope).href);
   return icon||response('Icon not found','text/plain; charset=utf-8',404);
  }
  const icon=manifest.icons.find(i=>i.sizes==='192x192'&&i.purpose==='any').src;
@@ -53,7 +61,7 @@ async function thumbnailIcons(src){
   if(!side)return null;
   return await Promise.all([192,512].map(async size=>{
    const c=document.createElement('canvas');c.width=c.height=size;
-   const ctx=c.getContext('2d');ctx.imageSmoothingEnabled=false;
+   const ctx=c.getContext('2d',{alpha:false});ctx.fillStyle='#000';ctx.fillRect(0,0,size,size);ctx.imageSmoothingEnabled=false;
    ctx.drawImage(img,(img.naturalWidth-side)/2,(img.naturalHeight-side)/2,side,side,0,0,size,size);
    const blob=await new Promise(resolve=>c.toBlob(resolve,'image/png'));
    if(!blob)throw Error('Icon conversion failed');
