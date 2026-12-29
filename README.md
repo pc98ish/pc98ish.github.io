@@ -2,6 +2,10 @@
 
 Smartphone-friendly PC-98 freeware player. Independent project; not affiliated with NEC or Bio_100%.
 
+## Preview 0.1.65
+
+- Add Share and Copy URL to the standard title long-press menu. Use the stable public launch URL (not install mode), Android's native share sheet when available, and a selectable URL fallback. Preserve Play, per-game settings and installation behavior.
+
 ## Preview 0.1.64
 
 - Store standard control mode and orientation in approved-packages.json, including mouse mode for FLIXX. Add per-title settings next to Play. Save device overrides by stable ID for both catalog and installed-app launches; migrate old auto-filled defaults without replacing non-default choices. Preserve saved disks, game entries, sound settings and shortcut behavior.

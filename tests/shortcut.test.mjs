@@ -5,7 +5,7 @@ import {join} from 'node:path';
 import {inflateSync} from 'node:zlib';
 import {tmpdir} from 'node:os';
 import {runInNewContext} from 'node:vm';
-import {shortcutId,directGame,gameLink,installLink,installMode,shortcutManifest,shortcutCatalog} from '../site/shortcut-core.js';
+import {shortcutId,directGame,gameLink,shareLink,installLink,installMode,shortcutManifest,shortcutCatalog} from '../site/shortcut-core.js';
 import {bindShortcutPress} from '../site/shortcut-press.js';
 import {generateShortcuts,squareIcon,iconCrop,launcherHTML,playerHTML} from '../scripts/generate-shortcuts.mjs';
 import {pngThumbnail} from '../scripts/thumbnail-image.mjs';
@@ -164,4 +164,18 @@ test('catalog settings and game launches use the same stable per-ID profile stor
  assert.match(app,/gear.onclick=\(\)=>editCardProfile\(row\)/);
  const html=await readFile(new URL('../site/index.html',import.meta.url),'utf8');
  assert.match(html,/id="card-controls"/);assert.match(html,/id="card-orientation"/);
+});
+
+test('share URLs open the correct game without install mode or device state',()=>{
+ assert.equal(new URL(shareLink('omf2097'),'https://pc98ish.github.io/').href,'https://pc98ish.github.io/launch/omf2097/');
+ assert.equal(installMode(new URL(shareLink('omf2097'),'https://pc98ish.github.io/')),false);
+ for(const id of ['../game','https://other.example','boot',''])assert.equal(shareLink(id),null);
+});
+test('shortcut menu offers sharing and copying with text fallback',async()=>{
+ const app=await readFile(new URL('../site/app.js',import.meta.url),'utf8');
+ assert.match(app,/navigator.share\(\{title:shortcutSelection.title,url\}\)/);
+ assert.match(app,/navigator.clipboard.writeText\(url\)/);
+ assert.match(app,/input.value=url;input.hidden=false;input.focus\(\);input.select\(\)/);
+ const html=await readFile(new URL('../site/index.html',import.meta.url),'utf8');
+ assert.match(html,/id="shortcut-share">共有/);assert.match(html,/id="shortcut-copy">URLをコピー/);
 });

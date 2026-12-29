@@ -341,3 +341,7 @@ body.playing.layout-rotated #player{
 #card-settings-dialog .card-settings-actions{display:flex;flex-wrap:wrap;gap:8px}
 #card-settings-dialog .card-settings-actions button{flex:1;width:auto;margin:0;padding:8px 4px;font-size:14px}
 #card-settings-status:empty{display:none}
+
+#shortcut-url{display:block;width:100%;margin-top:8px;padding:8px 5px;border:1px solid var(--line);border-radius:6px;font-size:12px}
+#shortcut-share-status{display:block;font-size:12px;margin-top:6px;color:var(--ink)}
+#shortcut-share-status:empty{display:none}
