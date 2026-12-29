@@ -1,7 +1,7 @@
 // The built-in library uses unchanged, licensed upstream program files.
 export const bundled = {
  microef: {title:'Micro E-Forest', disk:'elks.hdm', data:'microef.bas', startup:'microef', keys:{ArrowUp:'Digit8',ArrowDown:'Digit2',ArrowLeft:'Digit4',ArrowRight:'Digit6',KeyZ:'KeyA',KeyX:'KeyQ',Space:'Enter'}},
- freedos: {title:'FreeDOS(98)',disk:'freedos.hdm'},
+ freedos: {title:'FreeDOS(98)',disk:'freedos-work.hdm'},
  elks: {title:'ELKS PC-98',disk:'elks.hdm'},
  basic: {title:'ELKS BASIC',disk:'elks.hdm',startup:'basic'},
  starchase: {title:'Star Chase', disk:'starchase.hdm', autoDisk:true},

@@ -11,11 +11,12 @@ for(const id of Object.keys(bundled)){
  try{
   pc=await PC98.create({config:{cpu:'i286',clockMultiple:4}});
   pc.insertDisk('fdd',0,spec.disk,read(spec.disk));
+  if(id==='freedos')pc.insertDisk('fdd',1,'work-data.hdm',makeFat12([]));
   if(spec.data)pc.insertDisk('fdd',1,'microef.hdm',makeFat12([{name:'MICROEF.BAS',data:read(spec.data)}]));
   pc.reset();
   for(let i=0;i<4200;i+=30){
    pc.runFrames(30);pc.drainAudio();screen=pc.textScreen();
-   if(id==='freedos'&&/[A-Z]:\\>/i.test(screen)||id==='starchase'&&/STAR CHASE/i.test(screen)||id==='numberdash'&&/NUMBER DASH/i.test(screen)||id==='hello98'&&/Hello world/i.test(screen)||id==='elks'&&/login:/i.test(screen)||id==='basic'&&/ELKS BASIC/i.test(screen)||id==='microef'&&/MICRO E-FOREST/i.test(screen)){
+   if(id==='freedos'&&/VZ Editor/.test(screen)&&/[A-Z]:\\>/i.test(screen)||id==='starchase'&&/STAR CHASE/i.test(screen)||id==='numberdash'&&/NUMBER DASH/i.test(screen)||id==='hello98'&&/Hello world/i.test(screen)||id==='elks'&&/login:/i.test(screen)||id==='basic'&&/ELKS BASIC/i.test(screen)||id==='microef'&&/MICRO E-FOREST/i.test(screen)){
     if(id==='starchase'||id==='numberdash'){
      pc.runFrames(20);const before=pc.textScreen();pc.pressKey('RIGHT');pc.runFrames(30);screen=pc.textScreen();
      result[id]=id==='starchase'?screen.lastIndexOf('@')===before.lastIndexOf('@')+1:/YOUR NUMBER:\s*01/.test(screen);

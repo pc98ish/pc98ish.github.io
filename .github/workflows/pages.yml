@@ -77,11 +77,18 @@ jobs:
           node --input-type=module -e 'import {PC98} from "./public/engine/dist/index.js"; const pc=await PC98.create({config:{cpu:"i286"}}); pc.runFrames(10); const s=pc.screen(); if(!s.width||!s.height)throw Error("No screen"); console.log("WASM screen:",s.width,s.height);'
       - name: Verify archive reader with an LZH fixture
         run: node scripts/archive-check.mjs
+      - uses: actions/checkout@v4
+        with:
+          repository: vcraftjp/VZEditor
+          ref: ec50deca7b3735427ca029045885e325ec1a8368
+          path: vz-upstream
+          persist-credentials: false
       - name: Collect licensed PC-98 applications
         run: |
           bash scripts/bundled.sh
           bash scripts/original-games.sh
           bash scripts/freedos.sh
+          node scripts/make-freedos-work.mjs
       - name: Probe built-in applications
         run: |
           node scripts/boot-check.mjs

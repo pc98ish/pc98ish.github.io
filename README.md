@@ -2,6 +2,10 @@
 
 Smartphone-friendly PC-98 freeware player. Independent project; not affiliated with NEC or Bio_100%.
 
+## Preview 0.1.69
+
+- Standalone FreeDOS(98) workstation boot disk with pinned BSD-3-Clause VZ Editor 1.6, numbered DOS menu and separate FAT12 B: working disk. Permit explicit browser folder access using the existing conflict-safe sync mechanism. Work files are ASCII DOS 8.3 root files, limited to 2HD capacity; no host deletes, no arbitrary NTFS access, and no overwrite of externally changed files. The original game boot disk stays unchanged. EL_BASIC and FD await original archives and redistribution review.
+
 ## Preview 0.1.68
 
 - For 青海 (Ching), hide the desktop crosshair only over the visible game image when the verified guest cursor is also in view. Restore it in letterbox margins, on pointer exit, lost focus, restart or loss of guest cursor state. Preserve the crosshair on the separate touchpad and all other games.

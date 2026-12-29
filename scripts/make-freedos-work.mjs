@@ -1,0 +1,24 @@
+// Standalone workstation boot disk. Keep the archive/game boot disk unchanged.
+import {readFileSync,writeFileSync} from 'node:fs';
+import {join} from 'node:path';
+import {makeFat12} from '../site/fat.js';
+import {readRoot} from '../site/folder-sync.js';
+const read=p=>new Uint8Array(readFileSync(p));
+const boot=read('public/bundled/freedos.hdm'),files=readRoot(boot);
+const path=process.argv[2]||'vz-upstream',license=read(join(path,'LICENSE'));
+const ascii=s=>new TextEncoder().encode(s.replace(/\n/g,'\r\n')+'\r\n');
+const add=(name,data)=>{if(files.some(f=>f.name===name))throw Error('Duplicate workstation file '+name);files.push({name,data})};
+for(const name of ['VZ.COM','VZ.DEF'])add(name,read(join(path,'VZ-PC98',name)));
+add('VZ-LIC.TXT',license);
+add('MENU.BAT',ascii('@ECHO OFF\nA:\nCLS\nECHO PC98ish - FreeDOS(98)\nECHO.\nECHO 2. VZ Editor          TEXT EDITOR\nECHO 0. DOS                COMMAND PROMPT\nECHO.\nECHO Type 2 then Enter. Work files: B:\\'));
+add('2.BAT',ascii('@ECHO OFF\nSET VZDEF=A:\\VZ.DEF\nB:\nA:\\VZ.COM\nA:\nCALL A:\\MENU.BAT'));
+add('0.BAT',ascii('@ECHO OFF\nB:\nECHO Type A:\\MENU to return to menu.'));
+const auto=files.find(f=>f.name==='AUTOEXEC.BAT');
+if(!auto)throw Error('Missing AUTOEXEC.BAT');
+const original=auto.data;const eof=original.indexOf(0x1a);const base=original.slice(0,eof<0?original.length:eof);
+const append=ascii('\nPATH A:\\\nCALL A:\\MENU.BAT');
+auto.data=new Uint8Array(base.length+append.length);auto.data.set(base);auto.data.set(append,base.length);
+const image=makeFat12(files);image.set(boot.subarray(0,1024));
+writeFileSync('public/bundled/freedos-work.hdm',image);
+writeFileSync('public/licenses/VZEditor.txt',license);
+console.log('Standalone FreeDOS workstation built; game boot disk unchanged');

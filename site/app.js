@@ -1,27 +1,27 @@
-import {validateAutoManifest,fetchAutoFile,loadLastAutoManifest,rememberAutoManifest} from './auto-library.js?v=0.1.68';
-import {parseFile} from './import-file.js?v=0.1.68';
+import {validateAutoManifest,fetchAutoFile,loadLastAutoManifest,rememberAutoManifest} from './auto-library.js?v=0.1.69';
+import {parseFile} from './import-file.js?v=0.1.69';
 import {makeFat12} from './fat.js';
-import {drawings,sameBytes,exportDrawings,importNewDrawings,folderSetting} from './folder-sync.js?v=0.1.68';
+import {drawings,workFiles,workFileName,sameBytes,exportDrawings,importNewDrawings,folderSetting} from './folder-sync.js?v=0.1.69';
 import {lateral,direction} from './input.js';
 import {bundled} from './bundled.js';
 import {TWO_HD} from './disk-import.js';
-import {withDeadline,jsonWithDeadline} from './startup.js?v=0.1.68';
+import {withDeadline,jsonWithDeadline} from './startup.js?v=0.1.69';
 const $=id=>document.getElementById(id);
 const standalone=matchMedia('(display-mode: standalone)').matches||matchMedia('(display-mode: fullscreen)').matches||navigator.standalone===true;
 const directLaunch=!!(document.body.dataset.game||new URL(location.href).searchParams.get('game'));
 let fullscreenOnInteraction=false,fullscreenPending=false,selectedOrientation=null,virtualRotation=false;
 const status=(s,play=false)=>$(play?'play-status':'global-status').textContent=s;
-import {pcatArchive,isOmfGame,omfKeys,arcadeStick} from './pcat-support.js?v=0.1.68';
-import {names,recognize,isUtility} from './game-catalog.js?v=0.1.68';
-import {takeSharedFiles,validateFiles} from './share-inbox.js?v=0.1.68';
-import {nativeText} from './text-keyboard.js?v=0.1.68';
-import {defaultProfile,catalogDefaultProfile,storedProfile,serializeProfile,normalizeProfile,mouseDelta,displayOrientation,oppositeOrientation,layoutPoint,layoutRect,orientationLayout,playerViewport} from './control-profile.js?v=0.1.68';
-import {playableCatalog,removeManualRegistration,restoreManualRegistration} from './catalog-view.js?v=0.1.68';
-import {shortcutId,installLink,shareLink,directGame} from './shortcut-core.js?v=0.1.68';
-import {bindShortcutPress} from './shortcut-press.js?v=0.1.68';
-import {initialZoom,constrainZoom,gestureZoom,guestPoint,directButton,chingHideHostCursor} from './screen-zoom.js?v=0.1.68';
-import {guestCell} from './cursor-tap.js?v=0.1.68';
-import {THUMB_WIDTH,THUMB_HEIGHT,thumbId,validateThumbManifest,playThumbSession,beginPlayThumb,notePlayThumb,samplePlayThumb} from './thumbnail.js?v=0.1.68';
+import {pcatArchive,isOmfGame,omfKeys,arcadeStick} from './pcat-support.js?v=0.1.69';
+import {names,recognize,isUtility} from './game-catalog.js?v=0.1.69';
+import {takeSharedFiles,validateFiles} from './share-inbox.js?v=0.1.69';
+import {nativeText} from './text-keyboard.js?v=0.1.69';
+import {defaultProfile,catalogDefaultProfile,storedProfile,serializeProfile,normalizeProfile,mouseDelta,displayOrientation,oppositeOrientation,layoutPoint,layoutRect,orientationLayout,playerViewport} from './control-profile.js?v=0.1.69';
+import {playableCatalog,removeManualRegistration,restoreManualRegistration} from './catalog-view.js?v=0.1.69';
+import {shortcutId,installLink,shareLink,directGame} from './shortcut-core.js?v=0.1.69';
+import {bindShortcutPress} from './shortcut-press.js?v=0.1.69';
+import {initialZoom,constrainZoom,gestureZoom,guestPoint,directButton,chingHideHostCursor} from './screen-zoom.js?v=0.1.69';
+import {guestCell} from './cursor-tap.js?v=0.1.69';
+import {THUMB_WIDTH,THUMB_HEIGHT,thumbId,validateThumbManifest,playThumbSession,beginPlayThumb,notePlayThumb,samplePlayThumb} from './thumbnail.js?v=0.1.69';
 const canvas=$('screen'),ctx=canvas.getContext('2d',{alpha:false});
 const localThumbs=new Map();let defaultThumbs=new Set();
 const thumbKey=id=>'pc98ish-play-thumb-v2:'+id;
@@ -503,40 +503,49 @@ function tick(){if(!playing)return;raf=requestAnimationFrame(tick);if(document.h
 // A selected folder is real user storage, never a directory on the web server.
 let folderHandle=null,folderAllowed=false,folderKnown=new Map(),folderTimer=0,folderPending=0,folderBusy=false,folderManual=false,folderCandidate=null,folderLast=null,folderGeneration=0,folderExit=false,folderOutcome=null;
 const folderText=message=>{$('folder-status').textContent=message};
+const folderTitle=id=>id==='freedos'||id==='jwc';
+const folderActive=()=>current?.id==='freedos'||current?.id==='jwc'&&folderAllowed;
 function folderControls(){
  const supported=typeof window.showDirectoryPicker==='function';
- $('jwc-folder').hidden=profileId!=='jwc';
+ $('jwc-folder').hidden=!folderTitle(profileId);$('folder-label').textContent=profileId==='freedos'?'作業フォルダ（B:）':'図面の保存フォルダ';
  $('folder-select').disabled=!supported||folderBusy;
  $('folder-clear').hidden=!folderHandle;
  $('folder-clear').disabled=folderBusy;
- $('folder-save').disabled=!(folderAllowed&&ready&&!folderBusy&&!folderPending&&current?.id==='jwc');
- if(!supported)folderText('このブラウザは実フォルダの指定に対応していません。ディスク保存は利用できます。');
+ $('folder-save').disabled=!(folderActive()&&ready&&!folderBusy&&!folderPending);
+ if(!supported)folderText('このブラウザは実フォルダの指定に対応していません。端末内の仮想ディスク保存は利用できます。');
 }
 function stopFolderPoll(){
  clearInterval(folderTimer);folderTimer=0;clearTimeout(folderPending);folderPending=0;folderCandidate=null;folderLast=null;folderManual=false;folderGeneration++;
 }
 function requestFolderSnapshot(manual=false){
- if(!folderAllowed||!worker||!ready||current?.id!=='jwc'||folderBusy||folderPending)return;
+ if(!folderActive()||!worker||!ready||folderBusy||folderPending)return;
  folderManual=manual;folderOutcome=null;send('folderSnapshot');
  folderPending=setTimeout(()=>{folderPending=0;folderManual=false;folderOutcome=false;folderText('ディスクの読み出しがタイムアウトしました。');folderControls()},5000);
  folderControls();
 }
 function startFolderPoll(){
  stopFolderPoll();
- if(folderAllowed&&current?.id==='jwc'){folderTimer=setInterval(()=>requestFolderSnapshot(false),1500);requestFolderSnapshot(false)}
+ if(folderActive()){folderTimer=setInterval(()=>requestFolderSnapshot(false),1500);requestFolderSnapshot(false)}
  folderControls();
 }
 async function prepareFolder(item){
  folderHandle=null;folderAllowed=false;folderKnown=new Map();
- if(item.id!=='jwc'||typeof window.showDirectoryPicker!=='function'){folderControls();return item}
+ if(!folderTitle(item.id)){folderControls();return item}
+ const work=item.id==='freedos';
+ if(work){
+  try{const data=await folderSetting(undefined,'freedos-data');if(data instanceof Uint8Array&&data.length===TWO_HD)item={...item,dataDisk:data}}
+  catch(e){folderText('作業ディスクを読み込めません: '+e.message)}
+ }
+ if(typeof window.showDirectoryPicker!=='function'){folderControls();return item}
  try{
-  folderHandle=await folderSetting();
+  folderHandle=await folderSetting(undefined,item.id);
   if(!folderHandle){folderText('未設定');return item}
   folderAllowed=await folderHandle.queryPermission({mode:'readwrite'})==='granted';
   if(!folderAllowed){folderText(folderHandle.name+'：保存先を選び直してください');return item}
-  const result=await importNewDrawings(folderHandle,item.bytes);
+  const result=await importNewDrawings(folderHandle,work?item.dataDisk:item.bytes,work?workFileName:undefined);
   folderKnown=result.known;
   folderText(folderHandle.name+'：自動同期 ON'+(result.added?'（'+result.added+'件読み込み）':'')+(result.conflicts.length?'／同名の内容違い: '+result.conflicts.join(', '):''));
+  if(work){await folderSetting(result.bytes,'freedos-data');return {...item,dataDisk:result.bytes}}
   if(result.bytes!==item.bytes){const updated={...item,bytes:result.bytes};await dbOp('readwrite','put',updated);items.set(item.id,updated);return updated}
  }catch(e){folderAllowed=false;folderText('フォルダを利用できません: '+e.message)}
  finally{folderControls()}
@@ -545,39 +554,44 @@ async function prepareFolder(item){
 async function receiveFolderSnapshot(bytes,w){
  const manual=folderManual;
  clearTimeout(folderPending);folderPending=0;folderManual=false;
- if(!folderAllowed||worker!==w||current?.id!=='jwc'||folderBusy){folderControls();return}
+ if(!folderActive()||worker!==w||folderBusy){folderControls();return}
  if(!manual&&!sameBytes(folderCandidate,bytes)){folderCandidate=bytes;folderControls();return}
  if(!manual&&sameBytes(folderLast,bytes)){folderControls();return}
  folderBusy=true;folderControls();const generation=folderGeneration,dir=folderHandle,known=folderKnown;
  try{
-  const files=drawings(bytes);
+  const work=current.id==='freedos',files=work?workFiles(bytes):drawings(bytes);
   // Persist a recovery copy before writing any external file.
-  const updated={...current,bytes};
-  if(!sameBytes(current.bytes,bytes)){await dbOp('readwrite','put',updated);items.set(updated.id,updated);if(worker===w)current=updated}
-  const result=await exportDrawings(dir,files,known);
+  if(work){
+   await folderSetting(bytes,'freedos-data');if(worker===w)current={...current,dataDisk:bytes};
+  }else{
+   const updated={...current,bytes};
+   if(!sameBytes(current.bytes,bytes)){await dbOp('readwrite','put',updated);items.set(updated.id,updated);if(worker===w)current=updated}
+  }
+  if(generation!==folderGeneration||worker!==w)return;
+  const result=folderAllowed&&dir?await exportDrawings(dir,files,known,work?workFileName:undefined):{conflicts:[],written:[]};
   if(generation!==folderGeneration||worker!==w)return;
   folderLast=bytes;folderCandidate=bytes;folderOutcome=result.conflicts.length===0;
   const message=result.conflicts.length?'同名ファイルを上書きせず保留: '+result.conflicts.join(', '):result.written.length?'保存完了: '+result.written.join(', '):'自動同期 ON（'+files.length+'件）';
-  folderText(dir.name+'：'+message);
+  folderText(folderAllowed&&dir?dir.name+'：'+message:'仮想B: 保存済み（'+files.length+'件）');
   if(manual||result.written.length||result.conflicts.length)status(message,true);
  }catch(e){
-  if(generation===folderGeneration){folderOutcome=false;folderText('同期できません: '+e.message);if(e.name==='NotAllowedError'||e.name==='SecurityError'){folderAllowed=false;clearInterval(folderTimer)}if(manual)status('フォルダに保存できません: '+e.message,true)}
+  if(generation===folderGeneration){folderOutcome=false;folderText('同期できません: '+e.message);if(e.name==='NotAllowedError'||e.name==='SecurityError'){folderAllowed=false;if(current?.id!=='freedos')clearInterval(folderTimer)}if(manual)status('フォルダに保存できません: '+e.message,true)}
  }finally{folderBusy=false;folderControls()}
 }
 $('folder-select').onclick=async()=>{
- if(current?.id!=='jwc'||typeof window.showDirectoryPicker!=='function'||folderBusy)return;
- const w=worker;folderBusy=true;folderControls();
+ if(!folderTitle(current?.id)||typeof window.showDirectoryPicker!=='function'||folderBusy)return;
+ const w=worker,id=current.id;folderBusy=true;folderControls();
  try{
-  const dir=await window.showDirectoryPicker({id:'pc98ish-jwc',mode:'readwrite',startIn:'documents'});
-  if(worker!==w||current?.id!=='jwc')return;
-  await folderSetting(dir);folderHandle=dir;folderAllowed=true;folderKnown=new Map();folderText(dir.name+'：自動同期 ON（既存図面の読み込みは次回起動時）');startFolderPoll();
+  const dir=await window.showDirectoryPicker({id:'pc98ish-'+id,mode:'readwrite',startIn:'documents'});
+  if(worker!==w||current?.id!==id)return;
+  await folderSetting(dir,id);folderHandle=dir;folderAllowed=true;folderKnown=new Map();folderText(dir.name+'：自動同期 ON（既存ファイルの読み込みは次回起動時）');startFolderPoll();
  }catch(e){if(e.name!=='AbortError')folderText('保存先を選べません: '+e.message)}
- finally{folderBusy=false;folderControls();if(folderAllowed&&!folderPending)requestFolderSnapshot(false)}
+ finally{folderBusy=false;folderControls();if(folderActive()&&!folderPending)requestFolderSnapshot(false)}
 };
 $('folder-save').onclick=()=>requestFolderSnapshot(true);
 $('folder-clear').onclick=async()=>{
  if(folderBusy)return;
- try{await folderSetting(null);stopFolderPoll();folderHandle=null;folderAllowed=false;folderKnown=new Map();folderText('未設定（外部ファイルはそのまま）')}catch(e){folderText('解除できません: '+e.message)}folderControls();
+ try{await folderSetting(null,current.id);stopFolderPoll();folderHandle=null;folderAllowed=false;folderKnown=new Map();folderText('未設定（外部ファイルはそのまま）');if(current?.id==='freedos')startFolderPoll()}catch(e){folderText('解除できません: '+e.message)}folderControls();
 };
 function stopWorker(){chingGuestCursor=null;clearChingHostCursor();stopFolderPoll();if(thumbSession?.best&&current?.id)saveLocalThumb(current.id,thumbSession.best);thumbSession=null;clearAudioQueue();clearTimeout(saveTimer);$('save-disk').disabled=true;clearTimeout(watchdog);worker?.terminate();worker=null;ready=false}
 function showPlayer(title,isDemo=false,id='demo'){
@@ -624,12 +638,12 @@ $('function-toggle').onclick=()=>{setFunctionKeys($('function-keys').hidden);sho
 function startWorker(item){
  stopWorker();releaseAll();current=item;setGameKeys(item);ready=false;$('save-disk').hidden=!storageUsable||!items.has(item.id);status('起動中…',true);
  const pcat=item.engine==='pcat';thumbSession=thumbId(item.id)&&!getLocalThumb(item.id)?playThumbSession():null;$('sound-board').parentElement.hidden=pcat;
- const w=pcat?new Worker(new URL('./pcat-worker.js?v=0.1.68',import.meta.url)):new Worker(new URL('./player-worker.js?v=0.1.68',import.meta.url),{type:'module'});worker=w;
+ const w=pcat?new Worker(new URL('./pcat-worker.js?v=0.1.69',import.meta.url)):new Worker(new URL('./player-worker.js?v=0.1.69',import.meta.url),{type:'module'});worker=w;
  let lastMessage=performance.now();
  const check=()=>{if(worker!==w)return;if(performance.now()-lastMessage>12000&&!document.hidden){chingGuestCursor=null;clearChingHostCursor();status('応答がありません。再起動または強制終了できます。',true)}watchdog=setTimeout(check,4000)};
  watchdog=setTimeout(check,4000);
  w.onmessage=({data:m})=>{if(worker!==w)return;lastMessage=performance.now();
-  if(m.type==='ready'){ready=true;if(item.id==='jwc')startFolderPoll();if(!item.archive||pcat)beginPlayThumb(thumbSession,performance.now());$('save-disk').disabled=!storageUsable||!items.has(item.id);status(pcat?'PC/AT（DOSBox）起動中…':current?.archive?'FreeDOS起動中… ソフトを自動実行します。':'',true);send('audio',{enabled:audioOn});send('visible',{visible:!document.hidden});for(const k of held.keys())send('key',{key:k,on:true})}
+  if(m.type==='ready'){ready=true;if(folderTitle(item.id))startFolderPoll();if(!item.archive||pcat)beginPlayThumb(thumbSession,performance.now());$('save-disk').disabled=!storageUsable||!items.has(item.id);status(pcat?'PC/AT（DOSBox）起動中…':current?.archive?'FreeDOS起動中… ソフトを自動実行します。':'',true);send('audio',{enabled:audioOn});send('visible',{visible:!document.hidden});for(const k of held.keys())send('key',{key:k,on:true})}
   else if(m.type==='screen'){if(canvas.width!==m.width||canvas.height!==m.height){canvas.width=m.width;canvas.height=m.height}ctx.putImageData(new ImageData(m.rgba,m.width,m.height),0,0);if(item.id==='ching'){chingGuestCursor=m.chingCursor||null;syncChingHostCursor()}const thumb=samplePlayThumb(thumbSession,m,performance.now());if(thumb)saveLocalThumb(item.id,thumb);send('screenAck');}
   else if(m.type==='thumbnail'){/* Legacy worker thumbnails are superseded by play-based sampling. */}
   else if(m.type==='audio'){try{playAudio(m.samples,m.sampleRate)}catch{}}
@@ -660,17 +674,17 @@ $('save-disk').onclick=()=>{
 };
 $('back').onclick=async()=>{
  if(folderExit)return;
- if(current?.id!=='jwc'||!folderAllowed||!ready){closePlayer();return}
+ if(!folderActive()||!ready){closePlayer();return}
  folderExit=true;$('back').disabled=true;const w=worker;
  try{
-  status('図面を保存しています…',true);
+  status('ファイルを保存しています…',true);
   const until=performance.now()+10000,wait=async()=>{while(worker===w&&(folderBusy||folderPending)&&performance.now()<until)await new Promise(r=>setTimeout(r,100));};
   clearInterval(folderTimer);await wait();if(worker!==w)return;
   if(folderBusy||folderPending){status('同期が完了していません。再度お試しください。',true);return}
   requestFolderSnapshot(true);await wait();if(worker!==w)return;
   if(folderOutcome===true){closePlayer();return}
-  status('図面の同期を確認できません。設定の保存先をご確認ください。',true);
- }finally{folderExit=false;$('back').disabled=false;if(worker===w&&folderAllowed)folderTimer=setInterval(()=>requestFolderSnapshot(false),1500)}
+  status('ファイルの保存を確認できません。設定の保存先をご確認ください。',true);
+ }finally{folderExit=false;$('back').disabled=false;if(worker===w&&folderActive())folderTimer=setInterval(()=>requestFolderSnapshot(false),1500)}
 };
 $('force').onclick=closePlayer;
 $('demo').onclick=()=>{stopWorker();releaseAll();demoX=320;demoY=200;showPlayer('操作確認',true);enterFullscreen();status('方向キーで四角を動かす操作確認',true)};
@@ -848,7 +862,7 @@ function renderCatalog(){
   for(const row of rows){
    const card=document.createElement('article');card.className='card origin-'+row.origin;card.id=row.id;
    const local=getLocalThumb(row.id);
-   const standard=defaultThumbs.has(row.id)?'./thumbnails/'+row.id+'.png?v=0.1.68':'';
+   const standard=defaultThumbs.has(row.id)?'./thumbnails/'+row.id+'.png?v=0.1.69':'';
    const thumb=local||standard;
    if(thumb){
     const imagePlay=document.createElement('button');imagePlay.type='button';imagePlay.className='catalog-thumb-play';imagePlay.setAttribute('aria-label',row.title+'を遊ぶ');
@@ -912,9 +926,9 @@ async function refresh(){
 async function initAutoLibrary({autoStart=true}={}){
  let listError=false;
  await Promise.all([
-  (async()=>{try{autoEntries=validateAutoManifest(await jsonWithDeadline('./auto-library.json?v=0.1.68'));rememberAutoManifest(autoEntries)}catch{listError=true}})(),
-  (async()=>{try{defaultThumbs=validateThumbManifest(await jsonWithDeadline('./thumbnails.json?v=0.1.68'))}catch{}})(),
-  (async()=>{try{const ids=await jsonWithDeadline('./shortcut-games.json?v=0.1.68');if(Array.isArray(ids))shortcutGames=new Set(ids.filter(shortcutId))}catch{}})()
+  (async()=>{try{autoEntries=validateAutoManifest(await jsonWithDeadline('./auto-library.json?v=0.1.69'));rememberAutoManifest(autoEntries)}catch{listError=true}})(),
+  (async()=>{try{defaultThumbs=validateThumbManifest(await jsonWithDeadline('./thumbnails.json?v=0.1.69'))}catch{}})(),
+  (async()=>{try{const ids=await jsonWithDeadline('./shortcut-games.json?v=0.1.69');if(Array.isArray(ids))shortcutGames=new Set(ids.filter(shortcutId))}catch{}})()
  ]);
  renderCatalog();$('edit-library').disabled=false;if($('registration-dialog').open)renderRegistrationEditor();
  if(listError)status((autoEntries===null?'標準搭載ソフトの一覧を取得できませんでした。端末に保存済みのソフトを表示しています。':'最新の一覧を取得できませんでした。最後に取得した一覧を表示しています。')+(!storageUsable?' 端末保存も利用できません。':''));
@@ -959,7 +973,10 @@ async function loadBundled(id,title){
   const bytes=new Uint8Array(await response.arrayBuffer());if(bytes.length!==1261568)throw Error('起動データのサイズが正しくありません');
   let dataDisk;if(app.data){const resp=await fetch('./bundled/'+app.data,{signal});if(!resp.ok)throw Error('ゲームデータがありません');const data=new Uint8Array(await resp.arrayBuffer());dataDisk=makeFat12([{name:'MICROEF.BAS',data}])}
   if(token!==epoch)return;
-  $('reset').disabled=false;startWorker({...app,id,bytes,filename:app.disk,kind:'fdd',dataDisk});
+  let item={...app,id,bytes,filename:app.disk,kind:'fdd',dataDisk};
+  if(id==='freedos'){item.dataDisk=makeFat12([]);item=await prepareFolder(item)}
+  if(token!==epoch)return;
+  $('reset').disabled=false;startWorker(item);
  }catch(e){if(token===epoch)status('起動できません: '+e.message,true)}finally{if(token===epoch){fileBusy=false;download=null}}
 }
 async function launch(item,entry=null){
@@ -988,7 +1005,7 @@ async function launch(item,entry=null){
  }finally{if(token===epoch){launching=false;download=null}}
 }
 // Browser installation is handled by the browser, not an extra library action.
-try{if('serviceWorker' in navigator)navigator.serviceWorker.register('./sw.js?v=0.1.68',{type:'module',updateViaCache:'none'}).catch(()=>{})}catch{}
+try{if('serviceWorker' in navigator)navigator.serviceWorker.register('./sw.js?v=0.1.69',{type:'module',updateViaCache:'none'}).catch(()=>{})}catch{}
 const startupURL=new URL(location.href);
 const startupGame=!startupURL.searchParams.has('shared')&&!startupURL.searchParams.has('shareError')?(shortcutId(document.body.dataset.game)?document.body.dataset.game:directGame(startupURL.href)):null;
 if(startupGame)$('catalog-groups').hidden=true;

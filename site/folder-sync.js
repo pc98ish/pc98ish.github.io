@@ -2,6 +2,9 @@
 // Only ordinary DOS 8.3 root-level drawing files are copied.
 import {dosName,SECTOR,TOTAL,ROOT,FAT_SECTORS,ROOT_START,DATA_START,makeFat12} from './fat.js';
 export const drawingName=name=>typeof name==='string'&&/^[A-Z0-9_!#$%&'()@^~\x60{}-]{1,8}\.(JWC|DXF|JWK)$/i.test(name)&&! /^(CON|PRN|AUX|NUL|COM[1-9]|LPT[1-9])\./i.test(name);
+// DOS working folders allow ordinary ASCII 8.3 files, but no devices.
+export const workFileName=name=>typeof name==='string'&&/^[A-Z0-9_!#$%&'()@^~\x60{}-]{1,8}(\.[A-Z0-9_!#$%&'()@^~\x60{}-]{1,3})?$/i.test(name)&&! /^(CON|PRN|AUX|NUL|COM[1-9]|LPT[1-9])(?:\.|$)/i.test(name);
+export const workFiles=image=>readRoot(image).filter(f=>workFileName(f.name));
 export const sameBytes=(a,b)=>a instanceof Uint8Array&&b instanceof Uint8Array&&a.length===b.length&&a.every((v,i)=>v===b[i]);
 export function readRoot(image){
  if(!(image instanceof Uint8Array)||image.length!==TOTAL*SECTOR)throw Error('対応する2HDディスクではありません');
@@ -35,11 +38,11 @@ async function existingFile(dir,name){
 }
 async function readHandle(handle){const f=await handle.getFile();if(f.size>TOTAL*SECTOR)throw Error('外部ファイルが大きすぎます');return new Uint8Array(await f.arrayBuffer())}
 // Never overwrite an independently changed real file, never delete a real file.
-export async function exportDrawings(dir,files,known){
+export async function exportDrawings(dir,files,known,accept=drawingName){
  const conflicts=[],written=[],actual=new Map(),duplicates=new Set();
  for await(const [name,handle] of dir.entries()){const key=name.toUpperCase();if(actual.has(key))duplicates.add(key);actual.set(key,{name,handle})}
  for(const {name,data} of files){
-  if(!drawingName(name))continue;
+  if(!accept(name))continue;
   if(duplicates.has(name.toUpperCase())){conflicts.push(name);continue}
   const match=actual.get(name.toUpperCase());if(match&&match.handle.kind!=='file'){conflicts.push(name);continue}
   const present=match?.handle||await existingFile(dir,name);
@@ -56,10 +59,10 @@ export async function exportDrawings(dir,files,known){
  return {conflicts,written};
 }
 // Import new external drawing names on startup; preserve any differing virtual copy.
-export async function importNewDrawings(dir,image){
+export async function importNewDrawings(dir,image,accept=drawingName){
  const files=readRoot(image),byName=new Map(files.map(f=>[f.name.toUpperCase(),f])),conflicts=[],known=new Map();let added=0;
  for await(const [name,handle] of dir.entries()){
-  if(handle.kind!=='file'||!drawingName(name))continue;
+  if(handle.kind!=='file'||!accept(name))continue;
   const key=name.toUpperCase(),data=await readHandle(handle),old=byName.get(key);
   if(old){if(sameBytes(old.data,data))known.set(key,data);else conflicts.push(key);continue}
   const item={name:key,data};files.push(item);byName.set(key,item);known.set(key,data);added++;
@@ -67,7 +70,7 @@ export async function importNewDrawings(dir,image){
  return {bytes:added?makeFat12(files):image,known,conflicts,added};
 }
 // Handles are stored separately from the software catalog.
-export async function folderSetting(value){
+export async function folderSetting(value,key='jwc'){
  const db=await new Promise((resolve,reject)=>{const q=indexedDB.open('pc98ish-folder-v1',1);q.onupgradeneeded=()=>q.result.createObjectStore('settings');q.onsuccess=()=>resolve(q.result);q.onerror=()=>reject(q.error)});
- try{return await new Promise((resolve,reject)=>{const t=db.transaction('settings',value===undefined?'readonly':'readwrite'),s=t.objectStore('settings'),q=value===undefined?s.get('jwc'):value===null?s.delete('jwc'):s.put(value,'jwc');t.oncomplete=()=>resolve(q.result);t.onerror=()=>reject(t.error);t.onabort=()=>reject(t.error)})}finally{db.close()}
+ try{return await new Promise((resolve,reject)=>{const t=db.transaction('settings',value===undefined?'readonly':'readwrite'),s=t.objectStore('settings'),q=value===undefined?s.get(key):value===null?s.delete(key):s.put(value,key);t.oncomplete=()=>resolve(q.result);t.onerror=()=>reject(t.error);t.onabort=()=>reject(t.error)})}finally{db.close()}
 }
