@@ -1,6 +1,7 @@
-import {t} from './i18n.js?v=0.1.72';
-import {storeSharedFiles} from './share-inbox.js?v=0.1.72';
-const VERSION='0.1.72',CACHE='pc98ish-offline-'+VERSION,scope=self.registration.scope;
+import {localRoute,serveLocalShortcut} from './local-shortcut.js?v=0.1.73';
+import {t} from './i18n.js?v=0.1.73';
+import {storeSharedFiles} from './share-inbox.js?v=0.1.73';
+const VERSION='0.1.73',CACHE='pc98ish-offline-'+VERSION,scope=self.registration.scope;
 self.addEventListener('install',e=>e.waitUntil((async()=>{
  // Cache the release's engine and DOS disk so already registered games can start offline.
  // A cache failure must not disable the existing Android file share target.
@@ -28,6 +29,16 @@ self.addEventListener('fetch',e=>{
  }
  if(e.request.method!=='GET'||!e.request.url.startsWith(scope))return;
  const url=new URL(e.request.url);
+ const local=localRoute(url,scope);
+ if(local){
+  e.respondWith(serveLocalShortcut(local,scope,VERSION,name=>caches.open(name),async()=>{
+   // Use the current release shell; never keep old player HTML in the private cache.
+   const cache=await caches.open(CACHE),cached=await cache.match(new URL('index.html',scope));
+   if(cached)return cached.text();
+   const r=await fetch(new URL('index.html',scope),{cache:'no-store'});if(!r.ok)throw Error('Player unavailable');return r.text();
+  }).catch(()=>new Response('Local shortcut unavailable',{status:503,headers:{'Content-Type':'text/plain; charset=utf-8'}})));
+  return;
+ }
  if(e.request.mode==='navigate'){
   e.respondWith((async()=>{
    try{return await fetch(e.request,{cache:'no-store'})}catch{

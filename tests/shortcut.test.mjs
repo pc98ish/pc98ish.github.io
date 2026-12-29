@@ -151,8 +151,8 @@ test('Play button keeps short tap and keyboard activation; long press suppresses
 });
 test('Play long press is attached independently of the thumbnail',async()=>{
  const app=await readFile(new URL('../site/app.js',import.meta.url),'utf8');
- assert.match(app,/if\(shortcutGames.has\(row.id\)\)bindShortcutPress\(button,[^\n]+\{playButton:true\}\);button.onclick/);
- assert.match(app,/shortcut-icon-note'\).hidden=defaultThumbs.has\(row.id\)/);
+ assert.match(app,/if\(canShortcut\(row,shortcutGames\)\)bindShortcutPress\(button,[^\n]+\{playButton:true\}\);button.onclick/);
+ assert.match(app,/shortcut-icon-note'\).hidden=manual\?!!getLocalThumb\(row.id\):defaultThumbs.has\(row.id\)/);
 });
 
 test('catalog settings and game launches use the same stable per-ID profile store',async()=>{
@@ -184,7 +184,7 @@ test('catalog thumbnail is a native play button with the existing long press gua
  const app=await readFile(new URL('../site/app.js',import.meta.url),'utf8');
  assert.match(app,/const imagePlay=document.createElement\('button'\);imagePlay.type='button'/);
  assert.match(app,/imagePlay.append\(img\);card.append\(imagePlay\)/);
- assert.match(app,/if\(shortcutGames.has\(row.id\)\)bindShortcutPress\(imagePlay,[^\n]+\{playButton:true\}\)/);
+ assert.match(app,/if\(canShortcut\(row,shortcutGames\)\)bindShortcutPress\(imagePlay,[^\n]+\{playButton:true\}\)/);
  assert.match(app,/imagePlay.onclick=\(\)=>playCatalogTitle\(row\)/);
  assert.match(app,/img.onerror=\(\)=>\{[^\n]+imagePlay.remove\(\)/);
 });

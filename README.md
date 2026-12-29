@@ -2,6 +2,10 @@
 
 Smartphone-friendly PC-98 freeware player. Independent project; not affiliated with NEC or Bio_100%.
 
+## Preview 0.1.73
+
+- Manual registrations now support the same long-press install menu as the standard library. Local-only shortcuts have separate manifest IDs, a per-title icon from the saved screenshot when available, and a local virtual launch route. The title/icon metadata stays in device Cache Storage; neither registered archives nor disk saves are uploaded. Sharing is disabled for private registrations. Browser and OS installation support still varies.
+
 ## Preview 0.1.72
 
 - Localized library, controls, registration, archive viewer and shortcut setup in Japanese, English, French, Spanish, Portuguese, Korean and Simplified Chinese. Browser language is the default; unsupported languages fall back to English. The library language selector saves a manual preference or restores browser detection. Translations are included in the offline assets; guest software, titles and local files are not translated or modified.

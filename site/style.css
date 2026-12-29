@@ -363,3 +363,6 @@ header:has(#language-select){flex-wrap:wrap;gap:8px}
 html:not([lang="ja"]) .player-head{flex-wrap:wrap}
 html:not([lang="ja"]) .player-head button{white-space:normal;overflow-wrap:anywhere}
 html:not([lang="ja"]) .minor button{overflow-wrap:anywhere;min-width:0}
+
+#shortcut-local-note{display:block;margin-top:4px;font-size:12px;color:var(--muted,#526274)}
+#local-copy-input{max-width:100%;min-width:0;box-sizing:border-box}

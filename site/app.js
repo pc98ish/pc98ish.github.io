@@ -1,13 +1,14 @@
-import {t,msg,describe,localizeStatic,setupLanguageSelect} from './i18n.js?v=0.1.72';
-import {validateAutoManifest,fetchAutoFile,loadLastAutoManifest,rememberAutoManifest} from './auto-library.js?v=0.1.72';
-import {parseFile} from './import-file.js?v=0.1.72';
+import {canShortcut,prepareLocalShortcut} from './local-shortcut.js?v=0.1.73';
+import {t,msg,describe,localizeStatic,setupLanguageSelect} from './i18n.js?v=0.1.73';
+import {validateAutoManifest,fetchAutoFile,loadLastAutoManifest,rememberAutoManifest} from './auto-library.js?v=0.1.73';
+import {parseFile} from './import-file.js?v=0.1.73';
 import {makeFat12} from './fat.js';
-import {assembleWorkstation} from './workstation.js?v=0.1.72';
-import {drawings,workFiles,workFileName,sameBytes,exportDrawings,importNewDrawings,folderSetting} from './folder-sync.js?v=0.1.72';
+import {assembleWorkstation} from './workstation.js?v=0.1.73';
+import {drawings,workFiles,workFileName,sameBytes,exportDrawings,importNewDrawings,folderSetting} from './folder-sync.js?v=0.1.73';
 import {lateral,direction} from './input.js';
 import {bundled} from './bundled.js';
 import {TWO_HD} from './disk-import.js';
-import {withDeadline,jsonWithDeadline} from './startup.js?v=0.1.72';
+import {withDeadline,jsonWithDeadline} from './startup.js?v=0.1.73';
 const $=id=>document.getElementById(id);
 localizeStatic();
 setupLanguageSelect($('language-select'),()=>{if(playing||launching||fileBusy||$('archive-dialog').open){status(t('登録処理中です。完了後に言語を変更してください。'));return false}return true});
@@ -15,17 +16,17 @@ const standalone=matchMedia('(display-mode: standalone)').matches||matchMedia('(
 const directLaunch=!!(document.body.dataset.game||new URL(location.href).searchParams.get('game'));
 let fullscreenOnInteraction=false,fullscreenPending=false,selectedOrientation=null,virtualRotation=false;
 const status=(s,play=false)=>$(play?'play-status':'global-status').textContent=msg(s);
-import {pcatArchive,isOmfGame,omfKeys,arcadeStick} from './pcat-support.js?v=0.1.72';
-import {names,recognize,isUtility} from './game-catalog.js?v=0.1.72';
-import {takeSharedFiles,validateFiles} from './share-inbox.js?v=0.1.72';
-import {nativeText} from './text-keyboard.js?v=0.1.72';
-import {defaultProfile,catalogDefaultProfile,storedProfile,serializeProfile,normalizeProfile,mouseDelta,displayOrientation,oppositeOrientation,layoutPoint,layoutRect,orientationLayout,playerViewport} from './control-profile.js?v=0.1.72';
-import {playableCatalog,removeManualRegistration,restoreManualRegistration} from './catalog-view.js?v=0.1.72';
-import {shortcutId,installLink,shareLink,directGame} from './shortcut-core.js?v=0.1.72';
-import {bindShortcutPress} from './shortcut-press.js?v=0.1.72';
-import {initialZoom,constrainZoom,gestureZoom,guestPoint,directButton,chingHideHostCursor} from './screen-zoom.js?v=0.1.72';
-import {guestCell} from './cursor-tap.js?v=0.1.72';
-import {THUMB_WIDTH,THUMB_HEIGHT,thumbId,validateThumbManifest,playThumbSession,beginPlayThumb,notePlayThumb,samplePlayThumb} from './thumbnail.js?v=0.1.72';
+import {pcatArchive,isOmfGame,omfKeys,arcadeStick} from './pcat-support.js?v=0.1.73';
+import {names,recognize,isUtility} from './game-catalog.js?v=0.1.73';
+import {takeSharedFiles,validateFiles} from './share-inbox.js?v=0.1.73';
+import {nativeText} from './text-keyboard.js?v=0.1.73';
+import {defaultProfile,catalogDefaultProfile,storedProfile,serializeProfile,normalizeProfile,mouseDelta,displayOrientation,oppositeOrientation,layoutPoint,layoutRect,orientationLayout,playerViewport} from './control-profile.js?v=0.1.73';
+import {playableCatalog,removeManualRegistration,restoreManualRegistration} from './catalog-view.js?v=0.1.73';
+import {shortcutId,installLink,shareLink,directGame} from './shortcut-core.js?v=0.1.73';
+import {bindShortcutPress} from './shortcut-press.js?v=0.1.73';
+import {initialZoom,constrainZoom,gestureZoom,guestPoint,directButton,chingHideHostCursor} from './screen-zoom.js?v=0.1.73';
+import {guestCell} from './cursor-tap.js?v=0.1.73';
+import {THUMB_WIDTH,THUMB_HEIGHT,thumbId,validateThumbManifest,playThumbSession,beginPlayThumb,notePlayThumb,samplePlayThumb} from './thumbnail.js?v=0.1.73';
 const canvas=$('screen'),ctx=canvas.getContext('2d',{alpha:false});
 const localThumbs=new Map();let defaultThumbs=new Set();
 const thumbKey=id=>'pc98ish-play-thumb-v2:'+id;
@@ -651,7 +652,7 @@ $('function-toggle').onclick=()=>{setFunctionKeys($('function-keys').hidden);sho
 function startWorker(item){
  stopWorker();releaseAll();current=item;if(isOmfGame(item)&&!autoEntries?.some(e=>e.id===item.id)&&profile.controls==='game'&&!profiles.get(item.id)?.overrides?.controls){profile={...profile,controls:'game2'};applyProfile();}setGameKeys(item);ready=false;$('save-disk').hidden=!storageUsable||!items.has(item.id);status('起動中…',true);
  const pcat=item.engine==='pcat';thumbSession=thumbId(item.id)&&!getLocalThumb(item.id)?playThumbSession():null;$('sound-board').parentElement.hidden=pcat;
- const w=pcat?new Worker(new URL('./pcat-worker.js?v=0.1.72',import.meta.url)):new Worker(new URL('./player-worker.js?v=0.1.72',import.meta.url),{type:'module'});worker=w;
+ const w=pcat?new Worker(new URL('./pcat-worker.js?v=0.1.73',import.meta.url)):new Worker(new URL('./player-worker.js?v=0.1.73',import.meta.url),{type:'module'});worker=w;
  let lastMessage=performance.now();
  const check=()=>{if(worker!==w)return;if(performance.now()-lastMessage>12000&&!document.hidden){chingGuestCursor=null;clearChingHostCursor();status('応答がありません。再起動または強制終了できます。',true)}watchdog=setTimeout(check,4000)};
  watchdog=setTimeout(check,4000);
@@ -751,9 +752,12 @@ let autoEntries=loadLastAutoManifest(),autoRunning=false;
 let shortcutGames=new Set(),shortcutSelection=null,shortcutOpenedAt=0,shortcutBackdropPress=false;
 const shortcutDialog=$('shortcut-dialog');
 function showShortcutMenu(row,anchor,point){
- if(!shortcutGames.has(row.id)||playing||launching||fileBusy||shortcutDialog.open)return;
+ if(!canShortcut(row,shortcutGames)||playing||launching||fileBusy||shortcutDialog.open)return;
  shortcutSelection=row;shortcutOpenedAt=performance.now();shortcutBackdropPress=false;$('shortcut-title').textContent=row.title;
- $('shortcut-icon-note').hidden=defaultThumbs.has(row.id);
+ const manual=row.origin==='manual';
+ $('shortcut-icon-note').hidden=manual?!!getLocalThumb(row.id):defaultThumbs.has(row.id);
+ $('shortcut-share').hidden=manual;$('shortcut-copy').hidden=manual;
+ $('shortcut-local-note').hidden=!manual;
  $('shortcut-share-status').textContent='';$('shortcut-url').hidden=true;
  shortcutDialog.showModal();
  const r=anchor.getBoundingClientRect(),w=shortcutDialog.offsetWidth,h=shortcutDialog.offsetHeight;
@@ -765,7 +769,20 @@ $('shortcut-cancel').onclick=()=>shortcutDialog.close();
 shortcutDialog.addEventListener('pointerdown',e=>{shortcutBackdropPress=e.target===shortcutDialog});
 shortcutDialog.addEventListener('click',e=>{if(e.target===shortcutDialog&&shortcutBackdropPress&&performance.now()-shortcutOpenedAt>300)shortcutDialog.close();shortcutBackdropPress=false});
 $('shortcut-add').onclick=async()=>{
- const path=installLink(shortcutSelection?.id);if(!path)return;
+ const selected=shortcutSelection;if(!selected)return;
+ if(selected.origin==='manual'){
+  const button=$('shortcut-add');if(button.disabled)return;button.disabled=true;
+  try{
+   if(!storageUsable||!navigator.serviceWorker||!globalThis.caches)throw Error('Local storage unavailable');
+   const registration=await withDeadline(navigator.serviceWorker.ready,5000);
+   if(!registration.active?.scriptURL.endsWith('sw.js?v=0.1.73'))throw Error('Worker update pending');
+   const url=await prepareLocalShortcut(selected,getLocalThumb(selected.id),document.baseURI);
+   if(shortcutSelection===selected&&shortcutDialog.open){shortcutDialog.close();location.assign(url.href)}
+  }catch{$('shortcut-share-status').textContent=t('端末内のショートカットを準備できません。ページを再読み込みしてもう一度お試しください。')}
+  finally{button.disabled=false}
+  return;
+ }
+ const path=installLink(selected.id);if(!path)return;
  const url=new URL(path,document.baseURI);
  // Modern browsers can install the selected app directly; older ones use its own install page.
  if(typeof navigator.install==='function'){
@@ -776,6 +793,7 @@ $('shortcut-add').onclick=async()=>{
  shortcutDialog.close();location.assign(url.href);
 };
 function selectedShareURL(){
+ if(shortcutSelection?.origin==='manual')return null;
  const path=shareLink(shortcutSelection?.id);
  return path&&shortcutGames.has(shortcutSelection.id)?new URL(path,document.baseURI).href:null;
 }
@@ -875,20 +893,20 @@ function renderCatalog(){
   for(const row of rows){
    const card=document.createElement('article');card.className='card origin-'+row.origin;card.id=row.id;
    const local=getLocalThumb(row.id);
-   const standard=defaultThumbs.has(row.id)?'./thumbnails/'+row.id+'.png?v=0.1.72':'';
+   const standard=defaultThumbs.has(row.id)?'./thumbnails/'+row.id+'.png?v=0.1.73':'';
    const thumb=local||standard;
    if(thumb){
     const imagePlay=document.createElement('button');imagePlay.type='button';imagePlay.className='catalog-thumb-play';imagePlay.setAttribute('aria-label',t('{0}を遊ぶ',row.title));
     const img=document.createElement('img');img.className='catalog-thumb';img.src=thumb;img.alt=t('{0}の起動画面',row.title);img.loading='lazy';img.draggable=false;
     img.onerror=()=>{if(img.getAttribute('src')===standard){defaultThumbs.delete(row.id);imagePlay.remove()}else if(standard)img.src=standard;else imagePlay.remove()};
     imagePlay.append(img);card.append(imagePlay);
-    if(shortcutGames.has(row.id))bindShortcutPress(imagePlay,(anchor,point)=>showShortcutMenu(row,anchor,point),{playButton:true});
+    if(canShortcut(row,shortcutGames))bindShortcutPress(imagePlay,(anchor,point)=>showShortcutMenu(row,anchor,point),{playButton:true});
     imagePlay.onclick=()=>playCatalogTitle(row);
    }
-   const title=document.createElement('h3');title.textContent=row.title;card.append(title);if(shortcutGames.has(row.id)){title.setAttribute('aria-label',t('{0}のショートカットメニュー',row.title));bindShortcutPress(title,(anchor,point)=>showShortcutMenu(row,anchor,point))}
+   const title=document.createElement('h3');title.textContent=row.title;card.append(title);if(canShortcut(row,shortcutGames)){title.setAttribute('aria-label',t('{0}のショートカットメニュー',row.title));bindShortcutPress(title,(anchor,point)=>showShortcutMenu(row,anchor,point))}
    const origin=document.createElement('span');origin.className='origin-label';origin.textContent=t(row.origin==='manual'?'手動登録':'標準搭載');card.append(origin);
    if(row.description){const p=document.createElement('p');p.textContent=describe(row.description);card.append(p)}
-   const button=document.createElement('button');button.className='primary play-button';button.textContent=t('遊ぶ');button.setAttribute('aria-label',t('{0}を遊ぶ',row.title));if(shortcutGames.has(row.id))bindShortcutPress(button,(anchor,point)=>showShortcutMenu(row,anchor,point),{playButton:true});button.onclick=()=>playCatalogTitle(row);
+   const button=document.createElement('button');button.className='primary play-button';button.textContent=t('遊ぶ');button.setAttribute('aria-label',t('{0}を遊ぶ',row.title));if(canShortcut(row,shortcutGames))bindShortcutPress(button,(anchor,point)=>showShortcutMenu(row,anchor,point),{playButton:true});button.onclick=()=>playCatalogTitle(row);
    const actions=document.createElement('div');actions.className='card-actions';actions.append(button);
    const gear=document.createElement('button');gear.type='button';gear.className='card-settings';gear.textContent='⚙';gear.setAttribute('aria-label',t('{0}の操作設定',row.title));gear.title=t('操作設定');gear.onclick=()=>editCardProfile(row);actions.append(gear);card.append(actions);list.append(card);
   }
@@ -939,9 +957,9 @@ async function refresh(){
 async function initAutoLibrary({autoStart=true}={}){
  let listError=false;
  await Promise.all([
-  (async()=>{try{autoEntries=validateAutoManifest(await jsonWithDeadline('./auto-library.json?v=0.1.72'));rememberAutoManifest(autoEntries)}catch{listError=true}})(),
-  (async()=>{try{defaultThumbs=validateThumbManifest(await jsonWithDeadline('./thumbnails.json?v=0.1.72'))}catch{}})(),
-  (async()=>{try{const ids=await jsonWithDeadline('./shortcut-games.json?v=0.1.72');if(Array.isArray(ids))shortcutGames=new Set(ids.filter(shortcutId))}catch{}})()
+  (async()=>{try{autoEntries=validateAutoManifest(await jsonWithDeadline('./auto-library.json?v=0.1.73'));rememberAutoManifest(autoEntries)}catch{listError=true}})(),
+  (async()=>{try{defaultThumbs=validateThumbManifest(await jsonWithDeadline('./thumbnails.json?v=0.1.73'))}catch{}})(),
+  (async()=>{try{const ids=await jsonWithDeadline('./shortcut-games.json?v=0.1.73');if(Array.isArray(ids))shortcutGames=new Set(ids.filter(shortcutId))}catch{}})()
  ]);
  renderCatalog();$('edit-library').disabled=false;if($('registration-dialog').open)renderRegistrationEditor();
  if(listError)status(t(autoEntries===null?'標準搭載ソフトの一覧を取得できませんでした。端末に保存済みのソフトを表示しています。':'最新の一覧を取得できませんでした。最後に取得した一覧を表示しています。')+(!storageUsable?' '+t('端末保存も利用できません。'):''));
@@ -1019,7 +1037,7 @@ async function launch(item,entry=null){
  }finally{if(token===epoch){launching=false;download=null}}
 }
 // Browser installation is handled by the browser, not an extra library action.
-try{if('serviceWorker' in navigator)navigator.serviceWorker.register('./sw.js?v=0.1.72',{type:'module',updateViaCache:'none'}).catch(()=>{})}catch{}
+try{if('serviceWorker' in navigator)navigator.serviceWorker.register('./sw.js?v=0.1.73',{type:'module',updateViaCache:'none'}).catch(()=>{})}catch{}
 const startupURL=new URL(location.href);
 const startupGame=!startupURL.searchParams.has('shared')&&!startupURL.searchParams.has('shareError')?(shortcutId(document.body.dataset.game)?document.body.dataset.game:directGame(startupURL.href)):null;
 if(startupGame)$('catalog-groups').hidden=true;
@@ -1036,7 +1054,7 @@ refresh().then(async()=>{
  await initAutoLibrary({autoStart:!game});
  $('catalog-loading').hidden=true;$('catalog-groups').hidden=false;
  if(game){
-  const row=playableCatalog(items,autoEntries).find(r=>r.id===game);
+  const row=playableCatalog(items,autoEntries).find(r=>r.id===game&&(!document.body.dataset.localGame||r.origin==='manual'));
   if(row)playCatalogTitle(row);
   else{status('指定されたソフトがありません。ライブラリから選んでください。');runAutoLibrary()}
  }

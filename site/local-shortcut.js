@@ -1,0 +1,75 @@
+// Local-only PWA shortcuts. Cache Storage holds only a title and icon images;
+// the original registration and virtual disk remain in the existing IndexedDB.
+import {shortcutId,shortcutManifest,launcherHTML,playerHTML} from './shortcut-core.js?v=0.1.73';
+export const LOCAL_SHORTCUT_CACHE='pc98ish-local-shortcuts-v1';
+export const localShortcutPath=id=>shortcutId(id)?'local-launch/'+id+'/':null;
+export const localInstallLink=id=>localShortcutPath(id)?'./'+localShortcutPath(id)+'?install=1':null;
+export function canShortcut(row,standardIds){
+ return shortcutId(row?.id)&&(row.origin==='manual'||standardIds.has(row.id));
+}
+export function localRoute(url,scope){
+ if(!url.href.startsWith(scope))return null;
+ const relative=url.pathname.slice(new URL(scope).pathname.length);
+ const match=/^local-launch\/([^/]+)\/(|index\.html|play\.html|manifest\.webmanifest|icon-(?:192|512)\.png)$/.exec(relative);
+ return match&&shortcutId(match[1])?{id:match[1],file:match[2]||'index.html'}:null;
+}
+const commonIcons=[192,512].flatMap(n=>[
+ {src:'../../icon-compact-v6-'+n+'.png',sizes:n+'x'+n,type:'image/png',purpose:'any'},
+ {src:'../../icon-compact-maskable-v6-'+n+'.png',sizes:n+'x'+n,type:'image/png',purpose:'maskable'}
+]);
+export function localManifest(id,title,custom){
+ const icons=custom?[192,512].map(n=>({src:'icon-'+n+'.png',sizes:n+'x'+n,type:'image/png',purpose:'any'})):commonIcons;
+ return {...shortcutManifest(id,title,icons),id:'/local-launch/'+id+'/'};
+}
+function metaURL(root,id){return new URL(localShortcutPath(id)+'metadata.json',root).href}
+const validMeta=m=>m&&typeof m.title==='string'&&m.title.trim()&&m.title.length<=300&&typeof m.custom==='boolean';
+const response=(body,type,status=200)=>new Response(body,{status,headers:{'Content-Type':type,'Cache-Control':'no-store'}});
+export async function serveLocalShortcut({id,file},scope,version,openCache,loadIndex){
+ const cache=await openCache(LOCAL_SHORTCUT_CACHE);
+ let meta;try{meta=await (await cache.match(metaURL(scope,id)))?.json()}catch{}
+ if(!validMeta(meta)){
+  // Nothing from the local registration is published. A clean browser gets
+  // only a generic link back to the library, not a private name or file.
+  return response('<!doctype html><meta charset="utf-8"><title>PC98ish</title><p>Local shortcut not found. Open PC98ish on the device where it was registered.</p><a href="../../">PC98ish</a>','text/html; charset=utf-8',404);
+ }
+ const manifest=localManifest(id,meta.title,meta.custom);
+ if(file==='manifest.webmanifest')return response(JSON.stringify(manifest),'application/manifest+json; charset=utf-8');
+ if(file.startsWith('icon-')){
+  const icon=await cache.match(new URL(localShortcutPath(id)+file,scope).href);
+  return icon||response('Icon not found','text/plain; charset=utf-8',404);
+ }
+ const icon=manifest.icons.find(i=>i.sizes==='192x192'&&i.purpose==='any').src;
+ if(file==='play.html'){
+  const base=await loadIndex();
+  return response(playerHTML(base,id,meta.title,icon,version,true),'text/html; charset=utf-8');
+ }
+ return response(launcherHTML(id,meta.title,icon,version,true),'text/html; charset=utf-8');
+}
+async function thumbnailIcons(src){
+ if(!src)return null;
+ try{
+  const img=new Image();img.src=src;await img.decode();
+  const side=Math.min(img.naturalWidth,img.naturalHeight);
+  if(!side)return null;
+  return await Promise.all([192,512].map(async size=>{
+   const c=document.createElement('canvas');c.width=c.height=size;
+   const ctx=c.getContext('2d');ctx.imageSmoothingEnabled=false;
+   ctx.drawImage(img,(img.naturalWidth-side)/2,(img.naturalHeight-side)/2,side,side,0,0,size,size);
+   const blob=await new Promise(resolve=>c.toBlob(resolve,'image/png'));
+   if(!blob)throw Error('Icon conversion failed');
+   return {size,blob};
+  }));
+ }catch{return null}
+}
+export async function prepareLocalShortcut(row,src,root,cacheStorage=caches){
+ if(!localShortcutPath(row.id)||typeof row.title!=='string'||!row.title.trim())throw Error('Invalid local registration');
+ const cache=await cacheStorage.open(LOCAL_SHORTCUT_CACHE);
+ const icons=await thumbnailIcons(src);
+ if(icons)for(const {size,blob} of icons){
+  await cache.put(new URL(localShortcutPath(row.id)+'icon-'+size+'.png',root).href,response(blob,'image/png'));
+ }
+ const metadata={title:row.title.slice(0,300),custom:!!icons};
+ // Publish locally only after both generated icons are ready.
+ await cache.put(metaURL(root,row.id),response(JSON.stringify(metadata),'application/json; charset=utf-8'));
+ return new URL(localInstallLink(row.id),root);
+}
