@@ -1,8 +1,8 @@
 <!doctype html>
 <html lang="ja">
-<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content"><meta name="theme-color" content="#172235"><title>PC98ish — PC-98 レトロゲームプレイヤー</title><meta name="description" content="PC-98のフリーゲームをスマートフォンで楽しむためのブラウザプレイヤー。タッチ・傾斜操作に対応。"><link rel="manifest" href="manifest.webmanifest?v=0.1.70"><link rel="icon" type="image/png" sizes="192x192" href="icon-compact-v6-192.png"><link rel="apple-touch-icon" href="icon-compact-v6-192.png"><link rel="stylesheet" href="style.css?v=0.1.70"></head>
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content"><meta name="theme-color" content="#172235"><title>PC98ish — PC-98 レトロゲームプレイヤー</title><meta name="description" content="PC-98のフリーゲームをスマートフォンで楽しむためのブラウザプレイヤー。タッチ・傾斜操作に対応。"><link rel="manifest" href="manifest.webmanifest?v=0.1.71"><link rel="icon" type="image/png" sizes="192x192" href="icon-compact-v6-192.png"><link rel="apple-touch-icon" href="icon-compact-v6-192.png"><link rel="stylesheet" href="style.css?v=0.1.71"></head>
 <body>
-<header><a class="brand" href="./"><img src="icon-compact-v6-192.png" width="48" height="48" alt="" style="display:block;flex:none;border-radius:8px">PC98ish</a><span class="version">Preview 0.1.70</span><button id="edit-library" type="button" disabled>編集</button></header>
+<header><a class="brand" href="./"><img src="icon-compact-v6-192.png" width="48" height="48" alt="" style="display:block;flex:none;border-radius:8px">PC98ish</a><span class="version">Preview 0.1.71</span><button id="edit-library" type="button" disabled>編集</button></header>
 <main>
 <section id="library" class="library">
 <p id="global-status" class="status" role="status"></p>
@@ -20,7 +20,7 @@
 <button id="install" hidden>アプリをインストール</button>
 </section>
 <section id="player" class="player" hidden>
-<div class="player-head"><button id="back" aria-label="一覧に戻る">← 一覧</button><strong id="game-title">PC-98</strong><button id="direct-click-mode" title="タップの左右切替・長押しは右クリック" aria-pressed="false" hidden>タップ:L</button><button id="quick-controls" type="button" aria-label="操作画面を切り替え" aria-expanded="false" aria-controls="quick-control-menu">KEY</button><button id="full">全画面</button><button id="sound-quick" aria-label="ゲーム音声" title="ゲーム音声">音ON</button><button id="mode-switch" aria-label="縦横画面を切り替え">縦画面</button><button id="reset">再起動</button><button id="text-options-toggle" aria-expanded="false" hidden>設定</button><button id="force">強制終了</button><button id="work-folder-location" type="button" hidden aria-label="Bドライブの保存先を確認・変更">B: 端末内</button><div id="quick-control-menu" class="quick-control-menu" role="group" aria-label="操作画面" hidden><button type="button" data-quick-controls="game" aria-pressed="false">ゲーム</button><button type="button" data-quick-controls="keyboard" aria-pressed="false">KEY・文字</button><button type="button" data-quick-controls="mouse" aria-pressed="false">マウス</button></div></div>
+<div class="player-head"><button id="back" aria-label="一覧に戻る">← 一覧</button><strong id="game-title">PC-98</strong><button id="direct-click-mode" title="タップの左右切替・長押しは右クリック" aria-pressed="false" hidden>タップ:L</button><button id="quick-controls" type="button" aria-label="操作画面を切り替え" aria-expanded="false" aria-controls="quick-control-menu">KEY</button><button id="full">全画面</button><button id="sound-quick" aria-label="ゲーム音声" title="ゲーム音声">音ON</button><button id="mode-switch" aria-label="縦横画面を切り替え">縦画面</button><button id="reset">再起動</button><button id="text-options-toggle" aria-expanded="false" hidden>設定</button><button id="force">強制終了</button><button id="work-folder-location" type="button" hidden aria-label="Bドライブの保存先を確認・変更">B: 端末内</button><div id="quick-control-menu" class="quick-control-menu" role="group" aria-label="操作画面" hidden><button type="button" data-quick-controls="game" aria-pressed="false">Game1 (Normal)</button><button type="button" data-quick-controls="game2" aria-pressed="false">Game2 (OMF)</button><button type="button" data-quick-controls="keyboard" aria-pressed="false">Key</button><button type="button" data-quick-controls="mouse" aria-pressed="false">Pad</button><button type="button" data-quick-controls="screen" aria-pressed="false">なし</button></div></div>
 <div class="play-area">
 <div class="dpad"><button data-key="ArrowUp" class="up" aria-label="上">▲</button><button data-key="ArrowLeft" class="left" aria-label="左">◀</button><button data-key="ArrowDown" class="down" aria-label="下">▼</button><button data-key="ArrowRight" class="right" aria-label="右">▶</button><button data-key="Numpad7" class="omf-diagonal omf-ul" aria-label="左上ジャンプ" hidden>↖</button><button data-key="Numpad9" class="omf-diagonal omf-ur" aria-label="右上ジャンプ" hidden>↗</button><button data-key="Numpad1" class="omf-diagonal omf-dl" aria-label="左下" hidden>↙</button><button data-key="Numpad3" class="omf-diagonal omf-dr" aria-label="右下" hidden>↘</button><div id="omf-stick" class="omf-stick" role="group" aria-label="8方向レバー" hidden><span class="stick-mark stick-n" aria-hidden="true">▲</span><span class="stick-mark stick-ne" aria-hidden="true">↗</span><span class="stick-mark stick-e" aria-hidden="true">▶</span><span class="stick-mark stick-se" aria-hidden="true">↘</span><span class="stick-mark stick-s" aria-hidden="true">▼</span><span class="stick-mark stick-sw" aria-hidden="true">↙</span><span class="stick-mark stick-w" aria-hidden="true">◀</span><span class="stick-mark stick-nw" aria-hidden="true">↖</span><span class="stick-ball" aria-hidden="true"></span></div></div>
 <div class="screen-wrap"><canvas id="screen" width="640" height="400" tabindex="0" aria-label="PC-98画面"></canvas><div id="overlay" hidden>操作テスト</div><button id="zoom-reset" type="button" hidden aria-label="画面の拡大を解除">等倍</button></div>
@@ -35,7 +35,7 @@
 <div class="settings-heading"><strong id="settings-title">操作設定</strong><button id="options-close">✕ ゲームに戻る</button></div>
 <div class="settings-body">
 <label>画面の向き <select id="orientation-select"><option value="landscape">横画面</option><option value="portrait">縦画面</option></select></label>
-<label>操作方法 <select id="controls-select"><option value="game">ゲームキー</option><option value="keyboard">スマホのキーボード</option><option value="mouse">マウス・タッチパッド</option><option value="screen">画面のみ</option></select></label>
+<label>操作方法 <select id="controls-select"><option value="game">Game1 (Normal)</option><option value="game2">Game2 (OMF)</option><option value="keyboard">Key</option><option value="mouse">Pad</option><option value="screen">なし</option></select></label>
 <label><input id="screen-mouse" type="checkbox"> 画面上でもマウスを操作</label>
 <label class="haptic-setting" for="haptic"><span>バイブ（操作時）</span><span class="haptic-control"><span id="haptic-state" aria-hidden="true">ON</span><input id="haptic" type="checkbox" role="switch" checked></span></label>
 <label>マウス感度 <input type="range" id="mouse-speed" min="0.5" max="3" step="0.25" value="1.5"><span id="mouse-speed-value">1.5</span></label>
@@ -108,7 +108,7 @@
 <dialog id="shortcut-dialog" aria-labelledby="shortcut-title"><strong id="shortcut-title"></strong><small id="shortcut-icon-note" hidden>専用アイコン未設定（共通アイコンで追加）</small><button type="button" id="shortcut-add">インストール</button><button type="button" id="shortcut-share">共有</button><button type="button" id="shortcut-copy">URLをコピー</button><input id="shortcut-url" type="text" readonly aria-label="ゲームの直リンクURL" hidden><small id="shortcut-share-status" role="status"></small><button type="button" id="shortcut-cancel">キャンセル</button></dialog>
 <dialog id="card-settings-dialog" aria-labelledby="card-settings-title">
 <h2 id="card-settings-title"></h2>
-<label>操作方法<select id="card-controls"><option value="game">ゲームキー</option><option value="keyboard">スマホのキーボード</option><option value="mouse">マウス・タッチパッド</option><option value="screen">画面のみ</option></select></label>
+<label>操作方法<select id="card-controls"><option value="game">Game1 (Normal)</option><option value="game2">Game2 (OMF)</option><option value="keyboard">Key</option><option value="mouse">Pad</option><option value="screen">なし</option></select></label>
 <label>画面の向き<select id="card-orientation"><option value="landscape">横画面</option><option value="portrait">縦画面</option></select></label>
 <label class="card-settings-check"><input id="card-screen-mouse" type="checkbox"> 画面上でもマウスを操作</label>
 <p class="status" id="card-settings-status" role="status"></p>
@@ -142,7 +142,7 @@
 </main>
 <footer>PC98ish · Retro computing, rediscovered.</footer>
 <script>setTimeout(function(){var p=document.getElementById("catalog-loading");if(p&&!p.hidden)p.textContent="読み込みに時間がかかっています。再読み込みするか、Chromeで開いてください。";},12000);</script>
-<script type="module" src="app.js?v=0.1.70"></script>
-<script type="module" src="archive-view.js?v=0.1.70"></script>
+<script type="module" src="app.js?v=0.1.71"></script>
+<script type="module" src="archive-view.js?v=0.1.71"></script>
 </body></html>
 

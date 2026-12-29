@@ -38,3 +38,17 @@ test('FreeDOS shows the B drive mapping without exposing an invented absolute pa
  assert.ok(app.includes("（フォルダ未設定）"));
  assert.ok(app.includes("$('work-folder-location').onclick="));
 });
+
+test('runtime workstation composes all four menu items and keeps boot sector and original disk unchanged',async()=>{
+ const {installWorkstation,workstationPackages}=await import('../site/workstation.js');
+ const boot=makeFat12([{name:'KERNEL.SYS',data:b('kernel')},{name:'COMMAND.COM',data:b('shell')},{name:'MENU.BAT',data:b('old')},{name:'2.BAT',data:b('vz')},{name:'0.BAT',data:b('dos')}]);
+ const original=boot.slice();
+ const extras=workstationPackages.flatMap(p=>p.files.map(path=>({name:path.split('/').pop(),data:b(path)})));
+ const disk=installWorkstation(boot,extras);
+ assert.deepEqual(boot,original);assert.deepEqual(disk.slice(0,1024),boot.slice(0,1024));
+ const files=new Map(readRoot(disk).map(f=>[f.name,new TextDecoder().decode(f.data)]));
+ for(const n of ['EL_BASIC','VZ Editor','FD','CALPET'])assert.ok(files.get('MENU.BAT').includes(n));
+ assert.ok(files.get('1.BAT').includes('RUN98NF'));
+ assert.ok(files.get('3.BAT').includes('B:\\')||files.get('3.BAT').includes('B:\r\n'));
+ assert.ok(files.get('4.BAT').includes('T/B'));
+});

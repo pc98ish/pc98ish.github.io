@@ -1,8 +1,9 @@
-import {readFile,writeFile,readdir,rm} from 'node:fs/promises';
+import {readFile,writeFile,readdir,rm,mkdir,copyFile} from 'node:fs/promises';
 import {createHash} from 'node:crypto';
 import {join} from 'node:path';
 import {buildCatalog} from './catalog-registry.mjs';
 import {bundled} from '../site/bundled.js';
+import {workstationPackages} from '../site/workstation.js';
 import {parseFile} from '../public/import-file.js';
 const root='public';
 const sha=bytes=>createHash('sha256').update(bytes).digest('hex');
@@ -13,6 +14,16 @@ const publishEntries=config.entries.filter(e=>e.publish!==false);
 const approvedEntries=entries.filter(e=>e.type==='archive');
 // Exclude pending and unlisted archives from the staged Pages artifact only.
 // Source archives and existing local registrations are never deleted.
+const workAssets=[];
+if(entries.some(e=>e.id==='freedos')){
+ await mkdir(join(root,'workstation'),{recursive:true});
+ for(const p of workstationPackages){
+  const source=join(root,'approved',p.file),target='workstation/'+p.file;
+  const bytes=await readFile(source);
+  if(bytes.length!==p.size||sha(bytes)!==p.sha256)throw Error('Workstation original archive checksum mismatch: '+p.file);
+  await copyFile(source,join(root,target));workAssets.push(target);
+ }
+}
 const approvedFiles=new Set(approvedEntries.map(e=>e.path.split('/').pop()));
 for(const file of await readdir(join(root,'approved'),{withFileTypes:true}))
  if(!file.isFile()||!approvedFiles.has(file.name))await rm(join(root,'approved',file.name),{recursive:true,force:true});
@@ -49,7 +60,7 @@ const testAssets=new Set(Object.values(bundled).flatMap(a=>[a.disk,a.data].filte
 for(const file of testAssets)if(!builtinAssets.has(file))await rm(join(root,'bundled',file),{force:true});
 const visibleIds=new Set(entries.map(e=>e.id));
 for(const file of await readdir(join(root,'thumbnails')))if(file.endsWith('.png')&&!visibleIds.has(file.slice(0,-4)))await rm(join(root,'thumbnails',file),{force:true});
-const assets=['index.html','auto-library.json',...appFiles,...await walk('engine'),...await walk('deps'),...Array.from(builtinAssets,f=>'bundled/'+f),'bundled/boot-status.json'];
+const assets=['index.html','auto-library.json',...appFiles,...await walk('engine'),...await walk('deps'),...Array.from(builtinAssets,f=>'bundled/'+f),'bundled/boot-status.json',...workAssets];
 await writeFile(join(root,'offline-assets.json'),JSON.stringify([...new Set(assets)].sort())+'\n');
 console.log('Auto-install packages:',entries.map(e=>e.id).join(', '));
 

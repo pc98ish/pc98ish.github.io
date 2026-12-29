@@ -18,7 +18,7 @@
 
 {
   "id": "omf2097",
-  "controls": "game",
+  "controls": "game2",
   "orientation": "landscape",
   "title": "One Must Fall: 2097",
   "type": "archive",
@@ -244,7 +244,8 @@
     },
     {
       "id": "ching",
-      "controls": "mouse",
+      "controls": "screen",
+      "screenMouse": true,
       "orientation": "landscape",
       "title": "青海",
       "type": "archive",

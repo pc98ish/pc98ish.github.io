@@ -2,6 +2,11 @@
 
 Smartphone-friendly PC-98 freeware player. Independent project; not affiliated with NEC or Bio_100%.
 
+## Preview 0.1.71
+
+- FreeDOS workstation installs EL_BASIC, FD and CALPET in memory from unchanged, checksum-pinned original archives. B: remains the separate folder-backed data disk. EL_BASIC is a command-line compiler and runner, not an interactive BASIC prompt.
+- KEY selector: Game1 (Normal), Game2 (OMF), Key, Pad and no on-screen controls. Desktop FreeDOS defaults to no controls; Ching keeps direct mouse and hides the host cursor only over the guest screen.
+
 ## Preview 0.1.70
 
 - Always display the FreeDOS B: working folder name and permission status in the player header; tap it to open the folder settings. The browser does not expose the absolute host filesystem path. No changes to other games' headers.

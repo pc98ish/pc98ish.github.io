@@ -110,7 +110,7 @@ body.playing main{padding:0;max-width:none}
 .player.screen-mode .dpad,.player.screen-mode .right-controls,.player.mouse-mode .dpad,.player.mouse-mode .right-controls{display:none!important}
 .player.screen-mode .play-area,.player.mouse-mode .play-area{display:flex;min-height:0}
 .player.screen-mode .screen-wrap,.player.mouse-mode .screen-wrap{flex:1;min-width:0;min-height:0;width:100%;height:100%}
-.player.screen-mode #reset,.player.mouse-mode #reset{display:none}
+.player.mouse-mode #reset{display:none}
 .player.mouse-mode{display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr) minmax(0,.7fr) auto}
 .player.mouse-mode .player-head{grid-column:1;grid-row:1}
 .player.mouse-mode .play-area{grid-column:1;grid-row:2}
@@ -351,3 +351,6 @@ body.playing.layout-rotated #player{
 /* Only the FreeDOS workstation has a host-backed B: drive. */
 .player.workstation-mode .player-head{flex-wrap:wrap}
 #work-folder-location{flex:1 0 100%;min-width:0;text-align:left;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-height:25px;padding:3px 8px;font-size:12px;color:#b7e9ce}
+
+/* Five mode selector: wrap on small devices; keep the native pointer for apps without a guest cursor. */
+.quick-control-menu{flex-wrap:wrap}.quick-control-menu button{flex:1 1 auto}.screen-mode.screen-mouse canvas{cursor:default}.screen-mode.screen-mouse canvas.ching-hide-host{cursor:none}

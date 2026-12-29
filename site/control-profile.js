@@ -1,10 +1,10 @@
 import {preferTextMode} from './text-keyboard.js';
 export const SOUND_BOARDS=['86','26k','26k+86'];
-export const CONTROL_MODES=['game','keyboard','mouse','screen'];
+export const CONTROL_MODES=['game','game2','keyboard','mouse','screen'];
 export function defaultProfile(id,utility=false){
  const keyboard=preferTextMode(id,utility)||['dada','yuutsu'].includes(id);
  const mouse=['sengokuturb','ching','jwc','poy','biohja','crayshoot','c2ed'].includes(id);
- return {orientation:mouse?'landscape':keyboard?'portrait':'landscape',controls:mouse?'mouse':keyboard?'keyboard':'game',screenMouse:mouse,mouseSpeed:1.5,tapClick:true,sound:true,soundPreferenceVersion:1,volume:80,soundBoard:'86',haptic:true};
+ return {orientation:mouse?'landscape':keyboard?'portrait':'landscape',controls:mouse?'mouse':keyboard?'keyboard':id==='omf2097'?'game2':'game',screenMouse:mouse,mouseSpeed:1.5,tapClick:true,sound:true,soundPreferenceVersion:1,volume:80,soundBoard:'86',haptic:true};
 }
 // The registry is authoritative for standard titles; legacy defaults remain
 // for local-only imports and migration of previously persisted full profiles.
@@ -14,7 +14,7 @@ export function catalogDefaultProfile(id,utility=false,entry=null){
  const controls=CONTROL_MODES.includes(entry.controls)?entry.controls:legacy.controls;
  const orientation=entry.orientation==='portrait'||entry.orientation==='landscape'?entry.orientation:
   entry.controls!==undefined?(controls==='keyboard'?'portrait':'landscape'):legacy.orientation;
- return {...legacy,controls,orientation,screenMouse:entry.controls===undefined?legacy.screenMouse:controls==='mouse'};
+ return {...legacy,controls,orientation,screenMouse:typeof entry.screenMouse==='boolean'?entry.screenMouse:entry.controls===undefined?legacy.screenMouse:controls==='mouse'};
 }
 export function profileOverrides(value,defaults){
  const normalized=normalizeProfile(value,defaults);

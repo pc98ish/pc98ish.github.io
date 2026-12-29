@@ -9,6 +9,7 @@ export function validateAutoManifest(doc){
   ids.add(e.id);
   if(typeof e.title!=='string'||!e.title.trim()||e.title.length>120)throw Error('自動登録タイトルが不正です');
   if(e.group!==undefined&&!['bio','games','utility','os'].includes(e.group))throw Error('自動登録グループが不正です');
+  if(e.screenMouse!==undefined&&typeof e.screenMouse!=='boolean')throw Error('画面マウス設定が不正です: '+e.id);
   if(e.controls!==undefined&&!CONTROL_MODES.includes(e.controls))throw Error('操作方法が不正です: '+e.id);
   if(e.orientation!==undefined&&!['landscape','portrait'].includes(e.orientation))throw Error('画面方向が不正です: '+e.id);
   if(e.type==='builtin'){
