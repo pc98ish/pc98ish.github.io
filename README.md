@@ -2,6 +2,10 @@
 
 Smartphone-friendly PC-98 freeware player. Independent project; not affiliated with NEC or Bio_100%.
 
+## Preview 0.1.70
+
+- Always display the FreeDOS B: working folder name and permission status in the player header; tap it to open the folder settings. The browser does not expose the absolute host filesystem path. No changes to other games' headers.
+
 ## Preview 0.1.69
 
 - Standalone FreeDOS(98) workstation boot disk with pinned BSD-3-Clause VZ Editor 1.6, numbered DOS menu and separate FAT12 B: working disk. Permit explicit browser folder access using the existing conflict-safe sync mechanism. Work files are ASCII DOS 8.3 root files, limited to 2HD capacity; no host deletes, no arbitrary NTFS access, and no overwrite of externally changed files. The original game boot disk stays unchanged. EL_BASIC and FD await original archives and redistribution review.

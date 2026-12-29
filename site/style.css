@@ -347,3 +347,7 @@ body.playing.layout-rotated #player{
 #shortcut-url{display:block;width:100%;margin-top:8px;padding:8px 5px;border:1px solid var(--line);border-radius:6px;font-size:12px}
 #shortcut-share-status{display:block;font-size:12px;margin-top:6px;color:var(--ink)}
 #shortcut-share-status:empty{display:none}
+
+/* Only the FreeDOS workstation has a host-backed B: drive. */
+.player.workstation-mode .player-head{flex-wrap:wrap}
+#work-folder-location{flex:1 0 100%;min-width:0;text-align:left;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-height:25px;padding:3px 8px;font-size:12px;color:#b7e9ce}

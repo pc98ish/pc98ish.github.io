@@ -28,3 +28,13 @@ test('workstation keeps game boot disk unchanged, installs licensed VZ and gener
   assert.ok(files.get('2.BAT').includes('B:\r\nA:\\VZ.COM'));
  }finally{await rm(dir,{recursive:true,force:true})}
 });
+
+test('FreeDOS shows the B drive mapping without exposing an invented absolute path',async()=>{
+ const app=await readFile(new URL('../site/app.js',import.meta.url),'utf8');
+ const html=await readFile(new URL('../site/index.html',import.meta.url),'utf8');
+ assert.ok(html.includes('id="work-folder-location"'));
+ assert.ok(app.includes("location.hidden=profileId!=='freedos'"));
+ assert.ok(app.includes("workHandle.name"));
+ assert.ok(app.includes("（フォルダ未設定）"));
+ assert.ok(app.includes("$('work-folder-location').onclick="));
+});
