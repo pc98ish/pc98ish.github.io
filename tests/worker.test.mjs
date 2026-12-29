@@ -21,8 +21,15 @@ test('guest frames, input and forced termination are isolated from host',async()
     frames=0;isPowered=true;screenVersion=0;sampleRate=44100;
     insertDisk(){}reset(){}releaseAllKeys(){} keyUp(){} typeText(text){postMessage({type:'native-text',text})} readDisk(){return new Uint8Array([42])}
     pressKey(code,opts){postMessage({type:'typed',code,opts})}
-    mouseMove(dx,dy){postMessage({type:'mouse-move',dx,dy})}
-    mouseButtons(left,right){postMessage({type:'mouse-buttons',left,right})}
+    x=300;y=200;
+    readMemory(a,n){
+     if(a===0xcc)return Uint8Array.of(0x87,1,0,0x10);
+     if(a===0x10191)return new TextEncoder().encode('Zumi Mouse');
+     if(a===0x12009){const buf=new Uint8Array(n),v=new DataView(buf.buffer);for(const [i,value] of [[2,624],[6,384],[8,1],[10,1],[0x11,this.x],[0x13,this.y]])v.setInt16(i,value,true);return buf}
+     return new Uint8Array(n);
+    }
+    mouseMove(dx,dy){this.x=Math.max(0,Math.min(624,this.x+dx));this.y=Math.max(0,Math.min(384,this.y+dy));postMessage({type:'mouse-move',dx,dy})}
+    mouseButtons(left,right){postMessage({type:'mouse-buttons',left,right});if(left||right)postMessage({type:'click-position',x:this.x,y:this.y})}
     keyDown(k){if(k===2){postMessage({type:'frozen'});while(true){}}}
     runFrames(n){this.frames+=n;this.screenVersion++}
     screen(){return {width:2,height:2,version:this.screenVersion,rgba:new Uint8ClampedArray(16)}}
@@ -35,7 +42,7 @@ test('guest frames, input and forced termination are isolated from host',async()
    parentPort.on('message',data=>self.onmessage({data}));`);
   w=new Worker(join(dir,'wrapper.js'));
   const waitFor=type=>new Promise((resolve,reject)=>{const timeout=setTimeout(()=>{w.off('message',listener);reject(Error('timeout: '+type))},3000);function listener(m){if(m.type===type){clearTimeout(timeout);w.off('message',listener);resolve(m)}else if(m.type==='error'){clearTimeout(timeout);w.off('message',listener);reject(Error(m.message))}}w.on('message',listener)});
-  let next=waitFor('ready');w.postMessage({type:'init',item:{kind:'fdd',filename:'test.hdm',bytes:new Uint8Array(1)}});await next;
+  let next=waitFor('ready');w.postMessage({type:'init',item:{id:'ching',kind:'fdd',filename:'test.hdm',bytes:new Uint8Array(1)}});await next;
   const frame=await waitFor('screen');assert.equal(frame.rgba.length,16);w.postMessage({type:'screenAck'});
   next=waitFor('audio');w.postMessage({type:'audio',enabled:true});const audio=await next;assert.equal(audio.sampleRate,44100);assert.deepEqual(audio.samples,new Int16Array([0,123,-123,0]));
   next=waitFor('disk-saved');w.postMessage({type:'saveDisk'});assert.deepEqual((await next).bytes,new Uint8Array([42]));
@@ -48,6 +55,12 @@ test('guest frames, input and forced termination are isolated from host',async()
   next=waitFor('mouse-buttons');w.postMessage({type:'mouseButtons',buttons:0});assert.deepEqual(await next,{type:'mouse-buttons',left:false,right:false});
   next=waitFor('mouse-buttons');w.postMessage({type:'mouseTap',button:1});assert.deepEqual(await next,{type:'mouse-buttons',left:true,right:false});
   next=waitFor('mouse-buttons');assert.deepEqual(await next,{type:'mouse-buttons',left:false,right:false});
+  // Absolute hover input is not a click. A click must land at its own
+  // target even if subsequent hover updates arrive during correction.
+  next=waitFor('mouse-move');w.postMessage({type:'chingHover',x:639,y:399});assert.deepEqual(await next,{type:'mouse-move',dx:96,dy:96});
+  next=waitFor('click-position');w.postMessage({type:'chingTouch',x:100,y:100,button:1,desktop:true});w.postMessage({type:'chingHover',x:500,y:250});
+  assert.deepEqual(await next,{type:'click-position',x:100,y:100});
+  next=waitFor('mouse-move');assert.deepEqual(await next,{type:'mouse-move',dx:96,dy:96});w.postMessage({type:'chingHover'});
   next=waitFor('frozen');w.postMessage({type:'key',key:'KeyZ',on:true});await next;
   const code=await w.terminate();assert.equal(typeof code,'number');w=null;
  }finally{if(w)await w.terminate();await rm(dir,{recursive:true,force:true})}

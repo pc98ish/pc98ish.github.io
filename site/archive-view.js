@@ -24,7 +24,7 @@ fileInput.onchange=()=>{
  const file=fileInput.files?.[0];fileInput.value='';if(!file||!dialog.open)return;
  reset();archiveName=file.name;$('archive-name').textContent=archiveName;
  try{archiveKind(file.name);if(file.size>MAX_ARCHIVE)throw Error('書庫ファイルは64MBまでです。');
-  const w=new Worker(new URL('./archive-worker.js?v=0.1.65',import.meta.url),{type:'module'});worker=w;
+  const w=new Worker(new URL('./archive-worker.js?v=0.1.66',import.meta.url),{type:'module'});worker=w;
   setBusy(true);status('書庫を読み込んでいます…');
   w.onmessage=({data:m})=>{
    if(worker!==w)return;

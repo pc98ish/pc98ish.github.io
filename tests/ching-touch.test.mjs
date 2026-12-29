@@ -21,3 +21,14 @@ test('unknown driver or invalid coordinates do not click',()=>{
  view.setUint16(base+0x201a,65535,true);assert.equal(readChingMouse(pc),null);
  view.setUint16(0xcc,0,true);assert.equal(readChingMouse(pc),null);
 });
+
+test('desktop hover clamps to guest boundary and recovers immediately when returning inside',()=>{
+ const {pc,view,base}=mock();
+ assert.deepEqual(chingMouseStep(pc,{x:639,y:399},{hover:true}),{arrived:false,dx:96,dy:96});
+ view.setInt16(base+0x201a,624,true);view.setInt16(base+0x201c,384,true);
+ assert.deepEqual(chingMouseStep(pc,{x:639,y:399},{hover:true}),{arrived:true});
+ assert.equal(chingMouseStep(pc,{x:639,y:399}),null);
+ assert.deepEqual(chingMouseStep(pc,{x:600,y:370},{hover:true}),{arrived:false,dx:-26,dy:-17});
+ view.setInt16(base+0x201a,598,true);view.setInt16(base+0x201c,367,true);
+ assert.deepEqual(chingMouseStep(pc,{x:600,y:370},{hover:true}),{arrived:true});
+});

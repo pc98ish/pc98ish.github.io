@@ -1,16 +1,25 @@
 // All guest execution lives here; terminating this Worker never calls into a frozen guest.
 import {startupCommand} from './bundled.js';
-import {keyboardTap} from './text-keyboard.js?v=0.1.65';
-import {MouseButtons,SOUND_BOARDS} from './control-profile.js?v=0.1.65';
-import {cursorStep} from './cursor-tap.js?v=0.1.65';
-import {chingMouseStep} from './ching-touch.js?v=0.1.65';
-import {thumbnailPixels,canCaptureThumbnail} from './thumbnail.js?v=0.1.65';
+import {keyboardTap} from './text-keyboard.js?v=0.1.66';
+import {MouseButtons,SOUND_BOARDS} from './control-profile.js?v=0.1.66';
+import {cursorStep} from './cursor-tap.js?v=0.1.66';
+import {chingMouseStep} from './ching-touch.js?v=0.1.66';
+import {thumbnailPixels,canCaptureThumbnail} from './thumbnail.js?v=0.1.66';
 const mouse=new MouseButtons();let lastMouse=0,cursorTarget=null;
-const directQueue=[];let directActive=null,directAfter=0;
-function cancelDirect(){directQueue.length=0;directActive=null;directAfter=0}
+const directQueue=[];let directActive=null,directAfter=0,hoverTarget=null;
+const validMouseTarget=m=>Number.isInteger(m.x)&&m.x>=0&&m.x<640&&Number.isInteger(m.y)&&m.y>=0&&m.y<400;
+function cancelDirect(){directQueue.length=0;directActive=null;directAfter=0;hoverTarget=null}
 function advanceDirect(){
  if(pc.frames<directAfter)return;
- if(!directActive){directActive=directQueue.shift();if(!directActive)return}
+ if(!directActive)directActive=directQueue.shift();
+ // Desktop hover is coalesced, never queued behind old mouse positions.
+ // Pending clicks take priority and must arrive before pressing the button.
+ if(!directActive){
+  if(!hoverTarget)return;
+  const step=chingMouseStep(pc,hoverTarget,{hover:true});
+  if(!step||step.arrived||pc.frames>hoverTarget.deadline||!step.dx&&!step.dy){hoverTarget=null;return}
+  pc.mouseMove(step.dx,step.dy);directAfter=pc.frames+3;return;
+ }
  const step=chingMouseStep(pc,directActive);
  if(!step||pc.frames>directActive.deadline){directActive=null;send('status',{message:'直接タップできませんでした。タッチパッドで操作できます。'});return}
  if(step.arrived){
@@ -83,7 +92,12 @@ self.onmessage=async({data:m})=>{try{
    postMessage({type:m.type==='folderSnapshot'?'folder-snapshot':'disk-saved',bytes},[bytes.buffer]);
   }catch(e){send(m.type==='folderSnapshot'?'folder-snapshot-error':'disk-save-error',{message:e.message})}
   }else if(m.type==='chingTouch'){
-  if(pc&&['ching','jwc'].includes(current?.id)&&Number.isInteger(m.x)&&m.x>=0&&m.x<640&&Number.isInteger(m.y)&&m.y>=0&&m.y<400&&directQueue.length<8)directQueue.push({x:m.x,y:m.y,button:[1,2].includes(m.button)?m.button:0,deadline:pc.frames+120});
+  if(pc&&['ching','jwc'].includes(current?.id)&&validMouseTarget(m)&&directQueue.length<8){
+   hoverTarget=m.desktop&&current.id==='ching'?{x:m.x,y:m.y,deadline:pc.frames+120}:null;
+   directQueue.push({x:m.x,y:m.y,button:[1,2].includes(m.button)?m.button:0,deadline:pc.frames+120});
+  }
+ }else if(m.type==='chingHover'){
+  if(pc&&current?.id==='ching')hoverTarget=validMouseTarget(m)?{x:m.x,y:m.y,deadline:pc.frames+120}:null;
  }else if(m.type==='mouseMove'){
   cancelDirect();if(pc&&Number.isFinite(m.dx)&&Number.isFinite(m.dy))pc.mouseMove(Math.max(-4096,Math.min(4096,Math.trunc(m.dx))),Math.max(-4096,Math.min(4096,Math.trunc(m.dy))));
  }else if(m.type==='mouseButtons'){

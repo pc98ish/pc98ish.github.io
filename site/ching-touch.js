@@ -23,12 +23,12 @@ export function readChingMouse(pc){
  }catch{return null}
 }
 const clamp=(n,a,b)=>Math.max(a,Math.min(b,n));
-export function chingMouseStep(pc,target){
+export function chingMouseStep(pc,target,{hover=false}={}){
  const state=readChingMouse(pc);
  if(!state||!Number.isInteger(target.x)||!Number.isInteger(target.y)||target.x<0||target.x>=640||target.y<0||target.y>=400)return null;
  const x=clamp(target.x,state.minX,state.maxX),y=clamp(target.y,state.minY,state.maxY);
  // Don't click a different control when the guest restricts the cursor.
- if(Math.abs(x-target.x)>3||Math.abs(y-target.y)>3)return null;
+ if(!hover&&(Math.abs(x-target.x)>3||Math.abs(y-target.y)>3))return null;
  const ex=x-state.x,ey=y-state.y;
  if(Math.abs(ex)<=Math.max(1,state.gainX/2)&&Math.abs(ey)<=Math.max(1,state.gainY/2))return {arrived:true};
  // The emulated uPD8255A mouse counter is signed 8-bit. Use small pulses and

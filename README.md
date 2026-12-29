@@ -2,6 +2,10 @@
 
 Smartphone-friendly PC-98 freeware player. Independent project; not affiliated with NEC or Bio_100%.
 
+## Preview 0.1.66
+
+- Synchronize desktop mouse positions in 青海 (Ching) with the verified Zumi guest cursor instead of accumulating host movement deltas. Clamp hover to the guest bounds, re-align when the mouse returns inside, and execute clicks only after the guest cursor reaches the target. Preserve touch gestures, relative touchpad operation and all other titles.
+
 ## Preview 0.1.65
 
 - Add Share and Copy URL to the standard title long-press menu. Use the stable public launch URL (not install mode), Android's native share sheet when available, and a selectable URL fallback. Preserve Play, per-game settings and installation behavior.
