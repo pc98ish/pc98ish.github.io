@@ -2,6 +2,10 @@
 
 Smartphone-friendly PC-98 freeware player. Independent project; not affiliated with NEC or Bio_100%.
 
+## Preview 0.1.68
+
+- For 青海 (Ching), hide the desktop crosshair only over the visible game image when the verified guest cursor is also in view. Restore it in letterbox margins, on pointer exit, lost focus, restart or loss of guest cursor state. Preserve the crosshair on the separate touchpad and all other games.
+
 ## Preview 0.1.67
 
 - Click or tap a catalog thumbnail to launch the same title as Play, including manually registered titles. Native button keyboard activation is supported. For published shortcuts, preserve long press / right click for installation and sharing, without launching on release.

@@ -123,6 +123,7 @@ body.playing main{padding:0;max-width:none}
 .mouse-buttons button{padding:0;touch-action:none}
 .mouse-buttons button.active{background:#e4bf75;color:#192330}
 .screen-mouse canvas{cursor:crosshair}
+.screen-mouse canvas.ching-hide-host{cursor:none}
 :where(body.layout-landscape) .player.mouse-mode{grid-template-columns:minmax(0,1.8fr) minmax(0,1fr);grid-template-rows:auto minmax(0,1fr) auto}:where(body.layout-landscape) .player.mouse-mode .player-head{grid-column:1/-1;grid-row:1}:where(body.layout-landscape) .player.mouse-mode .play-area{grid-column:1;grid-row:2}:where(body.layout-landscape) .player.mouse-mode .mouse-controls{grid-column:2;grid-row:2}:where(body.layout-landscape) .player.mouse-mode #play-status{grid-column:1/-1;grid-row:3}
 
 #sound-quick{min-width:35px;color:#b7e9ce}

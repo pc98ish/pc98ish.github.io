@@ -1,10 +1,10 @@
 // All guest execution lives here; terminating this Worker never calls into a frozen guest.
 import {startupCommand} from './bundled.js';
-import {keyboardTap} from './text-keyboard.js?v=0.1.67';
-import {MouseButtons,SOUND_BOARDS} from './control-profile.js?v=0.1.67';
-import {cursorStep} from './cursor-tap.js?v=0.1.67';
-import {chingMouseStep} from './ching-touch.js?v=0.1.67';
-import {thumbnailPixels,canCaptureThumbnail} from './thumbnail.js?v=0.1.67';
+import {keyboardTap} from './text-keyboard.js?v=0.1.68';
+import {MouseButtons,SOUND_BOARDS} from './control-profile.js?v=0.1.68';
+import {cursorStep} from './cursor-tap.js?v=0.1.68';
+import {chingMouseStep,readChingMouse} from './ching-touch.js?v=0.1.68';
+import {thumbnailPixels,canCaptureThumbnail} from './thumbnail.js?v=0.1.68';
 const mouse=new MouseButtons();let lastMouse=0,cursorTarget=null;
 const directQueue=[];let directActive=null,directAfter=0,hoverTarget=null;
 const validMouseTarget=m=>Number.isInteger(m.x)&&m.x>=0&&m.x<640&&Number.isInteger(m.y)&&m.y>=0&&m.y<400;
@@ -58,7 +58,7 @@ function tick(){
   if(n>0){debt-=n*17.7;
    for(const [k,f] of pending){if(pc.frames>=f&&!held.has(k)){pc.keyUp(scan(k));pending.delete(k)}}
    applyMouse(mouse.output(pc.frames));pc.runFrames(n);applyMouse(mouse.output(pc.frames));advanceCursor();advanceDirect();
-   if(screenReady&&pc.screenVersion!==lastVersion){const s=pc.screen(),rgba=s.rgba;lastVersion=s.version;screenReady=false;postMessage({type:'screen',width:s.width,height:s.height,rgba},[rgba.buffer])}
+   if(screenReady&&pc.screenVersion!==lastVersion){const s=pc.screen(),rgba=s.rgba;lastVersion=s.version;screenReady=false;postMessage({type:'screen',width:s.width,height:s.height,rgba,...(current?.id==='ching'?{chingCursor:readChingMouse(pc)}:{})},[rgba.buffer])}
    const samples=pc.drainAudio();if(audioEnabled&&samples.length){postMessage({type:'audio',samples,sampleRate:pc.sampleRate},[samples.buffer])}
    if(current?.startup&&!current.startupDone&&pc.frames%30<n&&pc.frames>=(current.startupAfter||0)){
     const command=startupCommand(current.startup,current.startupStage||0,pc.textScreen());

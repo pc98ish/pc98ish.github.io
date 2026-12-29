@@ -43,7 +43,7 @@ test('guest frames, input and forced termination are isolated from host',async()
   w=new Worker(join(dir,'wrapper.js'));
   const waitFor=type=>new Promise((resolve,reject)=>{const timeout=setTimeout(()=>{w.off('message',listener);reject(Error('timeout: '+type))},3000);function listener(m){if(m.type===type){clearTimeout(timeout);w.off('message',listener);resolve(m)}else if(m.type==='error'){clearTimeout(timeout);w.off('message',listener);reject(Error(m.message))}}w.on('message',listener)});
   let next=waitFor('ready');w.postMessage({type:'init',item:{id:'ching',kind:'fdd',filename:'test.hdm',bytes:new Uint8Array(1)}});await next;
-  const frame=await waitFor('screen');assert.equal(frame.rgba.length,16);w.postMessage({type:'screenAck'});
+  const frame=await waitFor('screen');assert.equal(frame.rgba.length,16);assert.equal(frame.chingCursor.x,300);assert.equal(frame.chingCursor.y,200);w.postMessage({type:'screenAck'});
   next=waitFor('audio');w.postMessage({type:'audio',enabled:true});const audio=await next;assert.equal(audio.sampleRate,44100);assert.deepEqual(audio.samples,new Int16Array([0,123,-123,0]));
   next=waitFor('disk-saved');w.postMessage({type:'saveDisk'});assert.deepEqual((await next).bytes,new Uint8Array([42]));
   next=waitFor('folder-snapshot');w.postMessage({type:'folderSnapshot'});assert.deepEqual((await next).bytes,new Uint8Array([42]));

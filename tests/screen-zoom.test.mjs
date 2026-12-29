@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {initialZoom,constrainZoom,gestureZoom,guestPoint} from '../site/screen-zoom.js';
+import {initialZoom,constrainZoom,gestureZoom,guestPoint,chingHideHostCursor} from '../site/screen-zoom.js';
 test('pinch scales around midpoint and clamps to the visible guest image',()=>{
  const base=initialZoom();
  assert.deepEqual(gestureZoom(base,{x:0,y:0,distance:100},{x:0,y:0,distance:200},400,250,640,400),{scale:2,x:0,y:0});
@@ -23,3 +23,14 @@ test('direct touch coordinates respect letterbox, pinch and pan',()=>{
 
 import {directButton} from '../site/screen-zoom.js';
 test('CAD tap, long press and persistent right button',()=>{assert.equal(directButton(120,false,true,true),1);assert.equal(directButton(450,false,true,true),2);assert.equal(directButton(100,true,true,true),2);assert.equal(directButton(600,false,false,true),0);assert.equal(directButton(600,true,true,false),1)});
+
+test('Ching hides the host only when both cursors are in the visible game image',()=>{
+ const rect={left:10,top:20,width:400,height:400},base=initialZoom(),inside={x:210,y:220},guest={x:320,y:200};
+ assert.equal(chingHideHostCursor(inside,rect,base,640,400,guest),true);
+ assert.equal(chingHideHostCursor({x:210,y:40},rect,base,640,400,guest),false);
+ assert.equal(chingHideHostCursor({x:420,y:220},rect,base,640,400,guest),false);
+ assert.equal(chingHideHostCursor(inside,rect,base,640,400,null),false);
+ assert.equal(chingHideHostCursor(inside,rect,base,640,400,{x:650,y:200}),false);
+ assert.equal(chingHideHostCursor(inside,rect,{scale:2,x:0,y:0},640,400,{x:5,y:200}),false);
+ assert.equal(chingHideHostCursor(inside,rect,{scale:2,x:0,y:0},640,400,guest),true);
+});

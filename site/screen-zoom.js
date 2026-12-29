@@ -26,3 +26,13 @@ export function guestPoint(point,rect,zoom,imageWidth,imageHeight){
 
 // A held, stationary finger is a temporary right click; the L/R toggle persists until game exit.
 export function directButton(ms,right,enabled,cad){return enabled?(cad&&(ms>=450||right)?2:1):0}
+
+// Suppress the host pointer only if both pointers are in the visible guest
+// image. Letterbox margins and a guest pointer cropped by zoom are excluded.
+export function chingHideHostCursor(point,rect,zoom,width,height,guest){
+ const inRect=p=>p.x>=rect.left&&p.x<rect.left+rect.width&&p.y>=rect.top&&p.y<rect.top+rect.height;
+ if(!point||!guest||!inRect(point)||!guestPoint(point,rect,zoom,width,height))return false;
+ if(!Number.isFinite(guest.x)||!Number.isFinite(guest.y)||guest.x<0||guest.x>=width||guest.y<0||guest.y>=height)return false;
+ const fit=Math.min(rect.width/width,rect.height/height)*zoom.scale;
+ return inRect({x:rect.left+rect.width/2+zoom.x+(guest.x-width/2)*fit,y:rect.top+rect.height/2+zoom.y+(guest.y-height/2)*fit});
+}
