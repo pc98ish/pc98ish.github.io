@@ -2,6 +2,10 @@
 
 Smartphone-friendly PC-98 freeware player. Independent project; not affiliated with NEC or Bio_100%.
 
+## Preview 0.1.76
+
+- Optional GA4 access statistics are disabled until a valid measurement ID is configured in `site/analytics-config.js`. A small seven-language consent control allows users to opt in/out; manual registrations and standalone apps are excluded. Available events: `page_view`, `software_launch`, `install_request`, and detectable `install_success` (browser support varies). The public software identifier is recorded as `software_id`; no file names, archives or saves are sent. Turn off Enhanced Measurement in the GA web stream and register an event-scoped custom dimension for `software_id` before enabling. Counts cover consenting, online browser sessions only. Long-press the header icon on touch devices or double-click it on desktop to open the private Google Analytics dashboard; Google account permissions control access.
+
 ## Preview 0.1.75
 
 - Manual shortcut installation no longer requires an exact service worker release or a page reload. Compatible active workers (0.1.74 onward) can install immediately; otherwise the app automatically retries registration and waits up to two minutes, with cancellable, phase-specific progress and elapsed seconds. Icon conversion/write failures fall back to the shared icon. No registered files or saved disks are changed.

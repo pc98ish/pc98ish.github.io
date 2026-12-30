@@ -74,7 +74,7 @@ test('explicit manual install request inside the parent standalone app shows set
  const nodes=Object.fromEntries(['shortcut-install-native','shortcut-install-help','shortcut-install-message','shortcut-instructions','shortcut-setup','shortcut-play','shortcut-back','local-open-browser','local-copy-url','local-copy-input'].map(name=>[name,{hidden:true,addEventListener(k,fn){this[k]=fn},focus(){}}]));
  const href=scope+'local-launch/'+id+'/?install=1';
  let redirected=false;
- runInNewContext(source,{window:new EventTarget(),document:{body:{dataset:{game:id}},getElementById:key=>nodes[key]},location:{href,replace(){redirected=true}},history:{replaceState(){}},navigator:{userAgent:'Android Chrome',standalone:true},matchMedia:()=>({matches:true}),URL,shortcutId,installMode,t:s=>s,localizeStatic:()=>{}});
+ runInNewContext(source,{window:new EventTarget(),document:{body:{dataset:{game:id}},getElementById:key=>nodes[key]},location:{href,replace(){redirected=true}},history:{replaceState(){}},navigator:{userAgent:'Android Chrome',standalone:true},matchMedia:()=>({matches:true}),URL,shortcutId,installMode,t:s=>s,localizeStatic:()=>{},analyticsContext:()=>null,createAnalytics:()=>({record:()=>false,mountSettings:()=>{}})});
  assert.equal(redirected,false);
  assert.equal(nodes['shortcut-setup'].hidden,false);
  assert.equal(nodes['local-open-browser'].hidden,false);
