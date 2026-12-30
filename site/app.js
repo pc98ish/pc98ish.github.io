@@ -1,16 +1,16 @@
-import {analyticsContext,createAnalytics,publicSoftware,bindAnalyticsAdmin} from './analytics.js?v=0.1.78';
-import {waitForLocalShortcut} from './shortcut-ready.js?v=0.1.78';
-import {canShortcut,prepareLocalShortcut} from './local-shortcut.js?v=0.1.78';
-import {t,msg,describe,localizeStatic,setupLanguageSelect} from './i18n.js?v=0.1.78';
-import {validateAutoManifest,fetchAutoFile,loadLastAutoManifest,rememberAutoManifest} from './auto-library.js?v=0.1.78';
-import {parseFile} from './import-file.js?v=0.1.78';
+import {analyticsContext,createAnalytics,publicSoftware,bindAnalyticsAdmin} from './analytics.js?v=0.1.79';
+import {waitForLocalShortcut} from './shortcut-ready.js?v=0.1.79';
+import {canShortcut,prepareLocalShortcut} from './local-shortcut.js?v=0.1.79';
+import {t,msg,describe,localizeStatic,setupLanguageSelect} from './i18n.js?v=0.1.79';
+import {validateAutoManifest,fetchAutoFile,loadLastAutoManifest,rememberAutoManifest} from './auto-library.js?v=0.1.79';
+import {parseFile} from './import-file.js?v=0.1.79';
 import {makeFat12} from './fat.js';
-import {assembleWorkstation} from './workstation.js?v=0.1.78';
-import {drawings,workFiles,workFileName,sameBytes,exportDrawings,importNewDrawings,folderSetting} from './folder-sync.js?v=0.1.78';
+import {assembleWorkstation} from './workstation.js?v=0.1.79';
+import {drawings,workFiles,workFileName,sameBytes,exportDrawings,importNewDrawings,folderSetting} from './folder-sync.js?v=0.1.79';
 import {lateral,direction} from './input.js';
 import {bundled} from './bundled.js';
 import {TWO_HD} from './disk-import.js';
-import {withDeadline,jsonWithDeadline} from './startup.js?v=0.1.78';
+import {withDeadline,jsonWithDeadline} from './startup.js?v=0.1.79';
 const $=id=>document.getElementById(id);
 localizeStatic();
 setupLanguageSelect($('language-select'),()=>{if(playing||launching||fileBusy||$('archive-dialog').open){status(t('登録処理中です。完了後に言語を変更してください。'));return false}return true});
@@ -23,19 +23,19 @@ if(!directLaunch&&!document.body.dataset.localGame){
  analytics.record('page_view');
 }
 
-let fullscreenOnInteraction=false,fullscreenPending=false,selectedOrientation=null,virtualRotation=false;
+let fullscreenPending=false,selectedOrientation=null,virtualRotation=false;
 const status=(s,play=false)=>$(play?'play-status':'global-status').textContent=msg(s);
-import {pcatArchive,isOmfGame,omfKeys,arcadeStick} from './pcat-support.js?v=0.1.78';
-import {names,recognize,isUtility} from './game-catalog.js?v=0.1.78';
-import {takeSharedFiles,validateFiles} from './share-inbox.js?v=0.1.78';
-import {nativeText} from './text-keyboard.js?v=0.1.78';
-import {defaultProfile,catalogDefaultProfile,storedProfile,serializeProfile,normalizeProfile,mouseDelta,displayOrientation,oppositeOrientation,layoutPoint,layoutRect,orientationLayout,playerViewport} from './control-profile.js?v=0.1.78';
-import {playableCatalog,removeManualRegistration,restoreManualRegistration} from './catalog-view.js?v=0.1.78';
-import {shortcutId,installLink,shareLink,directGame} from './shortcut-core.js?v=0.1.78';
-import {bindShortcutPress} from './shortcut-press.js?v=0.1.78';
-import {initialZoom,constrainZoom,gestureZoom,guestPoint,directButton,chingHideHostCursor} from './screen-zoom.js?v=0.1.78';
-import {guestCell} from './cursor-tap.js?v=0.1.78';
-import {THUMB_WIDTH,THUMB_HEIGHT,thumbId,validateThumbManifest,playThumbSession,beginPlayThumb,notePlayThumb,samplePlayThumb} from './thumbnail.js?v=0.1.78';
+import {pcatArchive,isOmfGame,omfKeys,arcadeStick} from './pcat-support.js?v=0.1.79';
+import {names,recognize,isUtility} from './game-catalog.js?v=0.1.79';
+import {takeSharedFiles,validateFiles} from './share-inbox.js?v=0.1.79';
+import {nativeText} from './text-keyboard.js?v=0.1.79';
+import {defaultProfile,catalogDefaultProfile,storedProfile,serializeProfile,normalizeProfile,mouseDelta,displayOrientation,oppositeOrientation,layoutPoint,layoutRect,orientationLayout,playerViewport} from './control-profile.js?v=0.1.79';
+import {playableCatalog,removeManualRegistration,restoreManualRegistration} from './catalog-view.js?v=0.1.79';
+import {shortcutId,installLink,shareLink,directGame} from './shortcut-core.js?v=0.1.79';
+import {bindShortcutPress} from './shortcut-press.js?v=0.1.79';
+import {initialZoom,constrainZoom,gestureZoom,guestPoint,directButton,chingHideHostCursor} from './screen-zoom.js?v=0.1.79';
+import {guestCell} from './cursor-tap.js?v=0.1.79';
+import {THUMB_WIDTH,THUMB_HEIGHT,thumbId,validateThumbManifest,playThumbSession,beginPlayThumb,notePlayThumb,samplePlayThumb} from './thumbnail.js?v=0.1.79';
 const canvas=$('screen'),ctx=canvas.getContext('2d',{alpha:false});
 const localThumbs=new Map();let defaultThumbs=new Set();
 const thumbKey=id=>'pc98ish-play-thumb-v2:'+id;
@@ -618,37 +618,25 @@ $('folder-clear').onclick=async()=>{
 };
 function stopWorker(){chingGuestCursor=null;clearChingHostCursor();stopFolderPoll();if(thumbSession?.best&&current?.id)saveLocalThumb(current.id,thumbSession.best);thumbSession=null;clearAudioQueue();clearTimeout(saveTimer);$('save-disk').disabled=true;clearTimeout(watchdog);worker?.terminate();worker=null;ready=false}
 function showPlayer(title,isDemo=false,id='demo'){
- document.title=title;fullscreenOnInteraction=false;selectedOrientation=null;playing=true;demo=isDemo;document.body.classList.add('playing');$('library').hidden=true;$('player').hidden=false;$('game-title').textContent=title;$('overlay').hidden=!isDemo;$('reset').disabled=isDemo;
+ document.title=title;selectedOrientation=null;playing=true;demo=isDemo;document.body.classList.add('playing');$('library').hidden=true;$('player').hidden=false;$('game-title').textContent=title;$('overlay').hidden=!isDemo;$('reset').disabled=isDemo;
  releaseAll();setGameKeys(null);profileId=id;folderControls();quickOriginalControls=null;showQuickControls(false);directRight=false;profile=loadProfile(id);saveProfile();resetScreenZoom();showSymbolBank(true);applyProfile();$('save-disk').hidden=true;clearAudioQueue();syncAudioState();if(profile.sound&&!isDemo)requestAudio();
  canvas.width=640;canvas.height=400;ctx.fillStyle='#000';ctx.fillRect(0,0,640,400);
- settleViewport();cancelAnimationFrame(raf);raf=requestAnimationFrame(tick);
+ settleViewport();void lockSelectedOrientation(profile.orientation);cancelAnimationFrame(raf);raf=requestAnimationFrame(tick);
 }
-async function enterFullscreen(direction=profile.orientation,force=false){
- // A home-screen browser shortcut is not a user activation in the new page.
- // Wait for the first interaction instead of silently failing or changing the label.
- if(fullscreenPending)return;
- if(standalone&&!force){fullscreenOnInteraction=false;await lockSelectedOrientation(direction);return}
- if(!document.fullscreenElement&&navigator.userActivation&&!navigator.userActivation.isActive&&directLaunch){
-  fullscreenOnInteraction=!!document.documentElement.requestFullscreen;syncOrientation();return;
- }
+// Android/Chrome controls the fullscreen safety notice; it cannot be hidden
+// by web content. Only an explicit press on the Fullscreen button may request
+// browser fullscreen. Ordinary launch, rotation and gameplay never do so.
+async function enterFullscreen(direction=displayedOrientation()){
+ if(!playing||fullscreenPending)return;
  fullscreenPending=true;
  try{
   if(!document.fullscreenElement&&document.documentElement.requestFullscreen)await document.documentElement.requestFullscreen();
-  if(document.fullscreenElement)fullscreenOnInteraction=false;
+  if(!playing){if(document.fullscreenElement)await document.exitFullscreen();return}
   await lockSelectedOrientation(selectedOrientation||direction);settleViewport();
- }catch{if(directLaunch&&!navigator.userActivation)fullscreenOnInteraction=!!document.documentElement.requestFullscreen;syncOrientation()}finally{fullscreenPending=false}
+ }catch{syncOrientation()}finally{fullscreenPending=false}
 }
-function shortcutFullscreen(e){
- if(!playing||!fullscreenOnInteraction||fullscreenPending||!e.isTrusted||e.target?.closest?.('#mode-switch,#full,#back,#force,#options,#options-toggle,#text-options-toggle,#quick-controls,#quick-control-menu,#native-controls,#sound-quick,#sound,#audio-test'))return;
- // Preserve the currently visible layout when the first ordinary game touch hides browser chrome.
- if(navigator.userActivation&&!navigator.userActivation.isActive)return;
- fullscreenOnInteraction=false;enterFullscreen(displayedOrientation());
-}
-document.addEventListener('pointerup',shortcutFullscreen,true);
-document.addEventListener('click',shortcutFullscreen,true);
-document.addEventListener('keydown',shortcutFullscreen,true);
 function closePlayer(){
- fullscreenOnInteraction=false;selectedOrientation=null;syncOrientation();showQuickControls(false);nativeInput.blur();resetScreenZoom();showSettings(false);epoch++;download?.abort();download=null;launching=false;fileBusy=false;playing=false;cancelAnimationFrame(raf);stopWorker();releaseAll();setTiltState(false);syncAudioState();clearAudioQueue();audio?.suspend().catch(()=>{});
+ selectedOrientation=null;syncOrientation();showQuickControls(false);nativeInput.blur();resetScreenZoom();showSettings(false);epoch++;download?.abort();download=null;launching=false;fileBusy=false;playing=false;cancelAnimationFrame(raf);stopWorker();releaseAll();setTiltState(false);syncAudioState();clearAudioQueue();audio?.suspend().catch(()=>{});
  if(document.fullscreenElement)document.exitFullscreen().catch(()=>{});try{screen.orientation?.unlock?.()}catch{}
  document.title='PC98ish';document.body.classList.remove('playing');$('player').hidden=true;$('library').hidden=false;current=null;demo=false;
  // Leave the installed game's own URL before showing the shared catalog.
@@ -661,7 +649,7 @@ $('function-toggle').onclick=()=>{setFunctionKeys($('function-keys').hidden);sho
 function startWorker(item){
  stopWorker();releaseAll();current=item;if(isOmfGame(item)&&!autoEntries?.some(e=>e.id===item.id)&&profile.controls==='game'&&!profiles.get(item.id)?.overrides?.controls){profile={...profile,controls:'game2'};applyProfile();}setGameKeys(item);ready=false;$('save-disk').hidden=!storageUsable||!items.has(item.id);status('起動中…',true);
  const pcat=item.engine==='pcat';thumbSession=thumbId(item.id)&&!getLocalThumb(item.id)?playThumbSession():null;$('sound-board').parentElement.hidden=pcat;
- const w=pcat?new Worker(new URL('./pcat-worker.js?v=0.1.78',import.meta.url)):new Worker(new URL('./player-worker.js?v=0.1.78',import.meta.url),{type:'module'});worker=w;
+ const w=pcat?new Worker(new URL('./pcat-worker.js?v=0.1.79',import.meta.url)):new Worker(new URL('./player-worker.js?v=0.1.79',import.meta.url),{type:'module'});worker=w;
  let lastMessage=performance.now();
  const check=()=>{if(worker!==w)return;if(performance.now()-lastMessage>12000&&!document.hidden){chingGuestCursor=null;clearChingHostCursor();status('応答がありません。再起動または強制終了できます。',true)}watchdog=setTimeout(check,4000)};
  watchdog=setTimeout(check,4000);
@@ -710,17 +698,17 @@ $('back').onclick=async()=>{
  }finally{folderExit=false;$('back').disabled=false;if(worker===w&&folderActive())folderTimer=setInterval(()=>requestFolderSnapshot(false),1500)}
 };
 $('force').onclick=closePlayer;
-$('demo').onclick=()=>{stopWorker();releaseAll();demoX=320;demoY=200;showPlayer(t('操作確認'),true);enterFullscreen();status('方向キーで四角を動かす操作確認',true)};
+$('demo').onclick=()=>{stopWorker();releaseAll();demoX=320;demoY=200;showPlayer(t('操作確認'),true);status('方向キーで四角を動かす操作確認',true)};
 $('reset').onclick=()=>{if(current){showPlayer(current.title,false,current.id);startWorker(current)}};
-$('full').onclick=()=>{fullscreenOnInteraction=false;if(document.fullscreenElement)document.exitFullscreen().catch(()=>{});else enterFullscreen(displayedOrientation(),true)};
+$('full').onclick=()=>{if(document.fullscreenElement)document.exitFullscreen().catch(()=>{});else enterFullscreen()};
 document.addEventListener('fullscreenchange',()=>{$('full').textContent=t(document.fullscreenElement?'全画面解除':'全画面');settleViewport()});
 function toggleOptions(){$('text-reset').disabled=$('reset').disabled;showSettings($('options').hidden)}
 $('options-toggle').onclick=toggleOptions;$('text-options-toggle').onclick=toggleOptions;$('options-close').onclick=()=>showSettings(false);
 function chooseOrientation(direction){
  releaseAll();profile.orientation=direction;selectedOrientation=direction;saveProfile();syncOrientation();
- // A tap on the rotation button is a fresh user gesture; request fullscreen
- // even in a standalone PWA because some Android builds require it for lock.
- if(fullscreenPending&&document.fullscreenElement)lockSelectedOrientation(direction);else enterFullscreen(direction,true);
+ // Rotate the layout immediately; use native orientation lock where supported.
+ // Never enter browser fullscreen merely to obtain orientation lock.
+ void lockSelectedOrientation(direction);
 }
 $('mode-switch').onclick=()=>chooseOrientation(oppositeOrientation(displayedOrientation()));
 $('keyboard').onclick=()=>switchQuickControls('keyboard');
@@ -799,7 +787,7 @@ $('shortcut-add').onclick=async()=>{
    if(job.signal.aborted)return;
    phase='worker';
    const waiting={registering:'起動サービスを準備中…（{0}秒）',updating:'アプリの更新完了を待機中…（{0}秒）',manifest:'起動URLを確認中…（{0}秒）',retry:'起動URLの確認を再試行中…（{0}秒）'};
-   await waitForLocalShortcut({container:navigator.serviceWorker,workerURL:new URL('sw.js?v=0.1.78',document.baseURI),installURL:url,id:selected.id,signal:job.signal,onState:(step,seconds)=>{phase=step;notice(waiting[step],seconds)}});
+   await waitForLocalShortcut({container:navigator.serviceWorker,workerURL:new URL('sw.js?v=0.1.79',document.baseURI),installURL:url,id:selected.id,signal:job.signal,onState:(step,seconds)=>{phase=step;notice(waiting[step],seconds)}});
    if(!job.signal.aborted&&shortcutSelection===selected&&shortcutDialog.open){notice('準備完了。インストール画面を開きます…');shortcutDialog.close();location.assign(url.href)}
   }catch(e){if(e?.name!=='AbortError')notice(['storage','icon','metadata'].includes(phase)?'端末への保存に失敗しました。保存領域を確認してください。':['manifest','retry'].includes(phase)?'起動URLの確認が完了しませんでした。もう一度インストールを押してください。':'起動サービスの準備が完了しませんでした。通信を確認し、もう一度インストールを押してください。')}
   finally{if(shortcutJob===job){shortcutJob=null;button.disabled=false}}
@@ -917,7 +905,7 @@ function renderCatalog(){
   for(const row of rows){
    const card=document.createElement('article');card.className='card origin-'+row.origin;card.id=row.id;
    const local=getLocalThumb(row.id);
-   const standard=defaultThumbs.has(row.id)?'./thumbnails/'+row.id+'.png?v=0.1.78':'';
+   const standard=defaultThumbs.has(row.id)?'./thumbnails/'+row.id+'.png?v=0.1.79':'';
    const thumb=local||standard;
    if(thumb){
     const imagePlay=document.createElement('button');imagePlay.type='button';imagePlay.className='catalog-thumb-play';imagePlay.setAttribute('aria-label',t('{0}を遊ぶ',row.title));
@@ -982,9 +970,9 @@ async function refresh(){
 async function initAutoLibrary({autoStart=true}={}){
  let listError=false;
  await Promise.all([
-  (async()=>{try{autoEntries=validateAutoManifest(await jsonWithDeadline('./auto-library.json?v=0.1.78'));rememberAutoManifest(autoEntries)}catch{listError=true}})(),
-  (async()=>{try{defaultThumbs=validateThumbManifest(await jsonWithDeadline('./thumbnails.json?v=0.1.78'))}catch{}})(),
-  (async()=>{try{const ids=await jsonWithDeadline('./shortcut-games.json?v=0.1.78');if(Array.isArray(ids))shortcutGames=new Set(ids.filter(shortcutId))}catch{}})()
+  (async()=>{try{autoEntries=validateAutoManifest(await jsonWithDeadline('./auto-library.json?v=0.1.79'));rememberAutoManifest(autoEntries)}catch{listError=true}})(),
+  (async()=>{try{defaultThumbs=validateThumbManifest(await jsonWithDeadline('./thumbnails.json?v=0.1.79'))}catch{}})(),
+  (async()=>{try{const ids=await jsonWithDeadline('./shortcut-games.json?v=0.1.79');if(Array.isArray(ids))shortcutGames=new Set(ids.filter(shortcutId))}catch{}})()
  ]);
  renderCatalog();$('edit-library').disabled=false;if($('registration-dialog').open)renderRegistrationEditor();
  if(listError)status(t(autoEntries===null?'標準搭載ソフトの一覧を取得できませんでした。端末に保存済みのソフトを表示しています。':'最新の一覧を取得できませんでした。最後に取得した一覧を表示しています。')+(!storageUsable?' '+t('端末保存も利用できません。'):''));
@@ -1023,7 +1011,7 @@ async function loadBundled(id,title){
  if(launching||fileBusy||playing)return;
  const app=bundled[id];if(!app)return;fileBusy=true;
  const token=++epoch;download=new AbortController();const signal=download.signal;
- showPlayer(title||app.title,false,id);$('reset').disabled=true;enterFullscreen();status('起動ファイルを読み込んでいます…',true);
+ showPlayer(title||app.title,false,id);$('reset').disabled=true;status('起動ファイルを読み込んでいます…',true);
  try{
   const response=await fetch('./bundled/'+app.disk,{signal});if(!response.ok)throw Error('起動データがありません');
   let bytes=new Uint8Array(await response.arrayBuffer());if(bytes.length!==1261568)throw Error('起動データのサイズが正しくありません');
@@ -1039,7 +1027,7 @@ async function loadBundled(id,title){
 async function launch(item,entry=null){
  if(launching||playing)return;launching=true;const token=++epoch;
  try{
-  showPlayer(item.title,false,item.id);enterFullscreen();
+  showPlayer(item.title,false,item.id);
   if(entry){
    $('reset').disabled=true;status('ゲームを準備しています…',true);
    item=await ensureAutoItem(entry);
@@ -1062,7 +1050,7 @@ async function launch(item,entry=null){
  }finally{if(token===epoch){launching=false;download=null}}
 }
 // Browser installation is handled by the browser, not an extra library action.
-try{if('serviceWorker' in navigator)navigator.serviceWorker.register('./sw.js?v=0.1.78',{type:'module',updateViaCache:'none'}).catch(()=>{})}catch{}
+try{if('serviceWorker' in navigator)navigator.serviceWorker.register('./sw.js?v=0.1.79',{type:'module',updateViaCache:'none'}).catch(()=>{})}catch{}
 const startupURL=new URL(location.href);
 const startupGame=!startupURL.searchParams.has('shared')&&!startupURL.searchParams.has('shareError')?(shortcutId(document.body.dataset.game)?document.body.dataset.game:directGame(startupURL.href)):null;
 if(startupGame)$('catalog-groups').hidden=true;

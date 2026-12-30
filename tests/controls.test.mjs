@@ -32,3 +32,19 @@ test('FAT12 preserves halfwidth kana in DOS Shift-JIS',()=>{
  assert.deepEqual([...im.subarray(ROOT_START*SECTOR,ROOT_START*SECTOR+11)],[0xc3,0xc4,0xbf,0xbd,32,32,32,32,69,88,69]);
  assert.throws(()=>dosName('テトソス.EXE'));
 });
+
+test('browser fullscreen is exclusively requested by the explicit Fullscreen button',async()=>{
+ const {readFile}=await import('node:fs/promises');
+ const app=await readFile(new URL('../site/app.js',import.meta.url),'utf8');
+ assert.equal([...app.matchAll(/\benterFullscreen\s*\(/g)].length,2);
+ assert.match(app,/\$\('full'\)\.onclick=[^\n]*else enterFullscreen\(\)/);
+ assert.equal([...app.matchAll(/\.requestFullscreen\s*\(/g)].length,1);
+ assert.doesNotMatch(app,/fullscreenOnInteraction|shortcutFullscreen/);
+ const choose=app.slice(app.indexOf('function chooseOrientation('),app.indexOf("$('mode-switch').onclick"));
+ assert.match(choose,/selectedOrientation=direction/);
+ assert.match(choose,/syncOrientation\(\)/);
+ assert.match(choose,/lockSelectedOrientation\(direction\)/);
+ assert.doesNotMatch(choose,/enterFullscreen|requestFullscreen/);
+ const show=app.slice(app.indexOf('function showPlayer('),app.indexOf('async function enterFullscreen('));
+ assert.match(show,/lockSelectedOrientation\(profile.orientation\)/);
+});
