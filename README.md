@@ -2,6 +2,10 @@
 
 Smartphone-friendly PC-98 freeware player. Independent project; not affiliated with NEC or Bio_100%.
 
+## Preview 0.1.77
+
+- Configure the PC98ish GA4 web measurement ID. Collection remains opt-in, online browser sessions only, with the same privacy exclusions and per-software events. No engine, catalog, registration or save data changes.
+
 ## Preview 0.1.76
 
 - Optional GA4 access statistics are disabled until a valid measurement ID is configured in `site/analytics-config.js`. A small seven-language consent control allows users to opt in/out; manual registrations and standalone apps are excluded. Available events: `page_view`, `software_launch`, `install_request`, and detectable `install_success` (browser support varies). The public software identifier is recorded as `software_id`; no file names, archives or saves are sent. Turn off Enhanced Measurement in the GA web stream and register an event-scoped custom dimension for `software_id` before enabling. Counts cover consenting, online browser sessions only. Long-press the header icon on touch devices or double-click it on desktop to open the private Google Analytics dashboard; Google account permissions control access.

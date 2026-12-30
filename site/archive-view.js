@@ -1,4 +1,4 @@
-import {t,msg} from './i18n.js?v=0.1.76';
+import {t,msg} from './i18n.js?v=0.1.77';
 import {archiveKind,byteSize,downloadName,looksBinary,decodeText,hexDump,MAX_ARCHIVE} from './archive-utils.js';
 const $=id=>document.getElementById(id);
 let worker=null,entries=[],archiveName='',active=null,preview=null,busy=false;
@@ -25,7 +25,7 @@ fileInput.onchange=()=>{
  const file=fileInput.files?.[0];fileInput.value='';if(!file||!dialog.open)return;
  reset();archiveName=file.name;$('archive-name').textContent=archiveName;
  try{archiveKind(file.name);if(file.size>MAX_ARCHIVE)throw Error('書庫ファイルは64MBまでです。');
-  const w=new Worker(new URL('./archive-worker.js?v=0.1.76',import.meta.url),{type:'module'});worker=w;
+  const w=new Worker(new URL('./archive-worker.js?v=0.1.77',import.meta.url),{type:'module'});worker=w;
   setBusy(true);status('書庫を読み込んでいます…');
   w.onmessage=({data:m})=>{
    if(worker!==w)return;

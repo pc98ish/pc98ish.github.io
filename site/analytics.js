@@ -1,6 +1,6 @@
-import {MEASUREMENT_ID,ADMIN_ANALYTICS_URL} from './analytics-config.js?v=0.1.76';
-import {shortcutId} from './shortcut-core.js?v=0.1.76';
-import {t} from './i18n.js?v=0.1.76';
+import {MEASUREMENT_ID,ADMIN_ANALYTICS_URL} from './analytics-config.js?v=0.1.77';
+import {shortcutId} from './shortcut-core.js?v=0.1.77';
+import {t} from './i18n.js?v=0.1.77';
 export const CONSENT_KEY='pc98ish-analytics-consent-v1';
 export const measurementIdValid=id=>typeof id==='string'&&/^G-[A-Z0-9]{6,20}$/.test(id);
 // Never initialize analytics in a private route, share-import session or PWA.
