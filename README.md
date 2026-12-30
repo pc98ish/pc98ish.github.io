@@ -2,6 +2,10 @@
 
 Smartphone-friendly PC-98 freeware player. Independent project; not affiliated with NEC or Bio_100%.
 
+## Preview 0.1.75
+
+- Manual shortcut installation no longer requires an exact service worker release or a page reload. Compatible active workers (0.1.74 onward) can install immediately; otherwise the app automatically retries registration and waits up to two minutes, with cancellable, phase-specific progress and elapsed seconds. Icon conversion/write failures fall back to the shared icon. No registered files or saved disks are changed.
+
 ## Preview 0.1.74
 
 - Local game shortcuts now expose full-bleed maskable icons at 192 and 512 pixels, matching standard shortcuts and avoiding Android launcher white insets. Existing cached thumbnails also work through the maskable routes, with no registration or disk changes.

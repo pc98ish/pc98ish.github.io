@@ -22,7 +22,7 @@ test('manual UUID and known IDs qualify without changing the standard publicatio
 test('local route is separate from shared/public URLs and rejects arbitrary paths',()=>{
  const route=p=>localRoute(new URL(p,scope),scope);
  assert.deepEqual(route('local-launch/'+id+'/?install=1'),{id,file:'index.html'});
- assert.deepEqual(route('local-launch/'+id+'/manifest.webmanifest?v=0.1.74'),{id,file:'manifest.webmanifest'});
+ assert.deepEqual(route('local-launch/'+id+'/manifest.webmanifest?v=0.1.75'),{id,file:'manifest.webmanifest'});
  assert.deepEqual(route('local-launch/'+id+'/icon-maskable-512.png'),{id,file:'icon-maskable-512.png'});
  for(const p of ['launch/'+id+'/','local-launch/'+id+'/metadata.json','local-launch/boot/','local-launch/%2e%2e/','local-launch/'+id+'/foo','https://other.example/local-launch/'+id+'/'])assert.equal(route(p),null,p);
 });
@@ -37,13 +37,13 @@ test('manual shortcut has a unique manifest identity and no public sharing path'
 test('local cache provides install page, private manifest and current player shell; missing metadata cannot expose title',async()=>{
  const cs=cacheStorage(),url=await prepareLocalShortcut({id,title:'<test> $& 日本語',origin:'manual'},'',scope,cs);
  assert.equal(url.href,scope+'local-launch/'+id+'/?install=1');
- const serve=(file,c=cs)=>serveLocalShortcut({id,file},scope,'0.1.74',c.open,async()=>shell);
+ const serve=(file,c=cs)=>serveLocalShortcut({id,file},scope,'0.1.75',c.open,async()=>shell);
  const manifest=await (await serve('manifest.webmanifest')).json();
  assert.equal(manifest.name,'<test> $& 日本語');
  const launch=await (await serve('index.html')).text();
  assert.ok(launch.includes('&lt;test&gt; $&amp; 日本語'));assert.ok(launch.includes('local-open-browser'));
  const player=await (await serve('play.html')).text();
- assert.ok(player.includes('data-local-game="true"'));assert.ok(player.includes('local-launch/'+id+'/manifest.webmanifest?v=0.1.74'));
+ assert.ok(player.includes('data-local-game="true"'));assert.ok(player.includes('local-launch/'+id+'/manifest.webmanifest?v=0.1.75'));
  assert.ok(player.includes('<title>&lt;test&gt; $&amp; 日本語</title>'));
  assert.equal(cs.entries.size,1);
  const fresh=await serve('index.html',cacheStorage());assert.equal(fresh.status,404);assert.ok(!(await fresh.text()).includes('日本語'));
@@ -54,7 +54,7 @@ test('saved thumbnail provides full-bleed maskable and ordinary icon sizes',asyn
   globalThis.Image=class {naturalWidth=160;naturalHeight=100;async decode(){}};
   globalThis.document={createElement:()=>({getContext:(_type,options)=>({fillRect(...args){draws.push([options.alpha,...args])},drawImage(){}}),toBlob(cb){cb(new Blob(['image'],{type:'image/png'}))}})};
   await prepareLocalShortcut({id,title:'Manual',origin:'manual'},'data:image/png;base64,AA==',scope,cs);
-  const serve=file=>serveLocalShortcut({id,file},scope,'0.1.74',cs.open,async()=>shell);
+  const serve=file=>serveLocalShortcut({id,file},scope,'0.1.75',cs.open,async()=>shell);
   const m=await (await serve('manifest.webmanifest')).json();
   assert.deepEqual(m.icons.map(i=>i.src),['icon-192.png','icon-maskable-192.png','icon-512.png','icon-maskable-512.png']);
   assert.deepEqual(m.icons.filter(i=>i.purpose==='maskable').map(i=>i.sizes),['192x192','512x512']);

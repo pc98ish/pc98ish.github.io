@@ -1,6 +1,7 @@
 // Local-only PWA shortcuts. Cache Storage holds only a title and icon images;
 // the original registration and virtual disk remain in the existing IndexedDB.
-import {shortcutId,shortcutManifest,launcherHTML,playerHTML} from './shortcut-core.js?v=0.1.74';
+import {withDeadline} from './startup.js?v=0.1.75';
+import {shortcutId,shortcutManifest,launcherHTML,playerHTML} from './shortcut-core.js?v=0.1.75';
 export const LOCAL_SHORTCUT_CACHE='pc98ish-local-shortcuts-v1';
 export const localShortcutPath=id=>shortcutId(id)?'local-launch/'+id+'/':null;
 export const localInstallLink=id=>localShortcutPath(id)?'./'+localShortcutPath(id)+'?install=1':null;
@@ -56,28 +57,32 @@ export async function serveLocalShortcut({id,file},scope,version,openCache,loadI
 async function thumbnailIcons(src){
  if(!src)return null;
  try{
-  const img=new Image();img.src=src;await img.decode();
+  const img=new Image();img.src=src;await withDeadline(img.decode(),5000);
   const side=Math.min(img.naturalWidth,img.naturalHeight);
   if(!side)return null;
   return await Promise.all([192,512].map(async size=>{
    const c=document.createElement('canvas');c.width=c.height=size;
    const ctx=c.getContext('2d',{alpha:false});ctx.fillStyle='#000';ctx.fillRect(0,0,size,size);ctx.imageSmoothingEnabled=false;
    ctx.drawImage(img,(img.naturalWidth-side)/2,(img.naturalHeight-side)/2,side,side,0,0,size,size);
-   const blob=await new Promise(resolve=>c.toBlob(resolve,'image/png'));
+   const blob=await withDeadline(new Promise(resolve=>c.toBlob(resolve,'image/png')),5000);
    if(!blob)throw Error('Icon conversion failed');
    return {size,blob};
   }));
  }catch{return null}
 }
-export async function prepareLocalShortcut(row,src,root,cacheStorage=caches){
+export async function prepareLocalShortcut(row,src,root,cacheStorage=caches,onState=()=>{}){
  if(!localShortcutPath(row.id)||typeof row.title!=='string'||!row.title.trim())throw Error('Invalid local registration');
- const cache=await cacheStorage.open(LOCAL_SHORTCUT_CACHE);
+ onState('storage');
+ const cache=await withDeadline(cacheStorage.open(LOCAL_SHORTCUT_CACHE),5000);
+ onState('icon');
  const icons=await thumbnailIcons(src);
- if(icons)for(const {size,blob} of icons){
-  await cache.put(new URL(localShortcutPath(row.id)+'icon-'+size+'.png',root).href,response(blob,'image/png'));
- }
- const metadata={title:row.title.slice(0,300),custom:!!icons};
+ let custom=!!icons;
+ if(icons)try{for(const {size,blob} of icons){
+  await withDeadline(cache.put(new URL(localShortcutPath(row.id)+'icon-'+size+'.png',root).href,response(blob,'image/png')),5000);
+ }}catch{custom=false}
+ onState('metadata');
+ const metadata={title:row.title.slice(0,300),custom};
  // Publish locally only after both generated icons are ready.
- await cache.put(metaURL(root,row.id),response(JSON.stringify(metadata),'application/json; charset=utf-8'));
+ await withDeadline(cache.put(metaURL(root,row.id),response(JSON.stringify(metadata),'application/json; charset=utf-8')),5000);
  return new URL(localInstallLink(row.id),root);
 }
