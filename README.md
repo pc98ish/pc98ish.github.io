@@ -2,6 +2,10 @@
 
 Smartphone-friendly PC-98 freeware player. Independent project; not affiliated with NEC or Bio_100%.
 
+## Preview 0.1.78
+
+- Replace opt-in GA4 with a lightweight GoatCounter aggregate counter. Once an owner-controlled `COUNTER_SITE` is configured in `site/analytics-config.js`, browser page visits and public software launch/install actions count automatically without cookies, user IDs, referrers, or third-party scripts. The footer offers opt-out and honors previous explicit opt-outs, DNT and GPC. Each request bypasses session grouping (no_session); also disable Sessions in GoatCounter Settings > Data collection and keep the dashboard private. Manual registrations, share imports and installed standalone use remain excluded. No emulator or data changes.
+
 ## Preview 0.1.77
 
 - Configure the PC98ish GA4 web measurement ID. Collection remains opt-in, online browser sessions only, with the same privacy exclusions and per-software events. No engine, catalog, registration or save data changes.

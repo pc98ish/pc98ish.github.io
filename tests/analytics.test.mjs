@@ -1,16 +1,16 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {analyticsContext,publicSoftware,createAnalytics,CONSENT_KEY,measurementIdValid,bindAnalyticsAdmin} from '../site/analytics.js';
-import {MEASUREMENT_ID,ADMIN_ANALYTICS_URL} from '../site/analytics-config.js';
+import {analyticsContext,publicSoftware,createAnalytics,CONSENT_KEY,counterSiteValid,bindAnalyticsAdmin} from '../site/analytics.js';
+import {COUNTER_SITE,ADMIN_ANALYTICS_URL} from '../site/analytics-config.js';
 const site='https://pc98ish.github.io/';
 const library={kind:'library'},setup={kind:'setup',id:'depth'};
-function fixture({measurementId='G-TEST12345',context=library,consent=false,online=true}={}){
- const data=new Map(consent?[[CONSENT_KEY,'yes']]:[]),scripts=[];
- const win={navigator:{onLine:online},localStorage:{getItem:k=>data.get(k),setItem:(k,v)=>data.set(k,v)}};
- const doc={createElement:()=>({}),head:{append:s=>scripts.push(s)}};
- const a=createAnalytics({win,doc,measurementId,context});
- const events=()=>Array.from(win.dataLayer||[],x=>Array.from(x)).filter(x=>x[0]==='event');
- return {a,win,scripts,events,data};
+function fixture({counterSite='example-counter',context=library,preference,online=true,dnt,gpc=false,storageBroken=false,fetchFails=false}={}){
+ const data=new Map(preference===undefined?[]:[[CONSENT_KEY,preference]]),requests=[];
+ const win={navigator:{onLine:online,doNotTrack:dnt,globalPrivacyControl:gpc},localStorage:{getItem:k=>{if(storageBroken)throw Error('blocked');return data.get(k)},setItem:(k,v)=>{if(storageBroken)throw Error('blocked');data.set(k,v)}}};
+ const fetcher=(url,opts)=>{requests.push({url:new URL(url),opts});return fetchFails?Promise.reject(Error('blocked')):Promise.resolve({})};
+ const a=createAnalytics({win,doc:{},counterSite,context,fetcher});
+ const events=()=>requests.map(r=>r.url.searchParams.get('p'));
+ return {a,win,requests,events,data};
 }
 test('context excludes installed apps, private URLs, share imports and other origins',()=>{
  assert.deepEqual(analyticsContext(site),library);
@@ -26,33 +26,45 @@ test('only public catalog software IDs qualify, even for manually imported known
  for(const row of [{id:'depth',origin:'manual'},{id:'private-id',origin:'default'},{id:'../../file',origin:'default'}])assert.equal(publicSoftware(row,entries),null);
  assert.equal(publicSoftware({id:'depth',origin:'default'},null),null);
 });
-test('empty or invalid ID, no consent, offline, or excluded context sends no network requests',()=>{
- assert.ok(MEASUREMENT_ID===''||measurementIdValid(MEASUREMENT_ID));
- for(const opts of [{measurementId:'',consent:true},{measurementId:'bad',consent:true},{consent:false},{consent:true,online:false},{consent:true,context:null}]){
+test('empty or invalid counter, explicit opt-out, offline, DNT/GPC or excluded context sends no requests',()=>{
+ assert.ok(COUNTER_SITE===''||counterSiteValid(COUNTER_SITE));
+ for(const opts of [{counterSite:''},{counterSite:'example.com'},{counterSite:'-wrong'},{preference:'no'},{online:false},{context:null},{dnt:'1'},{gpc:true}]){
   const f=fixture(opts);assert.equal(f.a.record('page_view'),false);assert.equal(f.a.record('software_launch','depth'),false);
-  assert.equal(f.scripts.length,0);assert.deepEqual(f.events(),[]);
+  assert.equal(f.requests.length,0);
  }
 });
-test('opt in counts one page view and allowed actions using only canonical public data; revoke stops sending',()=>{
- const f=fixture();
- f.a.setConsent(true);assert.equal(f.scripts.length,1);assert.equal(f.scripts[0].referrerPolicy,'no-referrer');
- assert.equal(f.a.record('page_view'),false);assert.equal(f.a.record('software_launch','depth'),true);
+test('default counts one page view and each allowed action without opt-in, cookies, referrer or private data',()=>{
+ const f=fixture();assert.equal(f.a.isAllowed(),true);
+ assert.equal(f.a.record('page_view'),true);assert.equal(f.a.record('page_view'),false);
+ assert.equal(f.a.record('software_launch','depth'),true);assert.equal(f.a.record('software_launch','depth'),true);
  assert.equal(f.a.record('install_request','depth'),true);
  assert.equal(f.a.record('install_success','depth'),false);
  assert.equal(f.a.record('unknown','depth'),false);
  assert.equal(f.a.record('software_launch','private/file'),false);
- assert.deepEqual(f.events().map(e=>e[1]),['page_view','software_launch','install_request']);
- assert.deepEqual(f.events()[1][2],{page_location:site,page_title:'PC98ish',page_referrer:'',software_id:'depth'});
- f.a.setConsent(false);assert.equal(f.win['ga-disable-G-TEST12345'],true);
- assert.equal(f.a.record('software_launch','depth'),false);assert.equal(f.events().length,3);
+ assert.deepEqual(f.events(),['/','software_launch/depth','software_launch/depth','install_request/depth']);
+ for(const {url,opts} of f.requests){
+  assert.equal(url.origin,'https://example-counter.goatcounter.com');
+  assert.equal(url.pathname,'/count');assert.equal(url.searchParams.get('ns'),'1');
+  assert.equal(opts.credentials,'omit');assert.equal(opts.referrerPolicy,'no-referrer');assert.equal(opts.keepalive,true);
+  assert.ok([...url.searchParams.keys()].every(k=>['p','t','e','ns'].includes(k)));
+ }
+ assert.equal(f.data.size,0);
+ f.a.setAllowed(false);assert.equal(f.data.get(CONSENT_KEY),'no');assert.equal(f.a.record('software_launch','depth'),false);assert.equal(f.events().length,4);
+});
+test('opt-out works in memory even when storage is disabled; rejected fetch does not affect gameplay',async()=>{
+ const f=fixture({storageBroken:true,fetchFails:true});
+ assert.equal(f.a.record('page_view'),true);
+ f.a.setAllowed(false);assert.equal(f.a.record('software_launch','depth'),false);
+ await Promise.resolve();
+ assert.equal(f.requests.length,1);
 });
 test('setup success can only count its public manifest ID, no pageview',()=>{
- const f=fixture({context:setup,consent:true});
+ const f=fixture({context:setup});
  assert.equal(f.a.record('page_view'),false);
  assert.equal(f.a.record('install_success','another'),false);
  assert.equal(f.a.record('install_success','depth'),true);
  assert.equal(f.a.record('software_launch','depth'),false);
- assert.deepEqual(f.events().map(e=>e[1]),['install_success']);
+ assert.deepEqual(f.events(),['install_success/depth']);
 });
 test('logo double-click opens authenticated dashboard without altering normal brand href',()=>{
  const handlers={};let opened=0;
@@ -62,7 +74,7 @@ test('logo double-click opens authenticated dashboard without altering normal br
  const click={pointerType:'mouse',detail:1,preventDefault(){}};
  handlers.click(click);handlers.click(click);
  assert.equal(opened,1);assert.equal(brand.href,site);
- assert.equal(new URL(ADMIN_ANALYTICS_URL).origin,'https://analytics.google.com');
+ assert.ok(new URL(ADMIN_ANALYTICS_URL).hostname.endsWith('.goatcounter.com'));
 });
 test('touch hold opens dashboard on release and suppresses home navigation; movement cancels',t=>{
  let now=1000; t.mock.method(Date,'now',()=>now);

@@ -1,5 +1,5 @@
-// Paste the public Google Analytics 4 web measurement ID here after creating
-// the PC98ish property. Empty means disabled: no Google script or requests.
-// Before enabling, turn off Enhanced Measurement in the GA web data stream.
-export const MEASUREMENT_ID='G-86CWGENED3';
-export const ADMIN_ANALYTICS_URL='https://analytics.google.com/analytics/web/';
+// Set to the owner-controlled GoatCounter account name (not a password).
+// Empty means disabled: no statistics are sent to a guessed destination.
+// In the site's Settings > Data collection, disable Sessions to count every hit.
+export const COUNTER_SITE='pc98ish';
+export const ADMIN_ANALYTICS_URL=COUNTER_SITE?'https://'+COUNTER_SITE+'.goatcounter.com/':'https://www.goatcounter.com/';

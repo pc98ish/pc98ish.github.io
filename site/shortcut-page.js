@@ -1,7 +1,7 @@
-import {analyticsContext,createAnalytics} from './analytics.js?v=0.1.77';
-import {t,localizeStatic} from './i18n.js?v=0.1.77';
+import {analyticsContext,createAnalytics} from './analytics.js?v=0.1.78';
+import {t,localizeStatic} from './i18n.js?v=0.1.78';
 localizeStatic();
-import {shortcutId,installMode} from './shortcut-core.js?v=0.1.77';
+import {shortcutId,installMode} from './shortcut-core.js?v=0.1.78';
 const id=document.body.dataset.game;
 const local=new URL(location.href).pathname.includes('/local-launch/');
 const root=new URL('../../',location.href);
@@ -45,7 +45,7 @@ if(shortcutId(id)){
    open.href=setup.href;open.hidden=false;copy.hidden=false;
    copy.onclick=async()=>{try{await navigator.clipboard.writeText(setup.href);message.textContent=t('URLをコピーしました。')}catch{input.hidden=false;input.value=setup.href;input.focus();input.select();message.textContent=t('選択したURLをコピーしてください。')}};
   }
-  if('serviceWorker' in navigator)navigator.serviceWorker.register(new URL('sw.js?v=0.1.77',root),{type:'module',updateViaCache:'none'}).catch(()=>{});
+  if('serviceWorker' in navigator)navigator.serviceWorker.register(new URL('sw.js?v=0.1.78',root),{type:'module',updateViaCache:'none'}).catch(()=>{});
   const ua=navigator.userAgent;
   const appleMobile=/iPhone|iPad|iPod/i.test(ua)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
   const fallbackText=appleMobile?t('共有 → ホーム画面に追加'):/Android/i.test(ua)?t('Chromeの︙ → アプリをインストール（またはホーム画面に追加）'):/Macintosh/i.test(ua)?t('Safari：ファイル → Dockに追加／Chrome：︙ → インストール'):t('ブラウザのメニュー → アプリをインストール');
