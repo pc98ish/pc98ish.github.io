@@ -2,6 +2,10 @@
 
 Smartphone-friendly PC-98 freeware player. Independent project; not affiliated with NEC or Bio_100%.
 
+## Preview 0.1.80
+
+- Add GAME2, the general action-game arcade layout: the OMF eight-way lever sends arrow keys (two simultaneously on diagonals) and the two round buttons send Z/X, with the rectangular button sending Space. ESC/Enter and the emergency KEY switch remain. Use the short menu names Game1, GAME2, OMF, KEY, PAD, none in quick controls and per-title settings. Preserve the historic `game2` storage ID for OMF and use `arcade` for the new mode; saved profiles and standard catalog defaults are unchanged.
+
 ## Preview 0.1.79
 
 - Stop automatically requesting browser fullscreen on game startup, first input and portrait/landscape switching, avoiding the Android/browser fullscreen exit hint during normal play. Installed standalone display remains unchanged. Rotate with native orientation lock where supported, otherwise use the existing virtual orientation layout. Explicit Fullscreen remains available; the browser can still show its system-controlled hint when the button is pressed. Browser tabs may retain their address bar. No game, controls, data or analytics changes.

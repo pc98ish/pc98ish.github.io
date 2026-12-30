@@ -63,3 +63,19 @@ test('OMF installed game ZIP uses PC/AT and OMF.EXE, not DOS4GW or installer',()
  assert.equal(pcatCommand('omf.zip'),null);
  assert.ok(isOmfGame({engine:'pcat',id:'omf2097',title:'One Must Fall: 2097',command:'OMF.EXE'}));
 });
+
+test('GAME2 uses simultaneous arrows for diagonals while OMF retains keypad directions',async()=>{
+ const {arcadeDirectionKeys,arcadeKeyChanges}=await import('../site/pcat-support.js');
+ const sectors=['Numpad6','Numpad3','Numpad2','Numpad1','Numpad4','Numpad7','Numpad8','Numpad9'];
+ assert.deepEqual(sectors.map(k=>arcadeDirectionKeys('arcade',k)),[
+  ['ArrowRight'],['ArrowRight','ArrowDown'],['ArrowDown'],['ArrowLeft','ArrowDown'],
+  ['ArrowLeft'],['ArrowLeft','ArrowUp'],['ArrowUp'],['ArrowRight','ArrowUp']
+ ]);
+ assert.deepEqual(sectors.map(k=>arcadeDirectionKeys('game2',k)),sectors.map(k=>[k]));
+ assert.deepEqual(arcadeDirectionKeys('arcade',null),[]);
+ assert.deepEqual(arcadeDirectionKeys('game', 'Numpad6'),[]);
+ // Right -> up-right retains Right instead of briefly releasing it.
+ assert.deepEqual(arcadeKeyChanges(['ArrowRight'],['ArrowRight','ArrowUp']),{release:[],press:['ArrowUp']});
+ assert.deepEqual(arcadeKeyChanges(['ArrowRight','ArrowUp'],['ArrowUp']),{release:['ArrowRight'],press:[]});
+ assert.deepEqual(arcadeKeyChanges(['ArrowUp'],[]),{release:['ArrowUp'],press:[]});
+});

@@ -48,3 +48,34 @@ test('browser fullscreen is exclusively requested by the explicit Fullscreen but
  const show=app.slice(app.indexOf('function showPlayer('),app.indexOf('async function enterFullscreen('));
  assert.match(show,/lockSelectedOrientation\(profile.orientation\)/);
 });
+
+test('GAME2 uses the OMF layout but maps round Z/X buttons and rectangular Space to normal guest keys',async()=>{
+ const {readFile}=await import('node:fs/promises'),{runInNewContext}=await import('node:vm');
+ const {usesArcadeStick}=await import('../site/control-profile.js'),{omfKeys}=await import('../site/pcat-support.js');
+ const app=await readFile(new URL('../site/app.js',import.meta.url),'utf8');
+ const html=await readFile(new URL('../site/index.html',import.meta.url),'utf8');
+ const source=app.slice(app.indexOf('function setGameKeys('),app.indexOf('const omfStick='));
+ const profile={controls:'arcade'},stick={hidden:true},player={classList:{toggle(_k,v){this.arcade=v}}};
+ const keys=['ArrowUp','ArrowRight','Escape','Enter','KeyZ','KeyX','KeyC','Space'];
+ const gameButtons=keys.map(key=>({key,label:key==='Space'?'SPACE':key.startsWith('Key')?key.slice(3):key,aria:null,title:null,button:{
+  dataset:{key},classList:{contains:()=>false},closest:()=>key.startsWith('Arrow')?{}:null,
+  append(){},setAttribute(){},removeAttribute(){}
+ }}));
+ const nodes={'player':player,'omf-stick':stick};
+ const run=runInNewContext(source+'\nsetGameKeys',{profile,usesArcadeStick,omfKeys,gameButtons,$:k=>nodes[k],document:{createElement:()=>({})},t:x=>x});
+ run(null);
+ assert.equal(stick.hidden,false);assert.equal(player.classList.arcade,true);
+ const byKey=k=>gameButtons.find(b=>b.key===k).button;
+ for(const key of ['KeyZ','KeyX','Space','Escape','Enter'])assert.equal(byKey(key).dataset.key,key);
+ assert.equal(byKey('KeyC').hidden,true);assert.equal(byKey('ArrowUp').hidden,true);
+ assert.equal(byKey('KeyZ').hidden,false);assert.equal(byKey('KeyX').hidden,false);assert.equal(byKey('Space').hidden,false);
+ profile.controls='game2';run(null);
+ assert.equal(byKey('KeyZ').dataset.key,'Enter');assert.equal(byKey('KeyX').dataset.key,'ShiftRight');assert.equal(byKey('Space').dataset.key,'KeyP');
+ profile.controls='game';run(null);
+ assert.equal(stick.hidden,true);assert.equal(byKey('KeyC').hidden,false);assert.equal(byKey('KeyZ').dataset.key,'KeyZ');
+ const labels=[['game','Game1'],['arcade','GAME2'],['game2','OMF'],['keyboard','KEY'],['mouse','PAD'],['screen','none']];
+ for(const [id,label] of labels){
+  assert.ok(html.includes('data-quick-controls="'+id+'" aria-pressed="false">'+label+'</button>'));
+  assert.equal(html.split('<option value="'+id+'">'+label+'</option>').length-1,2);
+ }
+});

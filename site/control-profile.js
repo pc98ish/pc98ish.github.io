@@ -1,6 +1,9 @@
 import {preferTextMode} from './text-keyboard.js';
 export const SOUND_BOARDS=['86','26k','26k+86'];
-export const CONTROL_MODES=['game','game2','keyboard','mouse','screen'];
+// 'game2' is the historical, persisted OMF ID; the new GAME2 uses 'arcade'.
+export const CONTROL_MODES=['game','arcade','game2','keyboard','mouse','screen'];
+export const usesArcadeStick=mode=>mode==='game2'||mode==='arcade';
+export const isGameControl=mode=>mode==='game'||usesArcadeStick(mode);
 export function defaultProfile(id,utility=false){
  const keyboard=preferTextMode(id,utility)||['dada','yuutsu'].includes(id);
  const mouse=['sengokuturb','ching','jwc','poy','biohja','crayshoot','c2ed'].includes(id);

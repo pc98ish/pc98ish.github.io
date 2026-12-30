@@ -13,8 +13,8 @@
 - type: builtin — 既存の内蔵起動定義を使うソフト。id / title / type / group を指定する。
   group は games / bio / utility / os のいずれか。ファイルサイズやハッシュは
   必要に応じてビルドが生成する。起動定義を変更する場合のみ bundled.js を編集する。
-- controls — 起動時の標準操作方式。game（Game1 Normal）、game2（Game2 OMF）、keyboard（Key）、
-  mouse（Pad）、screen（なし）のいずれか。
+- controls — 起動時の標準操作方式。game（Game1）、arcade（GAME2）、game2（OMF、旧設定互換）、keyboard（KEY）、
+  mouse（PAD）、screen（none）のいずれか。
 - orientation — landscape（横画面）または portrait（縦画面）。
   例: FLIXX は `"controls": "mouse", "orientation": "landscape"`。
   一覧の歯車で端末固有の操作設定を変更できる。同じChromeプロファイルの個別

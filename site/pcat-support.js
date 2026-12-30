@@ -105,3 +105,20 @@ export function arcadeStick(dx,dy,radius,previous=null){
  const travel=Math.min(distance,radius*.47)/distance;
  return {key:keys[sector],x:dx*travel,y:dy*travel};
 }
+
+
+// The same eight lever sectors drive either the original OMF keypad
+// or two simultaneous arrows on diagonals for general action games.
+const actionArrows={
+ Numpad6:['ArrowRight'],Numpad3:['ArrowRight','ArrowDown'],
+ Numpad2:['ArrowDown'],Numpad1:['ArrowLeft','ArrowDown'],
+ Numpad4:['ArrowLeft'],Numpad7:['ArrowLeft','ArrowUp'],
+ Numpad8:['ArrowUp'],Numpad9:['ArrowRight','ArrowUp']
+};
+export function arcadeDirectionKeys(mode,sector){
+ if(!Object.hasOwn(actionArrows,sector))return [];
+ return mode==='game2'?[sector]:mode==='arcade'?[...actionArrows[sector]]:[];
+}
+export function arcadeKeyChanges(previous,next){
+ return {release:previous.filter(k=>!next.includes(k)),press:next.filter(k=>!previous.includes(k))};
+}

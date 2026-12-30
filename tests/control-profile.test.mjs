@@ -111,3 +111,17 @@ test('legacy saved automatic defaults migrate to new standard without dropping a
  assert.deepEqual(storedProfile(JSON.parse(JSON.stringify(encoded)),old,next),{...next,controls:'game',orientation:'portrait'});
  assert.deepEqual(storedProfile(serializeProfile(next,next),old,next),next);
 });
+
+test('GAME2 is a separate persistent mode and does not reinterpret legacy OMF profiles',async()=>{
+ const {CONTROL_MODES,isGameControl,usesArcadeStick}=await import('../site/control-profile.js');
+ assert.deepEqual(CONTROL_MODES,['game','arcade','game2','keyboard','mouse','screen']);
+ assert.equal(defaultProfile('omf2097').controls,'game2');
+ const d=defaultProfile('finalty-at');
+ const saved=serializeProfile({...d,controls:'arcade'},d);
+ assert.deepEqual(saved.overrides,{controls:'arcade'});
+ assert.equal(storedProfile(saved,d,d).controls,'arcade');
+ assert.equal(storedProfile({profileVersion:2,overrides:{controls:'game2'}},d,d).controls,'game2');
+ assert.equal(catalogDefaultProfile('test',false,{controls:'arcade'}).controls,'arcade');
+ assert.equal(isGameControl('arcade'),true);assert.equal(usesArcadeStick('arcade'),true);
+ assert.equal(usesArcadeStick('game2'),true);assert.equal(usesArcadeStick('game'),false);
+});
