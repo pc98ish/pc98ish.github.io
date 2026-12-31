@@ -2,6 +2,10 @@
 
 Smartphone-friendly PC-98 freeware player. Independent project; not affiliated with NEC or Bio_100%.
 
+## Preview 0.1.83
+
+- Show matching pixel badges for PC-98, PC/AT and Apple II library titles. The badge uses the saved engine when available and the launch definition or archive name before installation.
+
 ## Preview 0.1.82
 
 - Three original Apple II boot disks in the standard catalog, with GAME2 and the usual per-title shortcuts. BLOCKS 98 matches colors in rows and columns, ORBIT TAIL collects stars on a wrapping field, PRISM BREAK clears tiles with a paddle. Apple II titles carry a small apple in the list, including local imports.
