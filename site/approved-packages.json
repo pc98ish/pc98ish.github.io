@@ -1,6 +1,9 @@
 {
   "schema": 1,
   "entries": [
+    {"id": "blocks", "title": "BLOCKS 98", "type": "builtin", "group": "games", "controls": "arcade", "orientation": "landscape"},
+    {"id": "orbit", "title": "ORBIT TAIL", "type": "builtin", "group": "games", "controls": "arcade", "orientation": "landscape"},
+    {"id": "prism", "title": "PRISM BREAK", "type": "builtin", "group": "games", "controls": "arcade", "orientation": "landscape"},
     {
       "id": "sc",
       "controls": "game",

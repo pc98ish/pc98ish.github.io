@@ -2,12 +2,18 @@ import {readFileSync,writeFileSync} from 'node:fs';
 import {writeThumbnail} from './thumbnail-image.mjs';
 import {PC98} from '../public/engine/dist/index.js';
 import {makeFat12} from '../site/fat.js';
+import {probeAppleDisk} from './apple2-boot.mjs';
 import {bundled,startupCommand} from '../site/bundled.js';
 const root=new URL('../public/bundled/',import.meta.url);
 const read=name=>new Uint8Array(readFileSync(new URL(name,root)));
 const result={};
 for(const id of Object.keys(bundled)){
  const spec=bundled[id]; let pc,screen='',stage=0,after=0;
+ if(spec.engine==='apple2'){
+  const screen=probeAppleDisk(read(spec.disk),spec.title);
+  result[id]=writeThumbnail(id,screen);
+  continue;
+ }
  try{
   pc=await PC98.create({config:{cpu:'i286',clockMultiple:4}});
   pc.insertDisk('fdd',0,spec.disk,read(spec.disk));

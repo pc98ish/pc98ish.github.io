@@ -1,5 +1,8 @@
 // The built-in library uses unchanged, licensed upstream program files.
 export const bundled = {
+ blocks: {title:'BLOCKS 98', disk:'blocks.dsk', engine:'apple2', autoDisk:true},
+ orbit: {title:'ORBIT TAIL', disk:'orbit.dsk', engine:'apple2', autoDisk:true},
+ prism: {title:'PRISM BREAK', disk:'prism.dsk', engine:'apple2', autoDisk:true},
  microef: {title:'Micro E-Forest', disk:'elks.hdm', data:'microef.bas', startup:'microef', keys:{ArrowUp:'Digit8',ArrowDown:'Digit2',ArrowLeft:'Digit4',ArrowRight:'Digit6',KeyZ:'KeyA',KeyX:'KeyQ',Space:'Enter'}},
  freedos: {title:'FreeDOS(98)',disk:'freedos-work.hdm'},
  elks: {title:'ELKS PC-98',disk:'elks.hdm'},

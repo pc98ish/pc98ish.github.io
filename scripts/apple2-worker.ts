@@ -1,3 +1,4 @@
+export { CPU6502 } from "@whscullin/cpu6502";
 import { Apple2 } from './js/apple2';
 import DiskII from './js/cards/disk2';
 import {system} from './js/roms/system/apple2enh';
@@ -77,7 +78,7 @@ async function boot(item){
  self.postMessage({type:'ready'});
 }
 let started=false;
-self.onmessage=async({data:m})=>{
+if(typeof self!=="undefined")self.onmessage=async({data:m})=>{
  try{
   if(m.type==='init'){audio=m.audioEnabled;await boot(m.item);started=true;return}
   if(m.type==='visible'){visible=m.visible;if(started)visible?machine.run():machine.stop()}

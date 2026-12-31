@@ -2,6 +2,11 @@
 
 Smartphone-friendly PC-98 freeware player. Independent project; not affiliated with NEC or Bio_100%.
 
+## Preview 0.1.82
+
+- Three original Apple II boot disks in the standard catalog, with GAME2 and the usual per-title shortcuts. BLOCKS 98 matches colors in rows and columns, ORBIT TAIL collects stars on a wrapping field, PRISM BREAK clears tiles with a paddle. Apple II titles carry a small apple in the list, including local imports.
+- Source in games/apple2. Run sh games/apple2/build.sh with cc65 2.19 and Python 3 to regenerate the disks. No third-party game, audio or firmware is included. The boot check exercises keyboard input on the emulated CPU and generates thumbnails from graphics memory.
+
 ## Preview 0.1.81
 
 - Register one bootable 140 KiB Apple II disk per title through the usual manual import, drop or share flow. The enhanced IIe worker uses DOS sector order for .dsk and .do, ProDOS order for .po. Rename ProDOS-order .dsk files to .po. Use the existing Play, virtual disk save and local shortcut controls. Arrow keys also drive paddles, Z and X drive buttons. Multiple drives, hard disks, WOZ and archived Apple images are outside this preview.
