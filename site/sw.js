@@ -1,7 +1,7 @@
-import {localRoute,serveLocalShortcut} from './local-shortcut.js?v=0.1.86';
-import {t} from './i18n.js?v=0.1.86';
-import {storeSharedFiles} from './share-inbox.js?v=0.1.86';
-const VERSION='0.1.86',CACHE='pc98ish-offline-'+VERSION,scope=self.registration.scope;
+import {localRoute,serveLocalShortcut} from './local-shortcut.js?v=0.1.87';
+import {t} from './i18n.js?v=0.1.87';
+import {storeSharedFiles} from './share-inbox.js?v=0.1.87';
+const VERSION='0.1.87',CACHE='pc98ish-offline-'+VERSION,scope=self.registration.scope;
 self.addEventListener('install',e=>e.waitUntil((async()=>{
  // Cache the release's engine and DOS disk so already registered games can start offline.
  // A cache failure must not disable the existing Android file share target.

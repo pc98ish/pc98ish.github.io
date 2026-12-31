@@ -41,7 +41,7 @@ async function walk(dir){
  for(const d of await readdir(join(root,dir),{withFileTypes:true})){
   const path=dir+'/'+d.name;
   if(d.isDirectory())out.push(...await walk(path));
-  else if(/\.(js|wasm|bmp)$/.test(path))out.push(path);
+  else if(/\.(js|wasm|bmp|rom|60)$/.test(path))out.push(path);
  }
  return out;
 }
@@ -60,7 +60,7 @@ const testAssets=new Set(Object.values(bundled).flatMap(a=>[a.disk,a.data].filte
 for(const file of testAssets)if(!builtinAssets.has(file))await rm(join(root,'bundled',file),{force:true});
 const visibleIds=new Set(entries.map(e=>e.id));
 for(const file of await readdir(join(root,'thumbnails')))if(file.endsWith('.png')&&!visibleIds.has(file.slice(0,-4)))await rm(join(root,'thumbnails',file),{force:true});
-const assets=['index.html','auto-library.json',...appFiles,...await walk('engine'),...await walk('deps'),...Array.from(builtinAssets,f=>'bundled/'+f),'bundled/boot-status.json',...workAssets];
+const assets=['index.html','auto-library.json',...appFiles,...await walk('z80'),...await walk('engine'),...await walk('deps'),...Array.from(builtinAssets,f=>'bundled/'+f),'bundled/boot-status.json',...workAssets];
 await writeFile(join(root,'offline-assets.json'),JSON.stringify([...new Set(assets)].sort())+'\n');
 console.log('Auto-install packages:',entries.map(e=>e.id).join(', '));
 

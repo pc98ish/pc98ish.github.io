@@ -2,6 +2,12 @@
 
 Smartphone-friendly PC-98 freeware player. Independent project; not affiliated with NEC or Bio_100%.
 
+## Preview 0.1.87
+
+- Register and play MSX1 linear AB cartridges (.rom or .mx1, 8/16/32 KiB), original PC-6001 AB cartridges (.p6rom, 8/16 KiB) and single BASIC tapes (.p6, pages=2, CLOAD then RUN). Choose PC-6001 manually for ambiguous .rom files. GAME2 uses arrows and Z/X for joystick input. Experimental support excludes bank switching, disks and saving. No games added.
+- MSX1 uses C-BIOS 0.29a (Debian cbios 0.29a-1.1). Rebuild the adapted shared Z80 and PC-6001 core with `python scripts/extract-p6.py /path/to/pc6001js` using [pc6001js](https://github.com/f-fix/pc6001js) at 0418c59939a36aa5dd762a7a4d347681066e8e92.
+- [PC6001VX](https://github.com/eighttails/PC6001VX/tree/73f5574768a732e6a92db015fb29d8ea61937e64) supplies compatible_rom/basic60-v082 (unmodified BASICROM.60, corresponding basicrom.asm and LGPL in site/z80) and the Misaki Gothic font converted with bdf2cgrom -8. See the licenses page for notices.
+
 ## Preview 0.1.86
 
 - Force quit in an installed per-game window stops the player and requests window closure. If the browser keeps the window open, show a restart button in the same scope. The explicit library button still returns to the catalog.

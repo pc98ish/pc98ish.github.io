@@ -54,6 +54,7 @@
             ".thd",
             ".2hd",
             ".dsk", ".do", ".po",
+            ".rom", ".mx1", ".p6rom", ".p6",
             "application/x-lzh-compressed",
             "application/x-lha",
             "application/zip",

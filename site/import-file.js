@@ -1,14 +1,29 @@
-import {t} from './i18n.js?v=0.1.86';
+import {t} from './i18n.js?v=0.1.87';
 import {makeFat12,CAPACITY,dosName} from './fat.js';
 import {openArchive} from './archive-core.js';
 import {chooseBootEntry,isDisk,isHard,diskName,archiveDiskEntries} from './disk-import.js';
-import {chooseCommand,flatNames} from './game-catalog.js?v=0.1.86';
-import {prepareJwc,JWC_COMMAND} from './jwc-floppy.js?v=0.1.86';
-import {pcatArchive,pcatCommand,pcatPaths,makePcatBundle} from './pcat-support.js?v=0.1.86';
+import {chooseCommand,flatNames} from './game-catalog.js?v=0.1.87';
+import {prepareJwc,JWC_COMMAND} from './jwc-floppy.js?v=0.1.87';
+import {pcatArchive,pcatCommand,pcatPaths,makePcatBundle} from './pcat-support.js?v=0.1.87';
 async function readAuxiliary(path){const r=await fetch(new URL(path,import.meta.url));if(!r.ok)throw Error('マウスドライバを取得できません');return new Uint8Array(await r.arrayBuffer())}
 export async function parseFile(file,isBoot=false,gameId='',autoCommand=null,readAux=readAuxiliary,platform='auto'){
  if(file.size>64*1024*1024)throw Error('64MB以下のファイルを選択してください');
  const bytes=new Uint8Array(await file.arrayBuffer()),filename=file.name;
+ if(!isBoot&&(platform==='msx'||platform==='pc6001'||/\.(rom|mx1|p6rom|p6)$/i.test(filename))){
+  const p6=platform==='pc6001'||(platform==='auto'&&/\.(p6rom|p6)$/i.test(filename));
+  if(platform==='pcat'||platform==='apple2')throw Error('登録する機種を確認してください');
+  if(p6&&/\.p6$/i.test(filename)){
+   if(bytes.length<20||bytes.length>32768||!bytes.subarray(0,10).every(b=>b===211))
+    throw Error('PC-6001 の BASIC 用 .p6 テープを選択してください');
+   return {bytes,filename,kind:'tape',engine:'pc6001'};
+  }
+  const limit=p6?16384:32768;
+  const start=bytes[2]|bytes[3]<<8;
+  if(!(p6?/\.(rom|p6rom)$/i:/\.(rom|mx1)$/i).test(filename)||bytes[0]!==65||bytes[1]!==66||
+     ![8192,16384,32768].includes(bytes.length)||bytes.length>limit||start<16384||start>=16384+limit)
+   throw Error(p6?'PC-6001 用 ROM（8・16 KB）を選択してください':'MSX1 用 ROM（8・16・32 KB）を選択してください');
+  return {bytes,filename,kind:'cart',engine:p6?'pc6001':'msx'};
+ }
  const apple=/\.(dsk|do|po)$/i.exec(filename);
  if(!isBoot&&(platform==='apple2'||apple)){
   if(platform==='pcat'||!apple||bytes.length!==143360)
