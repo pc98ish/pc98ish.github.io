@@ -2,6 +2,10 @@
 
 Smartphone-friendly PC-98 freeware player. Independent project; not affiliated with NEC or Bio_100%.
 
+## Preview 0.1.85
+
+- GAME2 and OMF sticks vibrate only when a touch engages a direction from neutral. Center taps, releases and changes between active directions stay silent.
+
 ## Preview 0.1.84
 
 - Load matching built-in definitions across upgrades so older offline caches cannot reject the new Apple II catalog. Retry a failed catalog fetch in the background and when connectivity returns, preserving local disks.

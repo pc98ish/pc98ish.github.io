@@ -1,5 +1,5 @@
-import {pcatArchive} from './pcat-support.js?v=0.1.84';
-import {bundled} from './bundled.js?v=0.1.84';
+import {pcatArchive} from './pcat-support.js?v=0.1.85';
+import {bundled} from './bundled.js?v=0.1.85';
 
 export function platformFor(id,item,entry){
  if(item)return item.engine||'pc98';

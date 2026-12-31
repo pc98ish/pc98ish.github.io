@@ -79,3 +79,24 @@ test('GAME2 uses the OMF layout but maps round Z/X buttons and rectangular Space
   assert.equal(html.split('<option value="'+id+'">'+label+'</option>').length-1,2);
  }
 });
+
+test('GAME2 and OMF stick haptics start only on directional engagement',async()=>{
+ const {readFile}=await import('node:fs/promises'),{runInNewContext}=await import('node:vm');
+ const {usesArcadeStick}=await import('../site/control-profile.js');
+ const {arcadeStick,arcadeDirectionKeys,arcadeKeyChanges}=await import('../site/pcat-support.js');
+ const app=await readFile(new URL('../site/app.js',import.meta.url),'utf8');
+ const source=app.slice(app.indexOf('const omfStick='),app.indexOf('function setKey('));
+ for(const controls of ['arcade','game2']){
+  let pulses=0;
+  const events={},stick={addEventListener:(type,cb)=>events[type]=cb,setPointerCapture(){},hasPointerCapture:()=>false,
+   classList:{toggle(){},remove(){}},style:{setProperty(){}}};
+  runInNewContext(source,{playing:true,profile:{controls},usesArcadeStick,arcadeStick,arcadeDirectionKeys,arcadeKeyChanges,
+   $:()=>stick,setKey(){},touchFeedback(){pulses++},logicalPoint:e=>e,logicalRect:()=>({left:-50,top:-50,width:100,height:100})});
+  const fire=(type,x=0,y=0,pointerType='touch')=>events['pointer'+type]({pointerId:1,pointerType,button:0,x,y,preventDefault(){}});
+  fire('down');fire('move',5);fire('up');assert.equal(pulses,0);
+  fire('down');fire('move',35);assert.equal(pulses,1);
+  fire('move',35,35);fire('move');fire('up');assert.equal(pulses,1);
+  fire('down',-30);fire('cancel');assert.equal(pulses,2);
+  fire('down',30,0,'mouse');fire('up');assert.equal(pulses,2);
+ }
+});

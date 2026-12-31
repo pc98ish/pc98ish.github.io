@@ -1,6 +1,6 @@
-import {COUNTER_SITE,ADMIN_ANALYTICS_URL} from './analytics-config.js?v=0.1.84';
-import {shortcutId} from './shortcut-core.js?v=0.1.84';
-import {t} from './i18n.js?v=0.1.84';
+import {COUNTER_SITE,ADMIN_ANALYTICS_URL} from './analytics-config.js?v=0.1.85';
+import {shortcutId} from './shortcut-core.js?v=0.1.85';
+import {t} from './i18n.js?v=0.1.85';
 // Retain an explicit previous opt-out. No visitor ID or cookie is created.
 export const CONSENT_KEY='pc98ish-analytics-consent-v1';
 export const counterSiteValid=site=>typeof site==='string'&&/^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?$/.test(site);
