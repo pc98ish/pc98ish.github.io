@@ -188,3 +188,22 @@ test('catalog thumbnail is a native play button with the existing long press gua
  assert.match(app,/imagePlay.onclick=\(\)=>playCatalogTitle\(row\)/);
  assert.match(app,/img.onerror=\(\)=>\{[^\n]+imagePlay.remove\(\)/);
 });
+
+test('forced exit in an installed game never navigates to the catalog',async()=>{
+ const app=await readFile(new URL('../site/app.js',import.meta.url),'utf8');
+ const source=app.slice(app.indexOf('function closePlayer('),app.indexOf('function setFunctionKeys('));
+ for(const [standalone,game,force] of [[true,'blocks',true],[true,'local',true],[true,'blocks',false],[false,'blocks',true],[true,'',true]]){
+  const noop=()=>{},calls=[],nodes={};
+  const $=id=>nodes[id]??={hidden:true,focus:noop};
+  const context={standalone,force,$,URL,document:{title:'Test',baseURI:'https://pc98ish.github.io/',body:{dataset:{game},classList:{add:noop,remove:noop}}},
+   window:{close:()=>calls.push('close')},location:{replace:()=>calls.push('replace'),href:'https://pc98ish.github.io/'},
+   screen:{},nativeInput:{blur:noop},epoch:0,download:null,raf:0,audio:null,stopWorker:()=>calls.push('stop'),
+   refresh:()=>({then:()=>calls.push('catalog')}),runAutoLibrary:noop};
+  for(const fn of ['syncOrientation','showQuickControls','resetScreenZoom','showSettings','cancelAnimationFrame','releaseAll','setTiltState','syncAudioState','clearAudioQueue'])context[fn]=noop;
+  runInNewContext(source+'\nclosePlayer(force)',context);
+  const exit=!!(standalone&&game&&force);
+  assert.deepEqual(calls,['stop',exit?'close':game?'replace':'catalog']);
+  assert.equal($('library').hidden,exit);
+  assert.equal($('ended').hidden,!exit);
+ }
+});

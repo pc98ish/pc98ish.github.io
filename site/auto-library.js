@@ -1,4 +1,4 @@
-import {bundled} from './bundled.js?v=0.1.85';
+import {bundled} from './bundled.js?v=0.1.86';
 import {CONTROL_MODES} from './control-profile.js';
 // Only project-hosted, reviewed packages may be automatically installed.
 export function validateAutoManifest(doc){

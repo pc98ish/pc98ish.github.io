@@ -26,6 +26,7 @@ export const messages = {"PC98ish — PC-98 レトロゲームプレイヤー": 
  "縦横画面を切り替え": ["Switch orientation", "Changer l’orientation", "Cambiar orientación", "Alterar orientação", "화면 방향 전환", "切换屏幕方向"],
  "縦画面": ["Portrait", "Portrait", "Vertical", "Retrato", "세로 화면", "竖屏"],
  "横画面": ["Landscape", "Paysage", "Horizontal", "Paisagem", "가로 화면", "横屏"],
+ "アプリを終了しました。": ["App closed.", "Application fermée.", "Aplicación cerrada.", "Aplicativo encerrado.", "앱이 종료되었습니다.", "应用已关闭。"],
  "再起動": ["Restart", "Redémarrer", "Reiniciar", "Reiniciar", "재시작", "重启"],
  "設定": ["Settings", "Réglages", "Ajustes", "Ajustes", "설정", "设置"],
  "強制終了": ["Force quit", "Forcer l’arrêt", "Forzar cierre", "Forçar saída", "강제 종료", "强制退出"],

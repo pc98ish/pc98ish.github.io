@@ -2,6 +2,10 @@
 
 Smartphone-friendly PC-98 freeware player. Independent project; not affiliated with NEC or Bio_100%.
 
+## Preview 0.1.86
+
+- Force quit in an installed per-game window stops the player and requests window closure. If the browser keeps the window open, show a restart button in the same scope. The explicit library button still returns to the catalog.
+
 ## Preview 0.1.85
 
 - GAME2 and OMF sticks vibrate only when a touch engages a direction from neutral. Center taps, releases and changes between active directions stay silent.
