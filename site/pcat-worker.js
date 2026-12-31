@@ -33,7 +33,7 @@ async function tap(key,shift=false,ctrl=false){
  for(const k of modifiers){ci.sendKeyEvent(k,false);presses.delete(k)}await delay(20);
 }
 async function init(m){
- helper=await import('./pcat-support.js?v=0.1.80');
+ helper=await import('./pcat-support.js?v=0.1.81');
  wantThumb=m.item.wantThumb===true;thumbnailHelper=await import('./thumbnail.js');thumbAfter=Date.now()+6000;
  importScripts('./deps/dosbox/emulators.js');
  self.emulators.pathPrefix=new URL('./deps/dosbox/',self.location.href).href;

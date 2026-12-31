@@ -53,6 +53,7 @@
             ".hdd",
             ".thd",
             ".2hd",
+            ".dsk", ".do", ".po",
             "application/x-lzh-compressed",
             "application/x-lha",
             "application/zip",

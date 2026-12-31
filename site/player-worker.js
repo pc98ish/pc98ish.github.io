@@ -1,10 +1,10 @@
 // All guest execution lives here; terminating this Worker never calls into a frozen guest.
 import {startupCommand} from './bundled.js';
-import {keyboardTap} from './text-keyboard.js?v=0.1.80';
-import {MouseButtons,SOUND_BOARDS} from './control-profile.js?v=0.1.80';
-import {cursorStep} from './cursor-tap.js?v=0.1.80';
-import {chingMouseStep,readChingMouse} from './ching-touch.js?v=0.1.80';
-import {thumbnailPixels,canCaptureThumbnail} from './thumbnail.js?v=0.1.80';
+import {keyboardTap} from './text-keyboard.js?v=0.1.81';
+import {MouseButtons,SOUND_BOARDS} from './control-profile.js?v=0.1.81';
+import {cursorStep} from './cursor-tap.js?v=0.1.81';
+import {chingMouseStep,readChingMouse} from './ching-touch.js?v=0.1.81';
+import {thumbnailPixels,canCaptureThumbnail} from './thumbnail.js?v=0.1.81';
 const mouse=new MouseButtons();let lastMouse=0,cursorTarget=null;
 const directQueue=[];let directActive=null,directAfter=0,hoverTarget=null;
 const validMouseTarget=m=>Number.isInteger(m.x)&&m.x>=0&&m.x<640&&Number.isInteger(m.y)&&m.y>=0&&m.y<400;

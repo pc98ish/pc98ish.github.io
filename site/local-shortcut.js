@@ -1,7 +1,7 @@
 // Local-only PWA shortcuts. Cache Storage holds only a title and icon images;
 // the original registration and virtual disk remain in the existing IndexedDB.
-import {withDeadline} from './startup.js?v=0.1.80';
-import {shortcutId,shortcutManifest,launcherHTML,playerHTML} from './shortcut-core.js?v=0.1.80';
+import {withDeadline} from './startup.js?v=0.1.81';
+import {shortcutId,shortcutManifest,launcherHTML,playerHTML} from './shortcut-core.js?v=0.1.81';
 export const LOCAL_SHORTCUT_CACHE='pc98ish-local-shortcuts-v1';
 export const localShortcutPath=id=>shortcutId(id)?'local-launch/'+id+'/':null;
 export const localInstallLink=id=>localShortcutPath(id)?'./'+localShortcutPath(id)+'?install=1':null;

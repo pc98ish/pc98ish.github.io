@@ -2,6 +2,12 @@
 
 Smartphone-friendly PC-98 freeware player. Independent project; not affiliated with NEC or Bio_100%.
 
+## Preview 0.1.81 (development only)
+
+- Register one bootable 140 KiB Apple II disk per title through the usual manual import, drop or share flow. The enhanced IIe worker uses DOS sector order for .dsk and .do, ProDOS order for .po. Rename ProDOS-order .dsk files to .po. Use the existing Play, virtual disk save and local shortcut controls. Arrow keys also drive paddles, Z and X drive buttons. Multiple drives, hard disks, WOZ and archived Apple images are outside this preview.
+- Build locally with `bash scripts/build-apple2.sh` before serving site/ or preparing the offline asset list. Requires Git, GNU sed, Node and npm. The build pins apple2js, its cpu6502 submodule and esbuild. The generated worker contains upstream firmware and stays out of Git. Verify firmware distribution rights before enabling a Pages build or merging this branch. The existing public build does not generate this worker.
+- For a local smoke test run `python -m http.server 8712 --bind 127.0.0.1 --directory site` and in another shell run `python scripts/apple2-check.py http://127.0.0.1:8712/` with Python Playwright and /usr/bin/chromium. The test uses a temporary browser profile and a synthetic boot sector. Generated standard library files are optional for this check.
+
 ## Preview 0.1.80
 
 - Add GAME2, the general action-game arcade layout: the OMF eight-way lever sends arrow keys (two simultaneously on diagonals) and the two round buttons send Z/X, with the rectangular button sending Space. ESC/Enter and the emergency KEY switch remain. Use the short menu names Game1, GAME2, OMF, KEY, PAD, none in quick controls and per-title settings. Preserve the historic `game2` storage ID for OMF and use `arcade` for the new mode; saved profiles and standard catalog defaults are unchanged.

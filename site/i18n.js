@@ -1,4 +1,4 @@
-import {messages} from './i18n-messages.js?v=0.1.80';
+import {messages} from './i18n-messages.js?v=0.1.81';
 export const languages={ja:'日本語',en:'English',fr:'Français',es:'Español',pt:'Português',ko:'한국어',zh:'中文'};
 export const LANGUAGE_KEY='pc98ish-language';
 const supported=code=>Object.hasOwn(languages,code);

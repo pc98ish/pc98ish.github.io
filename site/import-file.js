@@ -1,14 +1,20 @@
-import {t} from './i18n.js?v=0.1.80';
+import {t} from './i18n.js?v=0.1.81';
 import {makeFat12,CAPACITY,dosName} from './fat.js';
 import {openArchive} from './archive-core.js';
 import {chooseBootEntry,isDisk,isHard,diskName,archiveDiskEntries} from './disk-import.js';
-import {chooseCommand,flatNames} from './game-catalog.js?v=0.1.80';
-import {prepareJwc,JWC_COMMAND} from './jwc-floppy.js?v=0.1.80';
-import {pcatArchive,pcatCommand,pcatPaths,makePcatBundle} from './pcat-support.js?v=0.1.80';
+import {chooseCommand,flatNames} from './game-catalog.js?v=0.1.81';
+import {prepareJwc,JWC_COMMAND} from './jwc-floppy.js?v=0.1.81';
+import {pcatArchive,pcatCommand,pcatPaths,makePcatBundle} from './pcat-support.js?v=0.1.81';
 async function readAuxiliary(path){const r=await fetch(new URL(path,import.meta.url));if(!r.ok)throw Error('マウスドライバを取得できません');return new Uint8Array(await r.arrayBuffer())}
 export async function parseFile(file,isBoot=false,gameId='',autoCommand=null,readAux=readAuxiliary,platform='auto'){
  if(file.size>64*1024*1024)throw Error('64MB以下のファイルを選択してください');
  const bytes=new Uint8Array(await file.arrayBuffer()),filename=file.name;
+ const apple=/\.(dsk|do|po)$/i.exec(filename);
+ if(!isBoot&&(platform==='apple2'||apple)){
+  if(platform==='pcat'||!apple||bytes.length!==143360)
+   throw Error('Apple II: 140 KB (.dsk / .do / .po)');
+  return {bytes,filename,kind:'fdd',engine:'apple2',format:apple[1].toLowerCase()==='po'?'po':'do'};
+ }
  const pcat=!isBoot&&(pcatArchive(filename)||platform==='pcat');
  const disk=(name,data)=>({bytes:data,filename:diskName(name,data.length),kind:isHard(name)?'hdd':'fdd'});
  if(pcat&&isDisk(filename))throw Error('PC/ATは現在LZH・ZIPのDOSソフトに対応しています');

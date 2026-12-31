@@ -2,7 +2,7 @@ export function validateFiles(files){
  if(!files.length||files.length>48)throw Error('一度に1〜48ファイルを選択してください。');
  let total=0;
  for(const f of files){
-  if(!/\.(lzh|lha|zip|hdm|fdi|d88|img|hdi|nhd|hdd|thd|2hd)$/i.test(f.name))throw Error('未対応のファイル形式: '+f.name);
+  if(!/\.(lzh|lha|zip|hdm|fdi|d88|img|hdi|nhd|hdd|thd|2hd|dsk|do|po)$/i.test(f.name))throw Error('未対応のファイル形式: '+f.name);
   if(f.size<1||f.size>64*1024*1024||(total+=f.size)>128*1024*1024)throw Error('ファイルは各64MB・合計128MBまでです。');
  }
 }
