@@ -2,6 +2,11 @@
 
 Smartphone-friendly PC-98 freeware player. Independent project; not affiliated with NEC or Bio_100%.
 
+## Preview 0.1.88
+
+- Two preinstalled standalone 68000 games. NEON PASS is an original X68000 road game. Steer with Left/Right, press Z to start and hold to accelerate. Nova Defense is a port of [Chris Collins' Amiga game](https://github.com/geekychris/amiga_games/tree/d4007962acdfb7e7dbb47ca96f07b39d37d339d0/nova_defense) (MIT, site/m68k/NOVA.txt). Move with Left/Right and press or hold Z to shoot. Both use GAME2 and new effect sounds.
+- The player runs the two bundled flat programs with [Musashi](https://github.com/kstenerud/Musashi/tree/313ebf1bd9f4d0d93341eb5ce21fd8a119e9dbdd) (site/m68k/MUSASHI.txt) and a limited display and input bus. No firmware, guest OS or general disk support. These builds use a PC98ish frame protocol and cannot be installed directly on original hardware. See games/m68k/README.md.
+
 ## Preview 0.1.87
 
 - Register and play MSX1 linear AB cartridges (.rom or .mx1, 8/16/32 KiB), original PC-6001 AB cartridges (.p6rom, 8/16 KiB) and single BASIC tapes (.p6, pages=2, CLOAD then RUN). Choose PC-6001 manually for ambiguous .rom files. GAME2 uses arrows and Z/X for joystick input. Experimental support excludes bank switching, disks and saving. No games added.

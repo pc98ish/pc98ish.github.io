@@ -1,6 +1,6 @@
 // Build a single playable catalog, preferring the user's existing disk data.
-import {allCatalog} from './game-catalog.js?v=0.1.87';
-import {bundled} from './bundled.js?v=0.1.87';
+import {allCatalog} from './game-catalog.js?v=0.1.88';
+import {bundled} from './bundled.js?v=0.1.88';
 const known=new Map(allCatalog.map(g=>[g.id,g]));
 const builtinGroups={microef:'games',starchase:'games',numberdash:'games',freedos:'os',basic:'os',elks:'os'};
 const descriptions={microef:'森を守るミニゲーム',starchase:'方向キーで星を集める',numberdash:'数字を合わせるパズル',freedos:'DOSコマンド',basic:'プログラミング',elks:'小型Linux系OS'};

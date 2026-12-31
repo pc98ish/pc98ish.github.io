@@ -1,5 +1,5 @@
-import {PC6001} from './core.js?v=0.1.87';
-import {MSX} from './msx.js?v=0.1.87';
+import {PC6001} from './core.js?v=0.1.88';
+import {MSX} from './msx.js?v=0.1.88';
 
 const matrix=[
  ...Array.from('0123456789',n=>'Digit'+n),'Minus','Equal','IntlYen','BracketLeft','BracketRight','Semicolon',

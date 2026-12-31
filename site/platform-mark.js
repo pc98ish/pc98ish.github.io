@@ -1,5 +1,5 @@
-import {pcatArchive} from './pcat-support.js?v=0.1.87';
-import {bundled} from './bundled.js?v=0.1.87';
+import {pcatArchive} from './pcat-support.js?v=0.1.88';
+import {bundled} from './bundled.js?v=0.1.88';
 
 export function platformFor(id,item,entry){
  if(item)return item.engine||'pc98';
@@ -8,6 +8,8 @@ export function platformFor(id,item,entry){
 }
 
 const marks={
+ x68000:['X68000','#222835','1001001110/1001010000/0110010000/0110011100/0110010010/1001010010/1001001100'],
+ amiga:['Amiga','#2445a5','0000110000/0001111000/0011001100/0011001100/0111111110/0110000110/1100000011'],
  pc98:['PC-98','#1655ae','0110001100/1001010010/1001010010/0111001100/0001010010/0001010010/0110001100'],
  pcat:['PC/AT','#087049','0111011111/1000100100/1000100100/1111100100/1000100100/1000100100/1000100100'],
  msx:['MSX1','#fff','10101110101/11101000101/10101110010/10100010101/10101110101'],

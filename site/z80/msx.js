@@ -1,5 +1,5 @@
 // MSX1 primary slots, 8255 keyboard and TMS9918-compatible video.
-import {Z80,PSG} from './core.js?v=0.1.87';
+import {Z80,PSG} from './core.js?v=0.1.88';
 const palette=[0,0,0x21c842,0x5edc78,0x5455ed,0x7d76fc,0xd4524d,0x42ebf5,
  0xfc5554,0xff7978,0xd4c154,0xe6ce80,0x21b03b,0xc95bba,0xcccccc,0xffffff];
 const colors=palette.map(c=>0xff000000|(c&255)<<16|(c&0xff00)|(c>>16));

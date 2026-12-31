@@ -20,7 +20,7 @@ export async function buildCatalog(doc,bootStatus,readBytes){
   if(bootStatus[e.id]!==true)throw Error('Registered built-in did not pass boot verification: '+e.id);
   if(spec.autoDisk){
    const path='bundled/'+spec.disk,bytes=await readBytes(path);
-   entries.push({...e,type:'disk',path,size:bytes.length,sha256:createHash('sha256').update(bytes).digest('hex'),permission:'PC98ish original game'});
+   entries.push({...e,type:'disk',path,size:bytes.length,sha256:createHash('sha256').update(bytes).digest('hex'),permission:spec.permission||'PC98ish original game'});
   }else entries.push(e);
  }
  return validateAutoManifest({schema:1,entries});

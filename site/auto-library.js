@@ -1,4 +1,4 @@
-import {bundled} from './bundled.js?v=0.1.87';
+import {bundled} from './bundled.js?v=0.1.88';
 import {CONTROL_MODES} from './control-profile.js';
 // Only project-hosted, reviewed packages may be automatically installed.
 export function validateAutoManifest(doc){
@@ -19,6 +19,7 @@ export function validateAutoManifest(doc){
   const archive=e.type==='archive',disk=e.type==='disk';
   const pathOK=archive?/^approved\/[A-Za-z0-9_.-]+\.(lzh|lha|zip)$/i.test(e.path):disk&&(
    /^bundled\/[A-Za-z0-9_.-]+\.hdm$/i.test(e.path)||
+   (['amiga','x68000'].includes(bundled[e.id]?.engine)&&e.path==='bundled/'+bundled[e.id].disk&&e.size<=0x30000)||
    (bundled[e.id]?.engine==='apple2'&&e.path==='bundled/'+bundled[e.id].disk&&e.size===143360));
   if(!pathOK||e.path.includes('..')||typeof e.title!=='string'||!e.title.trim()||e.title.length>120||!Number.isSafeInteger(e.size)||e.size<1||e.size>64*1024*1024||(total+=e.size)>128*1024*1024||! /^[a-f0-9]{64}$/.test(e.sha256))throw Error('自動登録ファイル情報が不正です');
   if(archive&&(!/^[A-Z0-9_!#$%&'()@^~-]{1,8}\.(EXE|COM|BAT)$/.test(e.command)||typeof e.permission!=='string'||!e.permission.trim()||typeof e.audioRights!=='string'||!e.audioRights.trim()))throw Error('自動登録の確認情報がありません');

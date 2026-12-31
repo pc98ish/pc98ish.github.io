@@ -1,6 +1,8 @@
 {
   "schema": 1,
   "entries": [
+    {"id":"neon","title":"NEON PASS","type":"builtin","group":"games","controls":"arcade","orientation":"landscape","description":"X68000 · ← → ハンドル / Z スタート・加速"},
+    {"id":"nova","title":"Nova Defense","type":"builtin","group":"games","controls":"arcade","orientation":"landscape","description":"Amiga · ← → 移動 / Z スタート・発射"},
     {"id": "blocks", "title": "BLOCKS 98", "type": "builtin", "group": "games", "controls": "arcade", "orientation": "landscape"},
     {"id": "orbit", "title": "ORBIT TAIL", "type": "builtin", "group": "games", "controls": "arcade", "orientation": "landscape"},
     {"id": "prism", "title": "PRISM BREAK", "type": "builtin", "group": "games", "controls": "arcade", "orientation": "landscape"},

@@ -1,14 +1,18 @@
-import {t} from './i18n.js?v=0.1.87';
+import {bundled} from './bundled.js?v=0.1.88';
+import {t} from './i18n.js?v=0.1.88';
 import {makeFat12,CAPACITY,dosName} from './fat.js';
 import {openArchive} from './archive-core.js';
 import {chooseBootEntry,isDisk,isHard,diskName,archiveDiskEntries} from './disk-import.js';
-import {chooseCommand,flatNames} from './game-catalog.js?v=0.1.87';
-import {prepareJwc,JWC_COMMAND} from './jwc-floppy.js?v=0.1.87';
-import {pcatArchive,pcatCommand,pcatPaths,makePcatBundle} from './pcat-support.js?v=0.1.87';
+import {chooseCommand,flatNames} from './game-catalog.js?v=0.1.88';
+import {prepareJwc,JWC_COMMAND} from './jwc-floppy.js?v=0.1.88';
+import {pcatArchive,pcatCommand,pcatPaths,makePcatBundle} from './pcat-support.js?v=0.1.88';
 async function readAuxiliary(path){const r=await fetch(new URL(path,import.meta.url));if(!r.ok)throw Error('マウスドライバを取得できません');return new Uint8Array(await r.arrayBuffer())}
 export async function parseFile(file,isBoot=false,gameId='',autoCommand=null,readAux=readAuxiliary,platform='auto'){
  if(file.size>64*1024*1024)throw Error('64MB以下のファイルを選択してください');
  const bytes=new Uint8Array(await file.arrayBuffer()),filename=file.name;
+ const spec=bundled[gameId];
+ if(!isBoot&&['amiga','x68000'].includes(spec?.engine)&&filename===spec.disk&&bytes.length&&bytes.length<=0x30000)
+  return {bytes,filename,kind:'program',engine:spec.engine};
  if(!isBoot&&(platform==='msx'||platform==='pc6001'||/\.(rom|mx1|p6rom|p6)$/i.test(filename))){
   const p6=platform==='pc6001'||(platform==='auto'&&/\.(p6rom|p6)$/i.test(filename));
   if(platform==='pcat'||platform==='apple2')throw Error('登録する機種を確認してください');

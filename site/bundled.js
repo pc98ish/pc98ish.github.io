@@ -1,5 +1,7 @@
 // The built-in library uses unchanged, licensed upstream program files.
 export const bundled = {
+ neon: {title:'NEON PASS', disk:'neon.x68', engine:'x68000', autoDisk:true},
+ nova: {title:'Nova Defense', disk:'nova.am68', engine:'amiga', autoDisk:true, permission:'Chris Collins, MIT, adapted for PC98ish (m68k/NOVA.txt)' },
  blocks: {title:'BLOCKS 98', disk:'blocks.dsk', engine:'apple2', autoDisk:true},
  orbit: {title:'ORBIT TAIL', disk:'orbit.dsk', engine:'apple2', autoDisk:true},
  prism: {title:'PRISM BREAK', disk:'prism.dsk', engine:'apple2', autoDisk:true},

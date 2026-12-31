@@ -1,3 +1,4 @@
+import {probe68} from './m68k-boot.mjs';
 import {readFileSync,writeFileSync} from 'node:fs';
 import {writeThumbnail} from './thumbnail-image.mjs';
 import {PC98} from '../public/engine/dist/index.js';
@@ -9,6 +10,11 @@ const read=name=>new Uint8Array(readFileSync(new URL(name,root)));
 const result={};
 for(const id of Object.keys(bundled)){
  const spec=bundled[id]; let pc,screen='',stage=0,after=0;
+ if(['amiga','x68000'].includes(spec.engine)){
+  const screen=await probe68(spec,read(spec.disk),readFileSync(new URL('../m68k/cpu.wasm',root)));
+  result[id]=writeThumbnail(id,screen);
+  continue;
+ }
  if(spec.engine==='apple2'){
   const screen=probeAppleDisk(read(spec.disk),spec.title);
   result[id]=writeThumbnail(id,screen);

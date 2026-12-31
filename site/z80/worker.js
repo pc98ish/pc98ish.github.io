@@ -1,7 +1,7 @@
-import {machine} from './machine.js?v=0.1.87';
+import {machine} from './machine.js?v=0.1.88';
 let emu,timer,visible=true,audio=false,pending=false;
 async function read(name){
- const r=await fetch(new URL(name+'?v=0.1.87',import.meta.url));
+ const r=await fetch(new URL(name+'?v=0.1.88',import.meta.url));
  if(!r.ok)throw Error(name+' を取得できません');
  return new Uint8Array(await r.arrayBuffer());
 }
