@@ -13,7 +13,10 @@ export async function parseFile(file,isBoot=false,gameId='',autoCommand=null,rea
  if(!isBoot&&(platform==='apple2'||apple)){
   if(platform==='pcat'||!apple||bytes.length!==143360)
    throw Error('Apple II: 140 KB (.dsk / .do / .po)');
-  return {bytes,filename,kind:'fdd',engine:'apple2',format:apple[1].toLowerCase()==='po'?'po':'do'};
+  const hash=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',bytes)),n=>n.toString(16).padStart(2,'0')).join('');
+  // Keep the control preset across saves, even when the disk contents change.
+  const controls=hash==='1bf1b21d1b88ea64a952b51778c3e2774318139005ae8df2bbf7e8a4efe376f0'?'ajkl':null;
+  return {bytes,filename,kind:'fdd',engine:'apple2',appleControls:controls,format:apple[1].toLowerCase()==='po'?'po':'do'};
  }
  const pcat=!isBoot&&(pcatArchive(filename)||platform==='pcat');
  const disk=(name,data)=>({bytes:data,filename:diskName(name,data.length),kind:isHard(name)?'hdd':'fdd'});

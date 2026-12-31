@@ -652,7 +652,11 @@ function closePlayer(){
 function setFunctionKeys(enabled){releaseAll();$('function-keys').hidden=!enabled;$('function-toggle').setAttribute('aria-pressed',String(enabled));$('function-toggle').textContent=t(enabled?'補助キー ON':'補助キー OFF')}
 $('function-toggle').onclick=()=>{setFunctionKeys($('function-keys').hidden);showSettings(false)};
 function startWorker(item){
- stopWorker();releaseAll();current=item;if(isOmfGame(item)&&!autoEntries?.some(e=>e.id===item.id)&&profile.controls==='game'&&!profiles.get(item.id)?.overrides?.controls){profile={...profile,controls:'game2'};applyProfile();}setGameKeys(item);ready=false;$('save-disk').hidden=!storageUsable||!items.has(item.id);status('起動中…',true);
+ stopWorker();releaseAll();current=item;
+ if(item.appleControls==='ajkl'&&profile.controls==='game'&&!profiles.get(item.id)?.overrides?.controls){
+  profile={...profile,controls:'arcade'};applyProfile();
+ }
+ if(isOmfGame(item)&&!autoEntries?.some(e=>e.id===item.id)&&profile.controls==='game'&&!profiles.get(item.id)?.overrides?.controls){profile={...profile,controls:'game2'};applyProfile();}setGameKeys(item);ready=false;$('save-disk').hidden=!storageUsable||!items.has(item.id);status('起動中…',true);
  const apple=item.engine==='apple2',pcat=item.engine==='pcat';thumbSession=thumbId(item.id)&&!getLocalThumb(item.id)?playThumbSession():null;$('sound-board').parentElement.hidden=pcat||apple;
  const w=apple?new Worker(new URL('./apple2-worker.js?v=0.1.81',import.meta.url),{type:'module'}):pcat?new Worker(new URL('./pcat-worker.js?v=0.1.81',import.meta.url)):new Worker(new URL('./player-worker.js?v=0.1.81',import.meta.url),{type:'module'});worker=w;
  let lastMessage=performance.now();

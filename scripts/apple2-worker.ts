@@ -1,11 +1,41 @@
 import { Apple2 } from './js/apple2';
 import DiskII from './js/cards/disk2';
+import {system} from './js/roms/system/apple2enh';
+import chars from './js/roms/character/apple2enh_char';
+import {BOOTSTRAP_ROM_16} from './js/roms/cards/disk2';
+
+// Load only data, never execute remote code. Check cached responses too.
+async function firmware(path:string, hash:string, target:Uint8Array){
+ const url='https://raw.githubusercontent.com/whscullin/apple2js/ee0aed25f73c69d0245e86a2a5fccb3324c3056c/js/roms/'+path+'.ts';
+ let cache:Cache|undefined, saved:Response|undefined;
+ try{cache=await caches.open('pc98ish-apple2-v1');saved=await cache.match(url)}catch{}
+ const response=saved||await fetch(url,{credentials:'omit',referrerPolicy:'no-referrer',signal:AbortSignal.timeout(15000)});
+ const bytes=await response.arrayBuffer();
+ const digest=new Uint8Array(await crypto.subtle.digest('SHA-256',bytes));
+ if(!response.ok||Array.from(digest,n=>n.toString(16).padStart(2,'0')).join('')!==hash){
+  await cache?.delete(url);
+  throw Error('Invalid Apple II firmware: '+path);
+ }
+ const data=new TextDecoder().decode(bytes).split('Uint8Array([')[1].split(']')[0].match(/0x[0-9a-f]{2}/gi);
+ if(data?.length!==target.length)throw Error('Invalid Apple II firmware size');
+ target.set(data.map(Number));
+ if(!saved)try{await cache?.put(url,new Response(bytes))}catch{}
+}
+async function initFirmware(){
+ await Promise.all([
+  firmware('system/apple2enh','a063d3cb9554b635e6b612c0422e102c19a7f2bb18be36f7ac9b681f2b7546bb',system),
+  firmware('character/apple2enh_char','922084efd58ae4ec64ec19e651693bde340b1b19935b9f80ffa575dcaf26b56a',chars),
+  firmware('cards/disk2','3367d4ab940433ac8ea6986a1aa007c65e47ac8e1f01c262b0764c58bf2d3e29',BOOTSTRAP_ROM_16)
+ ]);
+}
 
 let machine: Apple2, drive: DiskII;
 let audio=false, pending=false, visible=true;
 const keys:Record<string,number>={Enter:13,NumpadEnter:13,Escape:27,Space:32,Tab:9,
  ArrowLeft:8,ArrowRight:21,ArrowUp:11,ArrowDown:10,Backspace:127,Delete:127,
  Comma:44,Period:46,Slash:47,Minus:45,Equal:61,Semicolon:59,Quote:39};
+let preset=false;
+const actionKeys={ArrowLeft:74,ArrowRight:76,ArrowDown:75,Space:75,KeyZ:65,KeyX:83};
 const held=new Set<string>();
 function key(code:string,on:boolean){
  const io=machine.getIO();
@@ -15,10 +45,12 @@ function key(code:string,on:boolean){
  io.paddle(0,held.has('ArrowLeft')?0:held.has('ArrowRight')?1:.5);
  io.paddle(1,held.has('ArrowUp')?0:held.has('ArrowDown')?1:.5);
  if(!on){io.keyUp();return}
- const ascii=keys[code]??(/^(Key[A-Z]|Digit\d|Numpad\d)$/.test(code)?code.slice(-1).charCodeAt(0):undefined);
+ const ascii=(preset?actionKeys[code]:undefined)??keys[code]??(/^(Key[A-Z]|Digit\d|Numpad\d)$/.test(code)?code.slice(-1).charCodeAt(0):undefined);
  if(ascii!==undefined)io.keyDown(held.has('ControlLeft')||held.has('ControlRight')?ascii&31:ascii);
 }
 async function boot(item){
+ preset=item.appleControls==='ajkl';
+ await initFirmware();
  const screen=new OffscreenCanvas(560,384);
  const ctx=screen.getContext('2d',{willReadFrequently:true})!;
  machine=new Apple2({canvas:screen,e:true,enhanced:true,gl:false,tick(){
@@ -66,5 +98,5 @@ self.onmessage=async({data:m})=>{
     self.postMessage({type:'disk-saved',bytes:new Uint8Array(disk.data)},[disk.data]);
    }
   }
- }catch(e){self.postMessage({type:m.type==='saveDisk'?'disk-save-error':'error',message:e.stack})}
+ }catch(e){self.postMessage({type:m.type==='saveDisk'?'disk-save-error':'error',message:String(e)})}
 };

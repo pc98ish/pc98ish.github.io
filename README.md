@@ -2,10 +2,11 @@
 
 Smartphone-friendly PC-98 freeware player. Independent project; not affiliated with NEC or Bio_100%.
 
-## Preview 0.1.81 (development only)
+## Preview 0.1.81
 
 - Register one bootable 140 KiB Apple II disk per title through the usual manual import, drop or share flow. The enhanced IIe worker uses DOS sector order for .dsk and .do, ProDOS order for .po. Rename ProDOS-order .dsk files to .po. Use the existing Play, virtual disk save and local shortcut controls. Arrow keys also drive paddles, Z and X drive buttons. Multiple drives, hard disks, WOZ and archived Apple images are outside this preview.
-- Build locally with `bash scripts/build-apple2.sh` before serving site/ or preparing the offline asset list. Requires Git, GNU sed, Node and npm. The build pins apple2js, its cpu6502 submodule and esbuild. The generated worker contains upstream firmware and stays out of Git. Verify firmware distribution rights before enabling a Pages build or merging this branch. The existing public build does not generate this worker.
+- On first Apple II launch the browser downloads three pinned apple2js data files from raw.githubusercontent.com, verifies SHA-256 and caches the firmware locally. No game or disk is sent. The PC98ish bundle includes neither firmware nor Apple II games. The recognized Game Boy Tetris DOS 3.3 disk uses GAME2 by default with left/right, down or Space to drop, Z/X to rotate.
+- Rebuild the checked-in worker with `bash scripts/build-apple2.sh` using Git, GNU sed, Node and npm. The script pins apple2js, its cpu6502 submodule and esbuild. Check the worker for empty firmware buffers before committing.
 - For a local smoke test run `python -m http.server 8712 --bind 127.0.0.1 --directory site` and in another shell run `python scripts/apple2-check.py http://127.0.0.1:8712/` with Python Playwright and /usr/bin/chromium. The test uses a temporary browser profile and a synthetic boot sector. Generated standard library files are optional for this check.
 
 ## Preview 0.1.80
