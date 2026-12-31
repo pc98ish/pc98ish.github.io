@@ -18,3 +18,12 @@ test('manifest loader accepts successful JSON and rejects HTTP errors',async()=>
  assert.deepEqual(await jsonWithDeadline('manifest',100,async()=>({ok:true,json:async()=>({entries:[]})})),{entries:[]});
  await assert.rejects(jsonWithDeadline('manifest',100,async()=>({ok:false,status:503})),/503/);
 });
+
+test('an older offline worker cannot serve stale bundled definitions to a new release',async()=>{
+ const {readFile}=await import('node:fs/promises');
+ const source=file=>readFile(new URL('../site/'+file,import.meta.url),'utf8');
+ const [,version]=(await source('sw.js')).match(/const VERSION='([^']+)'/);
+ for(const file of ['app.js','auto-library.js','catalog-view.js','platform-mark.js','player-worker.js']){
+  assert.ok((await source(file)).includes("from './bundled.js?v="+version+"'"),file);
+ }
+});

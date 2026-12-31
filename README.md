@@ -2,6 +2,10 @@
 
 Smartphone-friendly PC-98 freeware player. Independent project; not affiliated with NEC or Bio_100%.
 
+## Preview 0.1.84
+
+- Load matching built-in definitions across upgrades so older offline caches cannot reject the new Apple II catalog. Retry a failed catalog fetch in the background and when connectivity returns, preserving local disks.
+
 ## Preview 0.1.83
 
 - Show matching pixel badges for PC-98, PC/AT and Apple II library titles. The badge uses the saved engine when available and the launch definition or archive name before installation.
